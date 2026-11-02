@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexiFuse Verify — attestation verifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFBF9; --ink:#131A17; --steel:#5C6B66; --hairline:#DCE3DF;
+  --permit:#0E5E4A; --permit-wash:#EAF3EF; --deny:#B3261E; --deny-wash:#FBEDEB;
+  --caution:#8A5A00; --caution-wash:#FDF5E4;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --serif:'Spectral',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+a{color:inherit}
+header{border-bottom:1px solid var(--hairline);padding:22px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hero-claims{display:flex;gap:8px;flex-wrap:wrap}
+.claim{font-family:var(--mono);font-size:10.5px;color:var(--steel);border:1px solid var(--hairline);border-radius:999px;padding:5px 10px;background:#fff}
+button.tamper{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--deny);background:var(--deny-wash);border:1px solid var(--deny);border-radius:6px;padding:10px 16px;cursor:pointer}
+button.tamper:hover{background:#F6DCD9}
+button.tamper:disabled{opacity:.4;cursor:not-allowed}
+.tamper-note{font-family:var(--mono);font-size:11px;color:var(--deny)}
+.howto{border-top:1px solid var(--hairline);padding:30px 28px;display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:1200px}
+@media(max-width:900px){.howto{grid-template-columns:1fr}}
+.howto h3{font-family:var(--serif);font-size:19px;margin-bottom:10px}
+.howto ol{margin:0 0 0 18px;font-size:13.5px;color:var(--steel);line-height:1.7}
+.howto code,.howto pre{font-family:var(--mono);font-size:12px}
+.howto pre{background:#0F1613;color:#C8E6DA;border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.55}
+.wordmark{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.01em}
+.wordmark em{font-style:normal;color:var(--permit)}
+.tagline{color:var(--steel);font-size:13.5px}
+main{display:grid;grid-template-columns:minmax(340px,44%) 1fr;gap:0;min-height:calc(100vh - 65px)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+
+/* ---------- evidence pane ---------- */
+.evidence{border-right:1px solid var(--hairline);padding:26px 28px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:900px){.evidence{border-right:none;border-bottom:1px solid var(--hairline)}}
+.label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:6px 11px;border:1px solid var(--hairline);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--steel)}
+.chip:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--permit);outline-offset:2px}
+.chip.bad{color:var(--deny)}
+.chip.active{border-color:var(--ink);background:var(--ink);color:#fff}
+textarea{width:100%;flex:1;min-height:300px;font-family:var(--mono);font-size:12.5px;line-height:1.5;
+  padding:14px;border:1px solid var(--hairline);border-radius:6px;background:#fff;color:var(--ink);resize:vertical}
+.actions{display:flex;gap:10px;align-items:center}
+button.primary{font-family:var(--sans);font-weight:600;font-size:14.5px;color:#fff;background:var(--ink);
+  border:none;border-radius:6px;padding:11px 22px;cursor:pointer}
+button.primary:hover{background:#000}
+.hint{color:var(--steel);font-size:12.5px}
+.parse-err{color:var(--deny);font-size:13px;font-family:var(--mono)}
+
+/* ---------- certificate pane ---------- */
+.certificate{padding:34px 40px;max-width:720px}
+@media(max-width:900px){.certificate{padding:26px 22px}}
+.empty{color:var(--steel);padding-top:8vh;max-width:420px}
+.empty .wordless{font-family:var(--serif);font-size:26px;color:var(--ink);margin-bottom:12px}
+
+.cert-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:8px}
+.cert-title{font-family:var(--serif);font-weight:600;font-size:26px}
+.cert-sub{font-family:var(--mono);font-size:12px;color:var(--steel);margin-top:6px;word-break:break-all}
+.stamp{flex-shrink:0;font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.18em;
+  padding:10px 20px;border:3px double currentColor;border-radius:4px;transform:rotate(-6deg);text-transform:uppercase}
+.stamp.permit{color:var(--permit);background:var(--permit-wash)}
+.stamp.deny{color:var(--deny);background:var(--deny-wash)}
+
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:13px;margin:22px 0 30px;
+  border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:14px 0}
+.meta dt{color:var(--steel)}
+.meta dd{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+
+/* the chain: checks run in order and fail closed — the rail breaks at the first failure */
+.chain{list-style:none;position:relative}
+.check{position:relative;padding:0 0 22px 34px}
+.check .rail{position:absolute;left:9px;top:20px;bottom:-2px;width:2px;background:var(--permit)}
+.check:last-child .rail{display:none}
+.check .rail.cut{background:repeating-linear-gradient(to bottom,var(--hairline) 0 4px,transparent 4px 9px)}
+.node{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.node.ok{background:var(--permit)}
+.node.fail{background:var(--deny)}
+.node.skip{background:var(--paper);border:2px solid var(--hairline);color:var(--steel)}
+.check-name{font-family:var(--mono);font-size:13.5px;font-weight:500}
+.check-name .sev{font-family:var(--sans);font-size:11px;color:var(--steel);margin-left:8px;letter-spacing:.06em;text-transform:uppercase}
+.check-reason{font-size:13px;color:var(--steel);margin-top:3px;max-width:56ch}
+.check.fail .check-name{color:var(--deny)}
+.check.fail .check-reason{color:var(--deny)}
+.check.skipped{opacity:.55}
+
+.reasons{margin-top:26px;background:var(--deny-wash);border:1px solid #EAD3D0;border-radius:6px;padding:14px 16px}
+.reasons .label{color:var(--deny)}
+.reasons ul{margin:8px 0 0 18px;font-size:13.5px}
+.crosscheck{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:#fff;font-size:13px}
+.crosscheck.agree{border-color:var(--permit);background:var(--permit-wash)}
+.crosscheck.pending{opacity:.6}
+.cc-dot{width:9px;height:9px;border-radius:50%;background:var(--steel);flex-shrink:0}
+.crosscheck.agree .cc-dot{background:var(--permit)}
+.cc-text b{font-weight:600}
+.cc-text small{display:block;color:var(--steel);font-size:11.5px;margin-top:2px}
+.trust{margin-top:22px;padding:12px 14px;border-radius:8px;border:1px solid var(--caution);background:var(--caution-wash);font-size:13px}
+.trust.authoritative{border-color:var(--permit);background:var(--permit-wash)}
+.trust b{font-weight:600;color:var(--caution)}
+.trust.authoritative b{color:var(--permit)}
+.trust ul{margin:6px 0 0 18px;color:var(--steel);font-size:12.5px}
+.cert-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.cert-actions button{font-family:var(--sans);font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--hairline);
+  border-radius:6px;padding:8px 13px;cursor:pointer}
+.cert-actions button:hover{border-color:var(--steel)}
+.copied{color:var(--permit);font-size:12px;align-self:center}
+textarea.dragover{border-color:var(--permit);background:var(--permit-wash)}
+footer{padding:18px 28px;border-top:1px solid var(--hairline);color:var(--steel);font-size:12.5px}
+footer code{font-family:var(--mono)}
+@media(prefers-reduced-motion:no-preference){
+  .stamp{animation:stamp .28s cubic-bezier(.2,1.4,.4,1) 1}
+  @keyframes stamp{from{transform:rotate(-6deg) scale(1.6);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="wordmark">NexiFuse <em>Verify</em></div>
+    <div class="tagline">The receipt layer for healthcare AI — verified in your browser tab.</div>
+  </div>
+  <div class="hero-claims">
+    <span class="claim">Zero PHI — receipts carry refs &amp; hashes only</span>
+    <span class="claim">Fail-closed — 7 checks, in order</span>
+    <span class="claim">Offline-verifiable — no trust in us required</span>
+    <span class="claim">Cross-checked by a second, independent verifier</span>
+  </div>
+</header>
+
+<main>
+  <section class="evidence" aria-label="Evidence input">
+    <div>
+      <div class="label">Golden vectors</div>
+      <div class="chips" id="chips" role="listbox" aria-label="Demo cases"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+      <label class="label" for="input">Evidence bundle (JSON)</label>
+      <textarea id="input" spellcheck="false"
+        placeholder='{"attestation": { … }, "grant": { … }, "logSegment": [ … ]}'></textarea>
+      <div class="parse-err" id="parseErr" role="alert"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="verifyBtn">Verify attestation</button>
+      <button class="tamper" id="tamperBtn" disabled title="Flip one byte of the actor signature, then re-verify">Tamper 1 byte &amp; re-verify</button>
+    </div>
+    <div class="tamper-note" id="tamperNote"></div>
+  </section>
+
+  <section class="certificate" id="cert" aria-live="polite">
+    <div class="empty">
+      <div class="wordless">Every access leaves a receipt.</div>
+      <p>Pick a golden vector on the left, or paste an evidence bundle from your own deployment, then verify. The certificate shows every check — signature, chain, consent, scope, freshness, policy — with a reason for each.</p>
+    </div>
+  </section>
+</main>
+
+<section class="howto">
+  <div>
+    <h3>What a verdict proves</h3>
+    <ol>
+      <li><b>signature</b> — the actor's DID resolves and its JWS verifies over the canonical core</li>
+      <li><b>log-inclusion</b> — the entry chains from prevHash; tamper-evidence without any blockchain</li>
+      <li><b>anchor</b> — if present or required: Merkle inclusion under a notarized root</li>
+      <li><b>consent</b> — the patient-signed grant was valid at issue time</li>
+      <li><b>scope</b> — requested scope &sube; granted scope; minimum-necessary holds</li>
+      <li><b>freshness</b> — notBefore &le; issuedAt &le; expiresAt, with clock skew</li>
+      <li><b>policy</b> — decision is permit and every obligation was discharged</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Verify from your own stack</h3>
+    <pre>curl -X POST https://www.nexifuse.com/verify/api/verify \
+  -H 'content-type: application/json' \
+  -d '{"attestation": { ... }, "grant": { ... },
+       "logSegment": [ ... ], "didDocs": [ ... ]}'
+
+# → { "verdict": { "ok": true, "decision": "permit",
+#      "checks": [ ...7 structured results... ] } }</pre>
+    <p style="margin-top:10px;font-size:13px;color:var(--steel)">Or verify fully offline: <code>npm i @nexifuse/sdk</code> — the same <code>verify()</code>, no network, no NexiFuse dependency.</p>
+  </div>
+</section>
+<footer>Engine: <code>@nexifuse/sdk verify()</code> — the same function that gates production access. This page adds no logic of its own. &nbsp;·&nbsp; NexiFuse Health · nexifuse.com</footer>
+
+<script>
+let demos = [];
+const $ = (id) => document.getElementById(id);
+// Works whether served at / or proxied under /verify
+const BASE = location.pathname.replace(/\/+$/, '').endsWith('/verify') ? location.pathname.replace(/\/+$/, '') : '';
+const api = (p) => BASE + p;
+
+async function loadDemos(){
+  const r = await fetch(api('/api/demos')); const d = await r.json();
+  demos = d.cases;
+  const box = $('chips');
+  demos.forEach((c,i)=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (c.expect.ok ? '' : ' bad');
+    b.textContent = c.name;
+    b.title = c.description;
+    b.setAttribute('role','option');
+    b.onclick = ()=>{
+      [...box.children].forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      $('input').value = JSON.stringify({
+        attestation:c.attestation, grant:c.grant||undefined,
+        logSegment:c.logSegment||undefined, ctx:c.ctx||undefined
+      },null,1);
+      $('parseErr').textContent=''; $('tamperBtn').disabled = false; $('tamperNote').textContent='';
+      runVerify();
+    };
+    box.appendChild(b);
+  });
+}
+
+async function runVerify(){
+  $('parseErr').textContent='';
+  let payload;
+  try{ payload = JSON.parse($('input').value); }
+  catch(e){ $('parseErr').textContent = 'Not valid JSON — fix the highlighted syntax and verify again.'; return; }
+  const r = await fetch(api('/api/verify'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  const d = await r.json();
+  if(d.error){ $('parseErr').textContent = d.error; return; }
+  render(d.verdict, payload.attestation ?? payload, d.crosscheck, d.trust);
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML}
+
+function render(v, att, cc, trust){
+  const firstFail = v.checks.findIndex(c=>!c.ok && c.severity==='required');
+  const rows = v.checks.map((c,i)=>{
+    const failed = !c.ok && c.severity==='required';
+    const afterCut = firstFail>=0 && i>firstFail;
+    const nodeCls = failed ? 'fail' : (c.ok ? 'ok' : 'skip');
+    const glyph = failed ? '✕' : (c.ok ? '✓' : '–');
+    const railCls = (firstFail>=0 && i>=firstFail) ? 'rail cut' : 'rail';
+    return `<li class="check ${failed?'fail':''} ${afterCut?'skipped':''}">
+      <span class="node ${nodeCls}">${glyph}</span><span class="${railCls}"></span>
+      <div class="check-name">${esc(c.name)}<span class="sev">${esc(c.severity)}</span></div>
+      ${c.reason?`<div class="check-reason">${esc(c.reason)}</div>`:''}
+    </li>`;
+  }).join('');
+
+  const meta = [
+    ['attestation', att?.id],['type', att?.type],['actor', att?.actor?.did],
+    ['action', att?.action],['purpose', att?.purpose],['issued', att?.time?.issuedAt],
+  ].filter(([,x])=>x).map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('');
+
+  $('cert').innerHTML = `
+    <div class="cert-head">
+      <div>
+        <div class="cert-title">Verification certificate</div>
+        <div class="cert-sub">${esc(att?.id??'')}</div>
+      </div>
+      <div class="stamp ${v.ok?'permit':'deny'}">${v.ok?'Permit':'Deny'}</div>
+    </div>
+    <dl class="meta">${meta}</dl>
+    <ol class="chain">${rows}</ol>
+    ${v.reasons?.length?`<div class="reasons"><div class="label">Why this was denied</div><ul>${v.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
+    ${trustHtml(trust)}
+    <div class="crosscheck ${cc?.agrees?'agree':'pending'}" id="cc">
+      <span class="cc-dot"></span>
+      <span class="cc-text">${ccText(cc, v)}</span>
+    </div>
+    <div class="cert-actions">
+      <button id="copyLink">Copy shareable link</button>
+      <button id="dlCert">Download certificate (JSON)</button>
+      <span class="copied" id="copied"></span>
+    </div>`;
+  $('copyLink').onclick = copyLink;
+  $('dlCert').onclick = ()=>downloadCert(v, cc, att, trust);
+}
+
+// A verdict is only as good as the keys it was checked with: say where they came from.
+function trustHtml(t){
+  if(!t) return '';
+  if(t.authoritative) return '<div class="trust authoritative"><b>Keys from the trusted registry</b><ul><li>Checked with registered keys and the default policy only.</li></ul></div>';
+  return `<div class="trust"><b>Not authoritative — this verdict holds only for the keys and settings below</b><ul>${t.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
+}
+
+function ccText(cc, v){
+  if(!cc || cc.error) return '<b>Independent verifier unavailable</b><small>The TypeScript verdict stands on its own; the Python reference check could not run here.</small>';
+  if(cc.agrees) return `<b>Independently confirmed \u2014 two engines agree</b><small>The Python reference verifier, which shares no code with the SDK, returned the same verdict (${cc.ok ? 'permit' : 'deny'}). You do not have to trust our implementation.</small>`;
+  return '<b>Engines disagree \u2014 do not rely on this verdict</b><small>Report this bundle: it is a conformance bug, and we want it.</small>';
+}
+
+function copyLink(){
+  try{
+    const enc = btoa(unescape(encodeURIComponent($('input').value)));
+    const url = location.origin + location.pathname + '#b=' + enc;
+    navigator.clipboard.writeText(url);
+    $('copied').textContent = 'Link copied \u2014 anyone can re-verify this bundle.';
+    setTimeout(()=>{ const c=$('copied'); if(c) c.textContent=''; }, 3500);
+  }catch(e){ $('copied').textContent = 'Could not copy \u2014 bundle may be too large for a link.'; }
+}
+
+function downloadCert(v, cc, att, trust){
+  const cert = {
+    schema: 'nexifuse.verification-certificate/v1',
+    verifiedAt: new Date().toISOString(),
+    attestationId: att?.id ?? null,
+    decision: v.decision,
+    ok: v.ok,
+    checks: v.checks,
+    reasons: v.reasons,
+    trust: trust ?? null,
+    crosscheck: cc ?? null,
+    note: 'Reproduce offline: npm i @nexifuse/sdk, then verify(attestation, ctx). No trust in NexiFuse required.'
+  };
+  const blob = new Blob([JSON.stringify(cert, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `nexifuse-verification-${(att?.id ?? 'attestation')}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function tamperOnce(){
+  let payload;
+  try{ payload = JSON.parse($('input').value); }catch(e){ return; }
+  const att = payload.attestation ?? payload;
+  if(att?.proof?.actorSig){
+    const s = att.proof.actorSig;
+    const i = Math.max(1, Math.floor(s.length/2));
+    const flipped = s[i] === 'A' ? 'B' : 'A';
+    att.proof.actorSig = s.slice(0,i) + flipped + s.slice(i+1);
+    $('tamperNote').textContent = 'Flipped byte ' + i + ' of proof.actorSig — one character. Watch the chain.';
+  } else if (att){
+    att.purpose = (att.purpose === 'treatment') ? 'marketing' : 'treatment';
+    $('tamperNote').textContent = 'Changed attestation.purpose after signing. Watch the chain.';
+  }
+  $('input').value = JSON.stringify(payload, null, 1);
+  runVerify();
+}
+$('verifyBtn').onclick = runVerify;
+$('tamperBtn').onclick = tamperOnce;
+const _origRun = runVerify;
+$('input').addEventListener('input', ()=>{ try{ JSON.parse($('input').value); $('tamperBtn').disabled = false; }catch(e){ $('tamperBtn').disabled = true; } });
+// permalink: #b=<base64 bundle>
+(function fromHash(){
+  const m = location.hash.match(/^#b=(.+)$/);
+  if(!m) return;
+  try{
+    $('input').value = decodeURIComponent(escape(atob(m[1])));
+    $('tamperBtn').disabled = false;
+    runVerify();
+  }catch(e){ $('parseErr').textContent = 'That shared link could not be decoded.'; }
+})();
+
+// drag & drop a bundle file
+const ta = $('input');
+['dragenter','dragover'].forEach(ev=>ta.addEventListener(ev, e=>{e.preventDefault(); ta.classList.add('dragover');}));
+['dragleave','drop'].forEach(ev=>ta.addEventListener(ev, e=>{e.preventDefault(); ta.classList.remove('dragover');}));
+ta.addEventListener('drop', e=>{
+  const f = e.dataTransfer?.files?.[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ ta.value = String(r.result); $('tamperBtn').disabled = false; runVerify(); };
+  r.readAsText(f);
+});
+
+loadDemos();
+</script>
+</body>
+</html>

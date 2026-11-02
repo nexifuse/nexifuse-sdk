@@ -1,0 +1,37 @@
+# Tooling for the Python side of the repo: the INDEPENDENT reference verifier in
+# conformance/ and the web front door's cross-check in apps/verify-web/.
+#
+# That verifier is half of the dual-engine guarantee — "two implementations that
+# share no code agree on every golden vector" — so it deserves the same static
+# checking as the TypeScript engine, not less.
+
+[tool.ruff]
+target-version = "py311"
+line-length = 130
+exclude = ["__pycache__"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",    # pycodestyle
+  "F",         # pyflakes
+  "I",         # import sorting
+  "B",         # bugbear
+  "UP",        # pyupgrade
+  "SIM",       # simplify
+  "RUF",       # ruff-specific
+  "BLE",       # blind except
+  "EXE",       # shebang / executable-bit consistency
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["conformance", "apps/verify-web"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+no_implicit_optional = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = "__pycache__"

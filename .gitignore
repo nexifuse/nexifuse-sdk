@@ -1,0 +1,18 @@
+node_modules/
+dist/
+docs/api/
+reports/
+.stryker-tmp/
+__pycache__/
+*.pyc
+coverage/
+# release signing key: never in the repository
+.release-key.pem
+*.key
+*.p8
+.env
+.env.*
+deploy/proof-server/tls/
+# generated at release time
+release/SHA256SUMS
+release/SHA256SUMS.sig

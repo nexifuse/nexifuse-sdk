@@ -1,0 +1,45 @@
+{
+  "name": "@nexifuse/mcp",
+  "version": "1.0.0",
+  "description": "NexiFuse MCP server - a minimal, safe toolset for LLM agents. Zero-dependency stdio JSON-RPC.",
+  "type": "module",
+  "bin": {
+    "nexifuse-mcp": "./dist/server.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --legal-comments=eof --outfile=dist/server.js",
+    "start": "tsx src/server.ts"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@nexifuse/cli": "1.0.0",
+    "@nexifuse/sdk": "1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nexifuse/nexifuse-sdk.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/nexifuse/nexifuse-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/nexifuse/nexifuse-sdk/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

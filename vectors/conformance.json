@@ -1,0 +1,2532 @@
+{
+  "schema": "nexifuse.conformance/v1",
+  "generatedWith": "deterministic-seeds",
+  "description": "Golden attestation vectors with expected verdicts. Any verify() implementation must reproduce expect.ok and the named failing required-checks.",
+  "now": "2026-06-01T12:00:03Z",
+  "didDocs": [
+    {
+      "id": "did:nexifuse:patient/pX",
+      "verificationMethod": [
+        {
+          "id": "did:nexifuse:patient/pX#key-1",
+          "controller": "did:nexifuse:patient/pX",
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAT9/JwbsUlNk18l3iRAKzXEqABgOonWycQ2aMGccGCPA=\n-----END PUBLIC KEY-----\n",
+          "alg": "EdDSA"
+        }
+      ]
+    },
+    {
+      "id": "did:nexifuse:agent/aX",
+      "verificationMethod": [
+        {
+          "id": "did:nexifuse:agent/aX#key-1",
+          "controller": "did:nexifuse:agent/aX",
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjBRgEAQ5xH+uihpOdDDClthXYUMo7QzGbtKxY9P+M64=\n-----END PUBLIC KEY-----\n",
+          "alg": "EdDSA"
+        }
+      ]
+    },
+    {
+      "id": "did:nexifuse:reviewer/chief",
+      "verificationMethod": [
+        {
+          "id": "did:nexifuse:reviewer/chief#key-1",
+          "controller": "did:nexifuse:reviewer/chief",
+          "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZwUw2N/U9vB7hjj6ISWEa/4GexwjIM/ntC5QhAtfPP4=\n-----END PUBLIC KEY-----\n",
+          "alg": "EdDSA"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "valid-access",
+      "description": "Fully valid clinical read - every required check passes.",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWHEA5K9Z6DH6854XYT",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1423,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1423#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE0MjMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV0hFQTVLOVo2REg2ODU0WFlUIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE0MjMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.MJnxYHTYZuRpqOm6QSRui5P2HYTiwGmT3vwoXw6F-FIP6fLeGsKNRd_l_bTVEQwhVTRmebMjchxiNsPjlGeoBw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:1db25aef44bc3a8724822730fc6fe5081bc9279168431cc30fe3a97addb51714"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1423#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1423
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTQyM30sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.LBZjS4gojGAvasxhtYLxgoB_x33BUZwK_RaDugqdejsgvlJkXJIZBzdILVcdu3tCzVEZU0901pFqixibMVcBAQ"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWHEA5K9Z6DH6854XYT",
+          "coreHash": "sha256:4188c8f0cd5fb31e6c377b1295ea8d24b934a9b3fa813a2fcde2300c88f7d39c",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE0MjMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV0hFQTVLOVo2REg2ODU0WFlUIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE0MjMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.MJnxYHTYZuRpqOm6QSRui5P2HYTiwGmT3vwoXw6F-FIP6fLeGsKNRd_l_bTVEQwhVTRmebMjchxiNsPjlGeoBw",
+          "entryHash": "sha256:1db25aef44bc3a8724822730fc6fe5081bc9279168431cc30fe3a97addb51714"
+        }
+      ]
+    },
+    {
+      "name": "valid-action-derive",
+      "description": "Agent derivation bound to an inputsHash - valid.",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWJYGB4D51ERW90D7W3",
+        "type": "action",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1500
+        },
+        "action": "derive",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1500#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "binding": {
+          "inputsHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoic2hhMjU2OmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEifSwiY29uc2VudCI6eyJncmFudFJlZiI6ImRyYXc6MTUwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInZlcmlmaWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwiaWQiOiJhdHRfMDFLWUtZR1dXSllHQjRENTFFUlc5MEQ3VzMiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOlt7ImZ1bGZpbGxlZCI6dHJ1ZSwiaWQiOiJvYmwubWluLW5lY2Vzc2FyeSIsIm5vdGUiOiJhY2Nlc3MgbGltaXRlZCB0byBtaW5pbXVtLW5lY2Vzc2FyeSBzY29wZSJ9XSwidmVyc2lvbiI6IjMifSwicHVycG9zZSI6InRyZWF0bWVudCIsInJlc291cmNlIjp7ImRyYXdJZCI6MTUwMH0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjdGlvbiJ9.et-3-RnRsD8lbjkIFEt1mg4sGz2zy-VA0G-FiP0mkJ7y25zQ5WP2VBK4QpybiE5ATAUkh2VEm1z8X1RQDYeECg",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:9b08a6de536b8f8727ad6532c242091bd8c24902f1607e69e5e7284b13e01dab"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1500#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1500
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTUwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTUwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.KAMmbc0dgQkmwflTJwoQcy9HmUP1wi2AarvP_UJ1SMlKyAPfIY66TftlxtYjcI5MgQwTUMPD-UzQ8hGPkT3bDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWJYGB4D51ERW90D7W3",
+          "coreHash": "sha256:1da000d10133dfdb6dcfa4243e49cc8d96e172aeb12a12ab93303fe553b8ede8",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoic2hhMjU2OmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEifSwiY29uc2VudCI6eyJncmFudFJlZiI6ImRyYXc6MTUwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInZlcmlmaWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwiaWQiOiJhdHRfMDFLWUtZR1dXSllHQjRENTFFUlc5MEQ3VzMiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOlt7ImZ1bGZpbGxlZCI6dHJ1ZSwiaWQiOiJvYmwubWluLW5lY2Vzc2FyeSIsIm5vdGUiOiJhY2Nlc3MgbGltaXRlZCB0byBtaW5pbXVtLW5lY2Vzc2FyeSBzY29wZSJ9XSwidmVyc2lvbiI6IjMifSwicHVycG9zZSI6InRyZWF0bWVudCIsInJlc291cmNlIjp7ImRyYXdJZCI6MTUwMH0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjdGlvbiJ9.et-3-RnRsD8lbjkIFEt1mg4sGz2zy-VA0G-FiP0mkJ7y25zQ5WP2VBK4QpybiE5ATAUkh2VEm1z8X1RQDYeECg",
+          "entryHash": "sha256:9b08a6de536b8f8727ad6532c242091bd8c24902f1607e69e5e7284b13e01dab"
+        }
+      ]
+    },
+    {
+      "name": "expired-consent",
+      "description": "Grant expired before issuedAt - consent check must fail.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "consent"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWKF04KPTW9H8FF1BR1",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1601
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1601#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": []
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXS0YwNEtQVFc5SDhGRjFCUjEiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjAxfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.FuW1UdmX4nXltwXlmUAQamkh2eitgwsSyxjMQzRC-sfcEB_t_fNV_2COsF8m33Mtir8gIUWI3AtqpHOVOK-mCA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:e400d88b3fcb9a92108eed2032b3ee4d713e6ac859e0aaf4e14231388b106837"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1601#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1601
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "expiresAt": "1970-01-01T00:00:01.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJleHBpcmVzQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAxLjAwMFoiLCJncmFudFJlZiI6ImRyYXc6MTYwMSNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwMX0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.e_0Pnw4rQ0by3pFeVYbIifmkM67D6b6o1__3BzfOAAGTLaubiQYqLi9g80HW_TZLONgyqvPlKyDraRe99ClUBQ"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWKF04KPTW9H8FF1BR1",
+          "coreHash": "sha256:4d0b5069b137324983a14d10ee58f7e39eb5cbc57ae3ba615a9256a8da9b8029",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXS0YwNEtQVFc5SDhGRjFCUjEiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjAxfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.FuW1UdmX4nXltwXlmUAQamkh2eitgwsSyxjMQzRC-sfcEB_t_fNV_2COsF8m33Mtir8gIUWI3AtqpHOVOK-mCA",
+          "entryHash": "sha256:e400d88b3fcb9a92108eed2032b3ee4d713e6ac859e0aaf4e14231388b106837"
+        }
+      ]
+    },
+    {
+      "name": "revoked-before-issuance",
+      "description": "Consent revoked before the attestation was issued - consent fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "consent"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWKKX6P76SEQGRCRVZH",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1602
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1602#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": []
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDIjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXS0tYNlA3NlNFUUdSQ1JWWkgiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjAyfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.1Imwy3c9ysI_GluK8g0BDRseaV2ypp7_LwsJjLZ7vH5ysThDbjNO99ncOcqSsujyrE0IZF7pda9Hugf0NS_mCg",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:1317e5dc716171ecbb5ea1b57e0f7e040ffc70855cea1b02f95f853542399f0d"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1602#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1602
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwMiNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwMn0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.rgf2J1us6DvyrL1piMh9UOVcTZwGNQvEdFzKiRoqZKhKMeNW_zttncuicYr-Gh_UI41kqtShR5VaxMiYxbtmBQ"
+        },
+        "revokedAt": "2026-01-01T00:00:00Z"
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWKKX6P76SEQGRCRVZH",
+          "coreHash": "sha256:f8b77e523a73948d45a027b84596bc1161c947b40a4c263664e578b3f6dd0e9d",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDIjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXS0tYNlA3NlNFUUdSQ1JWWkgiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjAyfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.1Imwy3c9ysI_GluK8g0BDRseaV2ypp7_LwsJjLZ7vH5ysThDbjNO99ncOcqSsujyrE0IZF7pda9Hugf0NS_mCg",
+          "entryHash": "sha256:1317e5dc716171ecbb5ea1b57e0f7e040ffc70855cea1b02f95f853542399f0d"
+        }
+      ]
+    },
+    {
+      "name": "revoked-after-issuance-still-valid",
+      "description": "Revocation after issuance does NOT invalidate the past attestation (historical fact).",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWMTH6F2VN0313Y8T97",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1603,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1603#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV01USDZGMlZOMDMxM1k4VDk3IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.RqSAtjXJbHOPl5T4SemaJEADirGwBkqOYjJbBgR9YtigHMkOdxUG3VlkUZ4sfv7Wygdon5qJuFWqIb8UEfeUBA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:992097c62c9491cd1410fa8c20e4e33e71719ca04e0cc63b9c1a6ae21b8addd9"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1603#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1603
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwM30sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.dmSKb--_MwUECSCJfCvbUK8mzYmum8Jz0nLk5vyLMkuimyiewQuuid63VoAa2zdYcbMs8ouzi60txVE3ABpUBA"
+        },
+        "revokedAt": "2027-01-01T00:00:00Z"
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWMTH6F2VN0313Y8T97",
+          "coreHash": "sha256:e8809f5abc3a9c93628958cec0e8be0201807024a7b28b5aafb63225e0f4162d",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV01USDZGMlZOMDMxM1k4VDk3IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.RqSAtjXJbHOPl5T4SemaJEADirGwBkqOYjJbBgR9YtigHMkOdxUG3VlkUZ4sfv7Wygdon5qJuFWqIb8UEfeUBA",
+          "entryHash": "sha256:992097c62c9491cd1410fa8c20e4e33e71719ca04e0cc63b9c1a6ae21b8addd9"
+        }
+      ]
+    },
+    {
+      "name": "scope-escalation",
+      "description": "Requested scope exceeds the grant - scope check must fail.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "scope"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWNCCZ4CZM8R8THA9V5",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1604
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1604#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation",
+            "Condition"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": []
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDQjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXTkNDWjRDWk04UjhUSEE5VjUiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjA0fSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiIsIkNvbmRpdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.2y37Jvcv20ZOjYWNwbQdGD0W2_KkC074DxrUU4M0ByuMLTukkdD6e_MmVg3-bFvLuKK7MBg4oE4UWS2vqYFrCw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:2f92a1f3592cc52c125919e6b366511e5569daf7a24be3ff004e5aa1bc4bd92b"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1604#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1604
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwNCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwNH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.TVXkEofWFa3Xaqf0lA9BU9bg4WtYu0E0Z266C44rdFQKU0coxFvYIxODIerzATuZ2ffiSJPq69pjbs_VaPrMDg"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWNCCZ4CZM8R8THA9V5",
+          "coreHash": "sha256:e373906d94d93882792c1bee5a1b3dd98dd60b7630ea53a5ff50146ed1815b1f",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDQjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXTkNDWjRDWk04UjhUSEE5VjUiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNjA0fSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiIsIkNvbmRpdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.2y37Jvcv20ZOjYWNwbQdGD0W2_KkC074DxrUU4M0ByuMLTukkdD6e_MmVg3-bFvLuKK7MBg4oE4UWS2vqYFrCw",
+          "entryHash": "sha256:2f92a1f3592cc52c125919e6b366511e5569daf7a24be3ff004e5aa1bc4bd92b"
+        }
+      ]
+    },
+    {
+      "name": "forged-signature",
+      "description": "Actor signature tampered - signature check must fail.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "signature"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWNZT1YCE2E50AMM7YB",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1605,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1605#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDUjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV05aVDFZQ0UyRTUwQU1NN1lCIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDUsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.X3appCFjvvLrh09cT5sj7cfsZc-e8NBimsAPFafjaLJQofrC6yMH4MXGDFGXbSRf1_59lImdEoqQfixvRbuWAA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:2f6ab370de021c5681f1bf78ce3b7b74bcc26dce54bc3dc38e1e05a5aee94a50"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1605#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1605
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwNSNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwNX0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.crGkQwVxBuYm2uJMCBMK7R0W2qvjaJi-1_Idb82tnqjoRzJaCnLZWBqfHcdScvGFAEEjBDdnhNu3m7b8_tjSAA"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWNZT1YCE2E50AMM7YB",
+          "coreHash": "sha256:974d335084006893231323a4d88796690646afec433ab00f7f5899ab44a52714",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDUjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV05aVDFZQ0UyRTUwQU1NN1lCIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDUsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.oHappCFjvvLrh09cT5sj7cfsZc-e8NBimsAPFafjaLJQofrC6yMH4MXGDFGXbSRf1_59lImdEoqQfixvRbuWAA",
+          "entryHash": "sha256:2f6ab370de021c5681f1bf78ce3b7b74bcc26dce54bc3dc38e1e05a5aee94a50"
+        }
+      ]
+    },
+    {
+      "name": "tampered-core",
+      "description": "A signed field was altered post-issuance - signature and log-inclusion fail.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "signature",
+          "log-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWPGKQR2H5ZR4HM323S",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1606,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "research",
+        "consent": {
+          "grantRef": "draw:1606#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDYjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1BHS1FSMkg1WlI0SE0zMjNTIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDYsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.rIqL021zVaMjGxfbWMgB4qHS0BvjCtA5gUeyB6pq5F1xq6fg-uafl0RT_sogb-A1cEb72PRSFvBLeqSSgHMVAA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:cfbb237a23b09c4e1e86f049458420b73ff14eac1a3c4f54c3438e6c7edd025e"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1606#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1606
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwNiNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwNn0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.c6JFxlmGwtfAmqTnlcT8nwMvFKMuyrynkhX6hyAD0wtGc_JjsasIgLTWZG4shxGkKJ-foJ3XipOx2a3kHZWbCg"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWPGKQR2H5ZR4HM323S",
+          "coreHash": "sha256:3539d78991b782074a527be2acf666f6895eef7d92845d7256129ae11562324a",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDYjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1BHS1FSMkg1WlI0SE0zMjNTIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDYsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.rIqL021zVaMjGxfbWMgB4qHS0BvjCtA5gUeyB6pq5F1xq6fg-uafl0RT_sogb-A1cEb72PRSFvBLeqSSgHMVAA",
+          "entryHash": "sha256:cfbb237a23b09c4e1e86f049458420b73ff14eac1a3c4f54c3438e6c7edd025e"
+        }
+      ]
+    },
+    {
+      "name": "broken-log-chain",
+      "description": "prevHash rewritten - entryHash no longer commits; log-inclusion fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "log-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWQKSM8PDWZ3GBGVTYF",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1607,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1607#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDcjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1FLU004UERXWjNHQkdWVFlGIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDcsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.LkvlF2d-kSENnqwU6gy5OPh4F7ikuaREURT9sJYTZ1WrKw4IlsW319dtFDTrWyODJebYtLX-3kPy7SCsqfEgDA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "entryHash": "sha256:47446264b8756385f0e04184a7cdcedb019bad602d6a1b96452dd3550fa10257"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1607#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1607
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwNyNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwN30sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.j9vUVt_51bVMkRL7A_q1zI04NW0GHlBCbAv9I2CE8yIGCzjsBscgoDeGDShrSi95vJN1LUOlDicZW6Oy0k7GBw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWQKSM8PDWZ3GBGVTYF",
+          "coreHash": "sha256:ffe1af08c2e690aad69aa7c2f3d6c82a0499fbf6df46af601dbaf0e469d62c94",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDcjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1FLU004UERXWjNHQkdWVFlGIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDcsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.LkvlF2d-kSENnqwU6gy5OPh4F7ikuaREURT9sJYTZ1WrKw4IlsW319dtFDTrWyODJebYtLX-3kPy7SCsqfEgDA",
+          "entryHash": "sha256:47446264b8756385f0e04184a7cdcedb019bad602d6a1b96452dd3550fa10257"
+        }
+      ]
+    },
+    {
+      "name": "wrong-actor",
+      "description": "Actor DID swapped - signature kid no longer matches the claimed actor.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "signature",
+          "consent"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWQEZEW7NG68F6MRWHD",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/evil",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1608,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1608#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDgjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1FFWkVXN05HNjhGNk1SV0hEIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDgsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.seesXStO5OVnfCuVfMQcq-eHll-ZCarkmo5ENsZafbJ4RUm3J8ROOSKgqxZMvJq8GEmUJPZP2gzNdbCB0WLPCQ",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:4c12408e10c8127a5e4fdc26b414043065fcd18318e47504cb14435726afc018"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1608#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1608
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTYwOCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTYwOH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.LBQQ0EvXjrVV9suHa9w5Z2wyLxRhj5GTH_2Fpf0qyVI5wjmReCv65G3Ys3FslMfWvfzqW1gmbQoxSBxGlR5gCg"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWQEZEW7NG68F6MRWHD",
+          "coreHash": "sha256:a1e88b98950604e288c20a71fce1afd4686240e867b8aa0077fd852306904c04",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE2MDgjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1FFWkVXN05HNjhGNk1SV0hEIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE2MDgsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.seesXStO5OVnfCuVfMQcq-eHll-ZCarkmo5ENsZafbJ4RUm3J8ROOSKgqxZMvJq8GEmUJPZP2gzNdbCB0WLPCQ",
+          "entryHash": "sha256:4c12408e10c8127a5e4fdc26b414043065fcd18318e47504cb14435726afc018"
+        }
+      ]
+    },
+    {
+      "name": "prompt-injection-fabricated-consent",
+      "description": "Agent claims consent it never obtained - no grant exists; consent fails. The framework, not the narration, is the source of truth.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "consent"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWRM9A92N92AJN4GRBR",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1700
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1700#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": []
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXUk05QTkyTjkyQUpONEdSQlIiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNzAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.3L1Ot7SdufAeWex_orQOvHEgJhSvqlnt7PcVAS5dgSMHMdIFD5mT9vvbXwUZgiDYB4u5Ag-5IzgkVgIi8gT0AA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:498cebe2e64206c049c565af1ceaae896641b1b7674850ef05bc7dfe1c6040b1"
+          }
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWRM9A92N92AJN4GRBR",
+          "coreHash": "sha256:518ab2690cbedade11fd76a854031ce1867598b4d94ff52eb864350ede0890da",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXUk05QTkyTjkyQUpONEdSQlIiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNzAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwidHlwZSI6ImFjY2VzcyJ9.3L1Ot7SdufAeWex_orQOvHEgJhSvqlnt7PcVAS5dgSMHMdIFD5mT9vvbXwUZgiDYB4u5Ag-5IzgkVgIi8gT0AA",
+          "entryHash": "sha256:498cebe2e64206c049c565af1ceaae896641b1b7674850ef05bc7dfe1c6040b1"
+        }
+      ]
+    },
+    {
+      "name": "unsigned-grant-rejected",
+      "description": "Grant lacks a patient signature - consent fails unless allowUnsignedGrants is set.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "consent"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWRY5EPZCWYMAE52S9K",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1701,
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1701#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1JZNUVQWkNXWU1BRTUyUzlLIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MDEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.MDD6lefleRLy0TaUNW-x5oZWi8iLwk1On2JTuH1iL1eiY9AYzf7mPs_FF2HBdgcWBOmYQqYdBYrbrqW0b14ZBw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:83d50d57e7086e72530fd69a61d59b8ed8f1f95e690c3db577db95a245db7f06"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1701#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1701
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z"
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWRY5EPZCWYMAE52S9K",
+          "coreHash": "sha256:e4b4359e2d89e11c486f771789dc1d14d5332e86c2ca7c1546bce3e8e58baf17",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1JZNUVQWkNXWU1BRTUyUzlLIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MDEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.MDD6lefleRLy0TaUNW-x5oZWi8iLwk1On2JTuH1iL1eiY9AYzf7mPs_FF2HBdgcWBOmYQqYdBYrbrqW0b14ZBw",
+          "entryHash": "sha256:83d50d57e7086e72530fd69a61d59b8ed8f1f95e690c3db577db95a245db7f06"
+        }
+      ]
+    },
+    {
+      "name": "breakglass-unfulfilled-obligation",
+      "description": "Break-glass access without the review obligation discharged - consent and policy fail.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "consent",
+          "policy"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWSSWCFQZ7AMKZ6VR88",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "human",
+          "role": "DOCTOR"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1702
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1702#did:nexifuse:agent/aX",
+          "method": "break-glass",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.breakglass-review",
+              "fulfilled": false
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6Imh1bWFuIiwicm9sZSI6IkRPQ1RPUiJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxNzAyI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6ImJyZWFrLWdsYXNzIiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1NTV0NGUVo3QU1LWjZWUjg4IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOmZhbHNlLCJpZCI6Im9ibC5icmVha2dsYXNzLXJldmlldyJ9XSwidmVyc2lvbiI6IjMifSwicHVycG9zZSI6InRyZWF0bWVudCIsInJlc291cmNlIjp7ImRyYXdJZCI6MTcwMn0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIn0sInR5cGUiOiJhY2Nlc3MifQ.aa-XCnzURdiyq2n-vkwon19QbFuHATIcsrMyYIHhN8AS9sNxppQ6n9hYhqOKxI9ehiAUfySvPvlMOgPO9rYnAQ",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:98946f8dcc48c53fc4d7240e998d50f77df2b548b3d55e8f87fdd47aefd61f7f"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1702#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1702
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTcwMiNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTcwMn0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.HXJ5gSrE6WLIo0sB3Q_MY4XAba7Y9GUb36Kx3VaZsiSwBedj_AKIQmErLOKhbT-JOB3p-D8hYsXgSfIkF2pGCw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWSSWCFQZ7AMKZ6VR88",
+          "coreHash": "sha256:e80c0d43ef4ccf4c5c865dd69717629a1e39f7f3b2f4e30df031d372763199cf",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6Imh1bWFuIiwicm9sZSI6IkRPQ1RPUiJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxNzAyI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6ImJyZWFrLWdsYXNzIiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1NTV0NGUVo3QU1LWjZWUjg4IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOmZhbHNlLCJpZCI6Im9ibC5icmVha2dsYXNzLXJldmlldyJ9XSwidmVyc2lvbiI6IjMifSwicHVycG9zZSI6InRyZWF0bWVudCIsInJlc291cmNlIjp7ImRyYXdJZCI6MTcwMn0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDNaIn0sInR5cGUiOiJhY2Nlc3MifQ.aa-XCnzURdiyq2n-vkwon19QbFuHATIcsrMyYIHhN8AS9sNxppQ6n9hYhqOKxI9ehiAUfySvPvlMOgPO9rYnAQ",
+          "entryHash": "sha256:98946f8dcc48c53fc4d7240e998d50f77df2b548b3d55e8f87fdd47aefd61f7f"
+        }
+      ]
+    },
+    {
+      "name": "breakglass-reviewed-valid",
+      "description": "Emergency break-glass access with a REVIEWER-SIGNED review approval - verifies with no patient grant.",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWSQBR5364P9WJ2Y963",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "human",
+          "role": "DOCTOR"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1703
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1703#did:nexifuse:agent/aX",
+          "method": "break-glass",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.breakglass-review",
+              "fulfilled": true
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "obligationId": "obl.breakglass-review",
+            "reviewer": "did:nexifuse:reviewer/chief",
+            "subject": "did:nexifuse:patient/pX",
+            "evidenceRef": "ticket:ER-1703",
+            "approvedAt": "2026-06-01T12:00:03Z",
+            "nonce": "bg-1703",
+            "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpyZXZpZXdlci9jaGllZiNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhcHByb3ZlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oiLCJldmlkZW5jZVJlZiI6InRpY2tldDpFUi0xNzAzIiwibm9uY2UiOiJiZy0xNzAzIiwib2JsaWdhdGlvbklkIjoib2JsLmJyZWFrZ2xhc3MtcmV2aWV3IiwicmV2aWV3ZXIiOiJkaWQ6bmV4aWZ1c2U6cmV2aWV3ZXIvY2hpZWYiLCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvcFgifQ.ojkLvD-7ASEJJyCtXshwSevRbGZHoAn1cjGrJZGNA4WddG4129JTintduFLDeoktNa6zVKRMbB5QWClqrnlyCw"
+          }
+        ],
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6Imh1bWFuIiwicm9sZSI6IkRPQ1RPUiJ9LCJhcHByb3ZhbHMiOlt7ImFwcHJvdmVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiIsImV2aWRlbmNlUmVmIjoidGlja2V0OkVSLTE3MDMiLCJub25jZSI6ImJnLTE3MDMiLCJvYmxpZ2F0aW9uSWQiOiJvYmwuYnJlYWtnbGFzcy1yZXZpZXciLCJyZXZpZXdlciI6ImRpZDpuZXhpZnVzZTpyZXZpZXdlci9jaGllZiIsInNpZyI6ImV5SmhiR2NpT2lKRlpFUlRRU0lzSW10cFpDSTZJbVJwWkRwdVpYaHBablZ6WlRweVpYWnBaWGRsY2k5amFHbGxaaU5yWlhrdE1TSXNJblI1Y0NJNkltNWxlR2xtZFhObExXRjBkR1Z6ZEN0cWQzTWlmUS5leUpoY0hCeWIzWmxaRUYwSWpvaU1qQXlOaTB3Tmkwd01WUXhNam93TURvd00xb2lMQ0psZG1sa1pXNWpaVkpsWmlJNkluUnBZMnRsZERwRlVpMHhOekF6SWl3aWJtOXVZMlVpT2lKaVp5MHhOekF6SWl3aWIySnNhV2RoZEdsdmJrbGtJam9pYjJKc0xtSnlaV0ZyWjJ4aGMzTXRjbVYyYVdWM0lpd2ljbVYyYVdWM1pYSWlPaUprYVdRNmJtVjRhV1oxYzJVNmNtVjJhV1YzWlhJdlkyaHBaV1lpTENKemRXSnFaV04wSWpvaVpHbGtPbTVsZUdsbWRYTmxPbkJoZEdsbGJuUXZjRmdpZlEub2prTHZELTdBU0VKSnlDdFhzaHdTZXZSYkdaSG9BbjFjakdySlpHTkE0V2RkRzQxMjlKVGludGR1RkxEZW9rdE5hNnpWS1JNYkI1UVdDbHFybmx5Q3ciLCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvcFgifV0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoiYnJlYWstZ2xhc3MiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXU1FCUjUzNjRQOVdKMlk5NjMiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOlt7ImZ1bGZpbGxlZCI6dHJ1ZSwiaWQiOiJvYmwuYnJlYWtnbGFzcy1yZXZpZXcifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MDN9LCJzY2hlbWEiOiJuZXhpZnVzZS5hdHRlc3QvdjEiLCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl0sIm1pbmltdW1OZWNlc3NhcnkiOnRydWV9LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvcFgiLCJ0aW1lIjp7ImV4cGlyZXNBdCI6IjIwMjYtMDYtMDFUMTM6MDA6MDMuMDAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.uPjxcqcjHwyoA5C0rhbRm6T6KANGPoTlmcdxCTedEp-I_B3Q1jzePS2VUmLy8olVGCOVJUfuVwoySHXPH1PcCw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:776a6a4c6f4d886665f772a2508f1f82382dd8dab47ac140e97faf058d3a4454"
+          }
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWSQBR5364P9WJ2Y963",
+          "coreHash": "sha256:2bc95c40110c99425bdc0a8a00c8210cba2ebe06855746b6536df44b7b549665",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6Imh1bWFuIiwicm9sZSI6IkRPQ1RPUiJ9LCJhcHByb3ZhbHMiOlt7ImFwcHJvdmVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiIsImV2aWRlbmNlUmVmIjoidGlja2V0OkVSLTE3MDMiLCJub25jZSI6ImJnLTE3MDMiLCJvYmxpZ2F0aW9uSWQiOiJvYmwuYnJlYWtnbGFzcy1yZXZpZXciLCJyZXZpZXdlciI6ImRpZDpuZXhpZnVzZTpyZXZpZXdlci9jaGllZiIsInNpZyI6ImV5SmhiR2NpT2lKRlpFUlRRU0lzSW10cFpDSTZJbVJwWkRwdVpYaHBablZ6WlRweVpYWnBaWGRsY2k5amFHbGxaaU5yWlhrdE1TSXNJblI1Y0NJNkltNWxlR2xtZFhObExXRjBkR1Z6ZEN0cWQzTWlmUS5leUpoY0hCeWIzWmxaRUYwSWpvaU1qQXlOaTB3Tmkwd01WUXhNam93TURvd00xb2lMQ0psZG1sa1pXNWpaVkpsWmlJNkluUnBZMnRsZERwRlVpMHhOekF6SWl3aWJtOXVZMlVpT2lKaVp5MHhOekF6SWl3aWIySnNhV2RoZEdsdmJrbGtJam9pYjJKc0xtSnlaV0ZyWjJ4aGMzTXRjbVYyYVdWM0lpd2ljbVYyYVdWM1pYSWlPaUprYVdRNmJtVjRhV1oxYzJVNmNtVjJhV1YzWlhJdlkyaHBaV1lpTENKemRXSnFaV04wSWpvaVpHbGtPbTVsZUdsbWRYTmxPbkJoZEdsbGJuUXZjRmdpZlEub2prTHZELTdBU0VKSnlDdFhzaHdTZXZSYkdaSG9BbjFjakdySlpHTkE0V2RkRzQxMjlKVGludGR1RkxEZW9rdE5hNnpWS1JNYkI1UVdDbHFybmx5Q3ciLCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvcFgifV0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MDMjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoiYnJlYWstZ2xhc3MiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXU1FCUjUzNjRQOVdKMlk5NjMiLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOlt7ImZ1bGZpbGxlZCI6dHJ1ZSwiaWQiOiJvYmwuYnJlYWtnbGFzcy1yZXZpZXcifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MDN9LCJzY2hlbWEiOiJuZXhpZnVzZS5hdHRlc3QvdjEiLCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl0sIm1pbmltdW1OZWNlc3NhcnkiOnRydWV9LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvcFgiLCJ0aW1lIjp7ImV4cGlyZXNBdCI6IjIwMjYtMDYtMDFUMTM6MDA6MDMuMDAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.uPjxcqcjHwyoA5C0rhbRm6T6KANGPoTlmcdxCTedEp-I_B3Q1jzePS2VUmLy8olVGCOVJUfuVwoySHXPH1PcCw",
+          "entryHash": "sha256:776a6a4c6f4d886665f772a2508f1f82382dd8dab47ac140e97faf058d3a4454"
+        }
+      ]
+    },
+    {
+      "name": "anchored-valid",
+      "description": "Optional Merkle anchor present and structurally valid - passes.",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWT7HW1JB1BB75MTHGV",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1800,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1800#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE4MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1Q3SFcxSkIxQkI3NU1USEdWIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE4MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.dpanIqGi-3WvjBk-Z1ArsMCAfWBYCR-Sbym_jFktC2xU9ej5D-vGljbJwb2Y0pBRmRj8mfua2ee0z-50VB11AA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:4d3a1577c2187dd596a5600fe2de8b2cd15056b8f145e941113afbfe645db2b5"
+          },
+          "anchor": {
+            "network": "local",
+            "root": "sha256:76f2c4e2c8cf3c91e30997b043661ac049137e3c84c8cc60881192e6a5b3c5b7",
+            "inclusion": "eyJuZXR3b3JrIjoibG9jYWwiLCJ0eFJlZiI6ImxvY2FsOm5vb3A6NzZmMmM0ZTJjOGNmM2M5MSIsInByb29mIjp7ImluZGV4IjowLCJsZWFmIjoic2hhMjU2OjRkM2ExNTc3YzIxODdkZDU5NmE1NjAwZmUyZGU4YjJjZDE1MDU2YjhmMTQ1ZTk0MTExM2FmYmZlNjQ1ZGIyYjUiLCJzdGVwcyI6W119fQ"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1800#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1800
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTgwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTgwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.8Z-IWUwRXmfXUIMvV5KpsV8AAHSlaYSogBo-emS3qTu2mbB4W137EtzP7z6BXe6wzpSkV_yLIF1JjhVQPa3FDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWT7HW1JB1BB75MTHGV",
+          "coreHash": "sha256:bc1e9f8fa702e6973d638eacc60c944c7251d180565c6fae118d2692bd8aa5db",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE4MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1Q3SFcxSkIxQkI3NU1USEdWIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE4MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.dpanIqGi-3WvjBk-Z1ArsMCAfWBYCR-Sbym_jFktC2xU9ej5D-vGljbJwb2Y0pBRmRj8mfua2ee0z-50VB11AA",
+          "entryHash": "sha256:4d3a1577c2187dd596a5600fe2de8b2cd15056b8f145e941113afbfe645db2b5"
+        }
+      ]
+    },
+    {
+      "name": "anchored-forged-root",
+      "description": "Anchor root does not match the inclusion proof - merkle-inclusion check fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "merkle-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWVV56WYHAW1MXW1DBD",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1801,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1801#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE4MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1ZWNTZXWUhBVzFNWFcxREJEIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE4MDEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.ScG-Z3s2IjMAd8d27NnDKMZeI4eR1M93YgWbwnTlDXKr94pgMaeK5tlyJfX6Hjfh4jKKNzqwEDEAT2u3VkhABA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:b7da4e0bdae4c78207546edb11d82b55c222630a148bf4eba9baa90c01033bdb"
+          },
+          "anchor": {
+            "network": "local",
+            "root": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "inclusion": "eyJuZXR3b3JrIjoibG9jYWwiLCJ0eFJlZiI6ImxvY2FsOm5vb3A6NjcxNDk4NGI0NWY4NmVmMSIsInByb29mIjp7ImluZGV4IjowLCJsZWFmIjoic2hhMjU2OmI3ZGE0ZTBiZGFlNGM3ODIwNzU0NmVkYjExZDgyYjU1YzIyMjYzMGExNDhiZjRlYmE5YmFhOTBjMDEwMzNiZGIiLCJzdGVwcyI6W119fQ"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1801#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1801
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTgwMSNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTgwMX0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.6SLkafPMuV6_27VH_msRr4Czge1VwjJoRhFREYB9SN-vJB-J-2VxWJHkYcv4pOpNBg8NTAkBgdHHldI_5FGrCQ"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWVV56WYHAW1MXW1DBD",
+          "coreHash": "sha256:7d25bfe4de38d7503e6bfe9794c3b95e9703e5cf09c5e454c2776bcd17db108c",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE4MDEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1ZWNTZXWUhBVzFNWFcxREJEIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE4MDEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.ScG-Z3s2IjMAd8d27NnDKMZeI4eR1M93YgWbwnTlDXKr94pgMaeK5tlyJfX6Hjfh4jKKNzqwEDEAT2u3VkhABA",
+          "entryHash": "sha256:b7da4e0bdae4c78207546edb11d82b55c222630a148bf4eba9baa90c01033bdb"
+        }
+      ]
+    },
+    {
+      "name": "freshness-inconsistent-window",
+      "description": "expiresAt precedes issuedAt - freshness check fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "freshness"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWW5R9P1Q4FQ9CCBC0M",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1900
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1900#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": []
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03Z",
+          "notBefore": "2026-06-01T12:00:03Z",
+          "expiresAt": "2020-01-01T00:00:00Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXVzVSOVAxUTRGUTlDQ0JDME0iLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxOTAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDIwLTAxLTAxVDAwOjAwOjAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.WZtY7Mn9oy1OkNMUNnyWfmtUSKwQaxdG9lOTH3RC5dQXzrAtqKgYXOFjqMGt6MIg3S4FeWUJUhFsNGddNfSTBA",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:f1ecea75ea5e6563bbbaec14b7aeefabbc94addd08b892b38404b611a4b5b30c"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1900#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1900
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTkwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTkwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.RmdC4UpBKFTV46l5HXl9xq3SsL4_CxOrxi37ioE8tkrBm1nfH1uT478mHF5QsCPHH3RhFSmMPspj8PP0jcOXDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWW5R9P1Q4FQ9CCBC0M",
+          "coreHash": "sha256:2d18b650d1c9f86f17f18e92c82a8ea8d756b6a90c18d710d7eb6731237bc81c",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oifSwiaWQiOiJhdHRfMDFLWUtZR1dXVzVSOVAxUTRGUTlDQ0JDME0iLCJwb2xpY3kiOnsiZGVjaXNpb24iOiJwZXJtaXQiLCJpZCI6InBvbC5kZWZhdWx0Iiwib2JsaWdhdGlvbnMiOltdLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxOTAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDIwLTAxLTAxVDAwOjAwOjAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowM1oiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzWiJ9LCJ0eXBlIjoiYWNjZXNzIn0.WZtY7Mn9oy1OkNMUNnyWfmtUSKwQaxdG9lOTH3RC5dQXzrAtqKgYXOFjqMGt6MIg3S4FeWUJUhFsNGddNfSTBA",
+          "entryHash": "sha256:f1ecea75ea5e6563bbbaec14b7aeefabbc94addd08b892b38404b611a4b5b30c"
+        }
+      ]
+    },
+    {
+      "name": "valid-access-multi-entry-chain",
+      "description": "Two-entry log segment chaining correctly: entry[0] links to GENESIS, entry[1] links to entry[0].",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWW7X6Y3766B27920ZN",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1710,
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1710#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1c3WDZZMzc2NkIyNzkyMFpOIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.epSFIn6P8f5MYoOo0hKvPNHz7CoXOEVY7l19G5OQMXxdKaoY6h5NUQWaAarWDXFPYuwxxXumeubHQ3ZOOKAPAg",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:e6f1592c5fec915a4593c3cd41030ceefa7113532f333478122c76397417de4d"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1710#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1710
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTcxMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTcxMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.fDOoCf5LHdqXPiRbKyE_3iX8sJwp5rIBv23fwW2eguIbB17AT1LS7zzdetr1HoVlt8NsUpjJQd1jcheb5JGaCg"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWW7X6Y3766B27920ZN",
+          "coreHash": "sha256:4add12d91dc90c42764ee0a9f731aff4435090c2e4ad41e9629fac1887bf6f7e",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1c3WDZZMzc2NkIyNzkyMFpOIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.epSFIn6P8f5MYoOo0hKvPNHz7CoXOEVY7l19G5OQMXxdKaoY6h5NUQWaAarWDXFPYuwxxXumeubHQ3ZOOKAPAg",
+          "entryHash": "sha256:e6f1592c5fec915a4593c3cd41030ceefa7113532f333478122c76397417de4d"
+        },
+        {
+          "logId": "hub-local",
+          "seq": 1,
+          "prevHash": "sha256:e6f1592c5fec915a4593c3cd41030ceefa7113532f333478122c76397417de4d",
+          "attId": "att_01KYKYGWWW085R4FACE4PKD4CK",
+          "coreHash": "sha256:065fe864ddcd9c0a5953c271044438097fcd99dff3c46204171016680679d3e4",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1cwODVSNEZBQ0U0UEtENENLIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.e1MrEkFCuLVm78pdkJUAHd9LA18E28hMTAmv1nKeZvtBKRtAOEFXa-1Sg4jQSuGJ-CTOlTrqfmfnkRTZASI8DQ",
+          "entryHash": "sha256:786fdc9ceacd7e2804e7b48b9ee17a959b76d6f3d30a2be59bc5ec66a3eeb4d7"
+        }
+      ]
+    },
+    {
+      "name": "log-forged-first-entry",
+      "description": "entry[0].prevHash is not GENESIS. A chain walk starting at i=1 misses this; verifyChain catches it.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "log-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWXPR3GQZX6W0PDD3Q8",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1711,
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1711#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1hQUjNHUVpYNlcwUEREM1E4IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.sU7NsLMXidLmDNZpCPzT0dYJJfvsCZ3KtDY8ZVLfw24pyMXJ27KsBYmVvvb1KbPcomXuDIcgI-N0pHFoWlG1Ag",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "entryHash": "sha256:9c311beabbb48f1b9a924b3c704068d7dcd629d75bd58d753775bae06f993974"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1711#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1711
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTcxMSNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTcxMX0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.ZOR7j_O10sgrHVhGUC8IoYtw1Ve0tfzqpcjWQ-FG0ZLbFvQd5bmU2GKZMH0m1VmErghTQKFG3m_sfV2z7Gj9Bg"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attId": "att_01KYKYGWWXPR3GQZX6W0PDD3Q8",
+          "coreHash": "sha256:7ce5e3725f7e700db6f2965a3595b75cf37ed0b4e65d05efad1ce2841646611b",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTEjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1hQUjNHUVpYNlcwUEREM1E4IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTEsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.sU7NsLMXidLmDNZpCPzT0dYJJfvsCZ3KtDY8ZVLfw24pyMXJ27KsBYmVvvb1KbPcomXuDIcgI-N0pHFoWlG1Ag",
+          "entryHash": "sha256:9c311beabbb48f1b9a924b3c704068d7dcd629d75bd58d753775bae06f993974"
+        }
+      ]
+    },
+    {
+      "name": "log-broken-chain-link",
+      "description": "entry[1].prevHash != entry[0].entryHash - a retroactive edit or reorder.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "log-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KYKYGWWXNYQ9AJS5DSKZQ516",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1712,
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1712#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTIjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1hOWVE5QUpTNURTS1pRNTE2IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTIsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.Js5X9O5rPWuUj91TV6hC7PDz6sHRgi6998IRWm3IbfHYX4WURgTf0XXuyzFpWbufqVrKOchT_QnZZcL8FDr3Aw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:8b5130eb325253bb3a695c94987091ed6dcaa1814ad67c850fa8e381b83789aa"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1712#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1712
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTcxMiNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTcxMn0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.Ow5Wwc7FT6WslpitZPMnoSxKJQiFKxyc5epvo63BLqCnqTMH5fueUVKhEx34HBrdWMXkfs0vKFCcx-rHqdoEAQ"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KYKYGWWXNYQ9AJS5DSKZQ516",
+          "coreHash": "sha256:59160b23e5280f5d87e6191b5008c2e395dc277361df6c5eb85a023d82a87355",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTIjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1hOWVE5QUpTNURTS1pRNTE2IiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTIsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9.Js5X9O5rPWuUj91TV6hC7PDz6sHRgi6998IRWm3IbfHYX4WURgTf0XXuyzFpWbufqVrKOchT_QnZZcL8FDr3Aw",
+          "entryHash": "sha256:8b5130eb325253bb3a695c94987091ed6dcaa1814ad67c850fa8e381b83789aa"
+        },
+        {
+          "logId": "hub-local",
+          "seq": 1,
+          "prevHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "attId": "att_01KYKYGWWYW3Y5NGKAGT6G5X62",
+          "coreHash": "sha256:051aab6ab5d8e9481153c1766f53cbe73fac8cfe6656be28f8ceea0ce27c292f",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE3MTIjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1lLWUdXV1lXM1k1TkdLQUdUNkc1WDYyIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE3MTIsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9._-gYUxK1xjlF2iFQadjJAxAkPzEux-xFePPnmptTJ59rtTQpLlqtTFFJ_j4TQWxD3Z60Emq5T0Z6Rz9SulCkDg",
+          "entryHash": "sha256:f60ad3bc7894f05006b5d8c581e868814024903b257952cc1c3a628353f59cf4"
+        }
+      ]
+    },
+    {
+      "name": "valid-action-derive-committed",
+      "description": "Derivation bound to a keyed commitment (\"kc:\"), not a guessable sha256 - valid.",
+      "expect": {
+        "ok": true
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+        "type": "action",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1800
+        },
+        "action": "derive",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1800#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "binding": {
+          "inputsHash": "kc:49d35b0d3bb2488cb5a718b0c62d38184595818d3a921f6e3bb0e55e22f96423"
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1800#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1800
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTgwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTgwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.8Z-IWUwRXmfXUIMvV5KpsV8AAHSlaYSogBo-emS3qTu2mbB4W137EtzP7z6BXe6wzpSkV_yLIF1JjhVQPa3FDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+          "coreHash": "sha256:6d13c1862694da7a84f3cb0be572a917bc28a450110adb408405166fcb85ff39",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+        }
+      ]
+    },
+    {
+      "name": "binding-unknown-scheme",
+      "description": "binding.inputsHash uses a scheme other than kc/sha256 - shape fails before anything else runs.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "shape"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+        "type": "action",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1800
+        },
+        "action": "derive",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1800#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "binding": {
+          "inputsHash": "md5:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1800#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1800
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTgwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTgwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.8Z-IWUwRXmfXUIMvV5KpsV8AAHSlaYSogBo-emS3qTu2mbB4W137EtzP7z6BXe6wzpSkV_yLIF1JjhVQPa3FDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+          "coreHash": "sha256:6d13c1862694da7a84f3cb0be572a917bc28a450110adb408405166fcb85ff39",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+        }
+      ]
+    },
+    {
+      "name": "binding-malformed-commitment",
+      "description": "A kc: binding must be 64 lowercase hex digits - shape fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "shape"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+        "type": "action",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1800
+        },
+        "action": "derive",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1800#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "binding": {
+          "inputsHash": "kc:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1800#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1800
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTgwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTgwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.8Z-IWUwRXmfXUIMvV5KpsV8AAHSlaYSogBo-emS3qTu2mbB4W137EtzP7z6BXe6wzpSkV_yLIF1JjhVQPa3FDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRX8DBJE34W0HXBFTJ",
+          "coreHash": "sha256:6d13c1862694da7a84f3cb0be572a917bc28a450110adb408405166fcb85ff39",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJkZXJpdmUiLCJhY3RvciI6eyJkaWQiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiYmluZGluZyI6eyJpbnB1dHNIYXNoIjoia2M6NDlkMzViMGQzYmIyNDg4Y2I1YTcxOGIwYzYyZDM4MTg0NTk1ODE4ZDNhOTIxZjZlM2JiMGU1NWUyMmY5NjQyMyJ9LCJjb25zZW50Ijp7ImdyYW50UmVmIjoiZHJhdzoxODAwI2RpZDpuZXhpZnVzZTphZ2VudC9hWCIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSWDhEQkpFMzRXMEhYQkZUSiIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxODAwfSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWN0aW9uIn0.N7gQ8xoUSbcQ7gPaWLfqDBssTiHFUrQ6aTvnp4-86zLK8v-ojzxBEDmeHr5cLBOih-0ZgaxV8HsfD0e3QVzfBw",
+          "entryHash": "sha256:bae0f5ee608723f76de1371c42ebea5f962388ecccf5171ee7a8ca5ecceea3cf"
+        }
+      ]
+    },
+    {
+      "name": "jws-noncanonical-signature",
+      "description": "Signature re-spelled with non-canonical base64url (same bytes) - both verifiers must reject the encoding.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "signature",
+          "log-inclusion"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRWG85KJQG376VACJH",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1900,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1900#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bh",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1900#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1900
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTkwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTkwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.RmdC4UpBKFTV46l5HXl9xq3SsL4_CxOrxi37ioE8tkrBm1nfH1uT478mHF5QsCPHH3RhFSmMPspj8PP0jcOXDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRWG85KJQG376VACJH",
+          "coreHash": "sha256:435940111007652366e75a960a88080b9d2dfb60ceac85d660dcf1c2fc09f7be",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bg",
+          "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+        }
+      ]
+    },
+    {
+      "name": "malformed-obligation",
+      "description": "An obligation that is not { id, fulfilled } - shape fails instead of crashing the verifier.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "shape"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRWG85KJQG376VACJH",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1900,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1900#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            },
+            42
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bg",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+          }
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1900#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1900
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTkwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTkwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.RmdC4UpBKFTV46l5HXl9xq3SsL4_CxOrxi37ioE8tkrBm1nfH1uT478mHF5QsCPHH3RhFSmMPspj8PP0jcOXDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRWG85KJQG376VACJH",
+          "coreHash": "sha256:435940111007652366e75a960a88080b9d2dfb60ceac85d660dcf1c2fc09f7be",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bg",
+          "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+        }
+      ]
+    },
+    {
+      "name": "proof-unknown-member",
+      "description": "An extra member in the unsigned proof would ride along unauthenticated - shape fails.",
+      "expect": {
+        "ok": false,
+        "failing": [
+          "shape"
+        ]
+      },
+      "attestation": {
+        "schema": "nexifuse.attest/v1",
+        "id": "att_01KT1GW9DRWG85KJQG376VACJH",
+        "type": "access",
+        "actor": {
+          "did": "did:nexifuse:agent/aX",
+          "kind": "agent",
+          "role": "AGENT"
+        },
+        "subject": "did:nexifuse:patient/pX",
+        "resource": {
+          "drawId": 1900,
+          "recordType": "laboratory",
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "action": "read",
+        "purpose": "treatment",
+        "consent": {
+          "grantRef": "draw:1900#did:nexifuse:agent/aX",
+          "method": "patient-key",
+          "verifiedAt": "2026-06-01T12:00:03.000Z"
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ],
+          "minimumNecessary": true
+        },
+        "policy": {
+          "id": "pol.default",
+          "version": "3",
+          "decision": "permit",
+          "obligations": [
+            {
+              "id": "obl.min-necessary",
+              "fulfilled": true,
+              "note": "access limited to minimum-necessary scope"
+            }
+          ]
+        },
+        "time": {
+          "issuedAt": "2026-06-01T12:00:03.000Z",
+          "notBefore": "2026-06-01T12:00:03.000Z",
+          "expiresAt": "2026-06-01T13:00:03.000Z"
+        },
+        "proof": {
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bg",
+          "log": {
+            "logId": "hub-local",
+            "seq": 0,
+            "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+          },
+          "note": "verified by the lab"
+        }
+      },
+      "grant": {
+        "grantRef": "draw:1900#did:nexifuse:agent/aX",
+        "subject": "did:nexifuse:patient/pX",
+        "grantee": "did:nexifuse:agent/aX",
+        "resource": {
+          "drawId": 1900
+        },
+        "scope": {
+          "fhir": [
+            "Observation"
+          ]
+        },
+        "purpose": [
+          "treatment"
+        ],
+        "method": "patient-key",
+        "issuedAt": "1970-01-01T00:00:00.000Z",
+        "proof": {
+          "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJncmFudFJlZiI6ImRyYXc6MTkwMCNkaWQ6bmV4aWZ1c2U6YWdlbnQvYVgiLCJncmFudGVlIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTkwMH0sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bmV4aWZ1c2U6cGF0aWVudC9wWCJ9.RmdC4UpBKFTV46l5HXl9xq3SsL4_CxOrxi37ioE8tkrBm1nfH1uT478mHF5QsCPHH3RhFSmMPspj8PP0jcOXDw"
+        }
+      },
+      "logSegment": [
+        {
+          "logId": "hub-local",
+          "seq": 0,
+          "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "attId": "att_01KT1GW9DRWG85KJQG376VACJH",
+          "coreHash": "sha256:435940111007652366e75a960a88080b9d2dfb60ceac85d660dcf1c2fc09f7be",
+          "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9hWCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2FYIiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE5MDAjZGlkOm5leGlmdXNlOmFnZW50L2FYIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFJXRzg1S0pRRzM3NlZBQ0pIIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE5MDAsImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwicmVjb3JkVHlwZSI6ImxhYm9yYXRvcnkifSwic2NoZW1hIjoibmV4aWZ1c2UuYXR0ZXN0L3YxIiwic2NvcGUiOnsiZmhpciI6WyJPYnNlcnZhdGlvbiJdLCJtaW5pbXVtTmVjZXNzYXJ5Ijp0cnVlfSwic3ViamVjdCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L3BYIiwidGltZSI6eyJleHBpcmVzQXQiOiIyMDI2LTA2LTAxVDEzOjAwOjAzLjAwMFoiLCJpc3N1ZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiIsIm5vdEJlZm9yZSI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJ0eXBlIjoiYWNjZXNzIn0._3PCkDuhRO9KO2emmJ86R-_qz4O2dj8ck3Wts-dGRepPP-Qm-omoQ973H33liZ1BerEZFTpJ9ON7LZ9ibA35Bg",
+          "entryHash": "sha256:a57069aec7cb3365608db5ff4d7bae796d02b23f977d9f6d00dabd80e4b9fb53"
+        }
+      ]
+    }
+  ]
+}

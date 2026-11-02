@@ -1,0 +1,88 @@
+{
+  "schema": "nexifuse.evidence/v1",
+  "source": {
+    "commit": "unknown",
+    "repo": "nexifuse-sdk",
+    "generatedAt": "2026-06-01T12:00:03.000Z"
+  },
+  "contract": {
+    "network": "signed-notary"
+  },
+  "receipt": {
+    "schema": "nexifuse.attest/v1",
+    "id": "att_01KT1GW9DR0000000000000000",
+    "type": "access",
+    "actor": {
+      "did": "did:nexifuse:agent/demo",
+      "kind": "agent",
+      "role": "AGENT"
+    },
+    "subject": "did:nexifuse:patient/demo",
+    "resource": {
+      "drawId": 1423,
+      "fhir": [
+        "Observation"
+      ]
+    },
+    "action": "read",
+    "purpose": "treatment",
+    "consent": {
+      "grantRef": "draw:1423#did:nexifuse:agent/demo",
+      "method": "patient-key",
+      "verifiedAt": "2026-06-01T12:00:03.000Z"
+    },
+    "scope": {
+      "fhir": [
+        "Observation"
+      ],
+      "minimumNecessary": true
+    },
+    "policy": {
+      "id": "pol.default",
+      "version": "3",
+      "decision": "permit",
+      "obligations": [
+        {
+          "id": "obl.min-necessary",
+          "fulfilled": true,
+          "note": "access limited to minimum-necessary scope"
+        }
+      ]
+    },
+    "time": {
+      "issuedAt": "2026-06-01T12:00:03.000Z",
+      "notBefore": "2026-06-01T12:00:03.000Z",
+      "expiresAt": "2026-06-01T13:00:03.000Z"
+    },
+    "proof": {
+      "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9kZW1vI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2RlbW8iLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiY29uc2VudCI6eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvZGVtbyIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSMDAwMDAwMDAwMDAwMDAwMCIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNDIzLCJmaGlyIjpbIk9ic2VydmF0aW9uIl19LCJzY2hlbWEiOiJuZXhpZnVzZS5hdHRlc3QvdjEiLCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl0sIm1pbmltdW1OZWNlc3NhcnkiOnRydWV9LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvZGVtbyIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9._CR4Nix17hdYzSUM3IuQ5vYJesPoUTIXTBP6zJGjWBLa1K4L6OQdXHb2d3-aG43TRhklMhXtRBOr6Vusy3ZoCg",
+      "log": {
+        "logId": "hub-local",
+        "seq": 0,
+        "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "entryHash": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846"
+      },
+      "anchor": {
+        "network": "signed-notary",
+        "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
+        "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1WlhocFpuVnpaVHB1YjNSaGNua3ZaR1Z0YnlOclpYa3RNU0lzSW5SNWNDSTZJbTVsZUdsbWRYTmxMV0YwZEdWemRDdHFkM01pZlEuYzJoaE1qVTJPbUkxT1dSaFptWmxObVl3TURabU5EazBOR1EzTm1Sa1lXVTNaVGs0WXpSaFlUTTNaVFJqTWpBMU5UYzFOV1ZtTURoaE9EY3hZbVZpT1Roak5qRmtPR1kuYTA3ZUlzSkpvU0tjNXNUdmZKUkFQZmRfTDlRTDB6QkEzRDdZcEJJbGFlcTNFVUVaVEpGZUxSOTJPdHJ3SDF6bFB4eVpvenh2M0djMkVkRnRRN1dwQ3ciLCJwcm9vZiI6eyJpbmRleCI6MCwibGVhZiI6InNoYTI1NjpkNDA3OTNiMzc2NDI2OGVhZTk2MzVlY2RiMjgwZjFiOGVjNDFkZmJlNGI3ZGQwZDJhOTc2MDI2MmZjMzZkODQ2Iiwic3RlcHMiOltdfX0"
+      }
+    }
+  },
+  "merkle": {
+    "algorithm": "sha256",
+    "leaf": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846",
+    "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
+    "proof": {
+      "index": 0,
+      "leaf": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846",
+      "steps": []
+    }
+  },
+  "anchor": {
+    "network": "signed-notary",
+    "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
+    "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1WlhocFpuVnpaVHB1YjNSaGNua3ZaR1Z0YnlOclpYa3RNU0lzSW5SNWNDSTZJbTVsZUdsbWRYTmxMV0YwZEdWemRDdHFkM01pZlEuYzJoaE1qVTJPbUkxT1dSaFptWmxObVl3TURabU5EazBOR1EzTm1Sa1lXVTNaVGs0WXpSaFlUTTNaVFJqTWpBMU5UYzFOV1ZtTURoaE9EY3hZbVZpT1Roak5qRmtPR1kuYTA3ZUlzSkpvU0tjNXNUdmZKUkFQZmRfTDlRTDB6QkEzRDdZcEJJbGFlcTNFVUVaVEpGZUxSOTJPdHJ3SDF6bFB4eVpvenh2M0djMkVkRnRRN1dwQ3ciLCJwcm9vZiI6eyJpbmRleCI6MCwibGVhZiI6InNoYTI1NjpkNDA3OTNiMzc2NDI2OGVhZTk2MzVlY2RiMjgwZjFiOGVjNDFkZmJlNGI3ZGQwZDJhOTc2MDI2MmZjMzZkODQ2Iiwic3RlcHMiOltdfX0",
+    "txId": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpub3RhcnkvZGVtbyNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.c2hhMjU2OmI1OWRhZmZlNmYwMDZmNDk0NGQ3NmRkYWU3ZTk4YzRhYTM3ZTRjMjA1NTc1NWVmMDhhODcxYmViOThjNjFkOGY.a07eIsJJoSKc5sTvfJRAPfd_L9QL0zBA3D7YpBIlaeq3EUEZTJFeLR92OtrwH1zlPxyZozxv3Gc2EdFtQ7WpCw"
+  }
+}

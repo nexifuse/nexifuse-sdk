@@ -1,0 +1,2074 @@
+{
+ "schema": "nexifuse.api-surface/v1",
+ "package": "@nexifuse/sdk",
+ "version": "1.0.0",
+ "typescript": "5.9.3",
+ "entries": {
+  "ARKHIA_SPONSORED_HEADER": {
+   "kind": "const",
+   "shape": [
+    "\"sponsored\""
+   ]
+  },
+  "AccessParams": {
+   "kind": "interface",
+   "shape": [
+    "purpose: PurposeOfUse",
+    "resource: ResourceRef",
+    "scope: { fhir: string[]; minimumNecessary?: boolean; }",
+    "signedApprovals?: SignedApproval[] | undefined",
+    "subject: string"
+   ]
+  },
+  "ActionVerb": {
+   "kind": "type",
+   "shape": [
+    "\"derive\" | \"grant\" | \"read\" | \"revoke\" | \"write\""
+   ]
+  },
+  "Actor": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "kind: ActorKind",
+    "onBehalfOf?: string",
+    "role: Role"
+   ]
+  },
+  "ActorKind": {
+   "kind": "type",
+   "shape": [
+    "\"agent\" | \"human\" | \"service\""
+   ]
+  },
+  "AnchorEvidence": {
+   "kind": "interface",
+   "shape": [
+    "blockHeight?: number | undefined",
+    "confirmations?: number",
+    "inclusion: string",
+    "network: string",
+    "root: string",
+    "txId?: string"
+   ]
+  },
+  "AnchorProof": {
+   "kind": "interface",
+   "shape": [
+    "inclusion: string",
+    "network: \"midnight\" | \"rfc3161\" | (string & {})",
+    "root: string"
+   ]
+  },
+  "AnchorPublisher": {
+   "kind": "interface",
+   "shape": [
+    "publish: (root: string) => Promise<AnchorReceipt>",
+    "readonly network: string"
+   ]
+  },
+  "AnchorReceipt": {
+   "kind": "interface",
+   "shape": [
+    "txRef: string"
+   ]
+  },
+  "AnchorVerifier": {
+   "kind": "interface",
+   "shape": [
+    "isNotarized: (network: string, root: string, txRef: string) => Promise<boolean>"
+   ]
+  },
+  "AppendInput": {
+   "kind": "interface",
+   "shape": [
+    "actorSig: string",
+    "attId: string",
+    "coreHash: string"
+   ]
+  },
+  "ApprovalBody": {
+   "kind": "type",
+   "shape": [
+    "{ subject: string; obligationId: string; reviewer: string; evidenceRef: string; approvedAt: string; nonce: string; }"
+   ]
+  },
+  "ApprovalCheck": {
+   "kind": "interface",
+   "shape": [
+    "actorDid: string",
+    "authorizedReviewers?: Set<string>",
+    "maxAgeSeconds?: number",
+    "now?: Date",
+    "obligationId: string",
+    "subject: string"
+   ]
+  },
+  "ApprovalRef": {
+   "kind": "interface",
+   "shape": [
+    "approvedAt: string",
+    "evidenceRef: string",
+    "nonce: string",
+    "obligationId: string",
+    "reviewer: string",
+    "sig: string",
+    "subject: string"
+   ]
+  },
+  "ArkhiaBatchProveItem": {
+   "kind": "type",
+   "shape": [
+    "{ method: \"/prove-tx\"; payload: string; }"
+   ]
+  },
+  "ArkhiaZkPaasNetwork": {
+   "kind": "type",
+   "shape": [
+    "\"mainnet\" | \"testnet\""
+   ]
+  },
+  "ArkhiaZkPaasOptions": {
+   "kind": "interface",
+   "shape": [
+    "apiKey: string",
+    "baseUrl?: string | undefined",
+    "network?: ArkhiaZkPaasNetwork"
+   ]
+  },
+  "AttestParams": {
+   "kind": "interface",
+   "shape": [
+    "action: ActionVerb",
+    "inputsHash: string",
+    "purpose: PurposeOfUse",
+    "resource: ResourceRef",
+    "scope?: { fhir: string[]; minimumNecessary?: boolean; }",
+    "signedApprovals?: SignedApproval[] | undefined",
+    "subject?: string"
+   ]
+  },
+  "Attestation": {
+   "kind": "interface",
+   "shape": [
+    "action: ActionVerb",
+    "actor: Actor",
+    "approvals?: ApprovalRef[]",
+    "binding?: Binding",
+    "consent: ConsentRef",
+    "id: string",
+    "policy: PolicyRef",
+    "proof: Proof",
+    "purpose: PurposeOfUse",
+    "resource: ResourceRef",
+    "schema: \"nexifuse.attest/v1\"",
+    "scope: Scope",
+    "subject: string",
+    "time: TimeWindow",
+    "type: AttestationType"
+   ]
+  },
+  "AttestationCore": {
+   "kind": "type",
+   "shape": [
+    "{ subject: string; resource: ResourceRef; scope: Scope; purpose: PurposeOfUse; action: ActionVerb; schema: typeof SCHEMA_ID; id: string; type: AttestationType; actor: Actor; consent: ConsentRef; policy: PolicyRef; binding?: Binding; approvals?: ApprovalRef[]; time: TimeWindow; }"
+   ]
+  },
+  "AttestationType": {
+   "kind": "type",
+   "shape": [
+    "\"access\" | \"action\""
+   ]
+  },
+  "BatchAnchorResult": {
+   "kind": "interface",
+   "shape": [
+    "proofs: Map<string, AnchorProof>",
+    "receipt: AnchorReceipt",
+    "root: string"
+   ]
+  },
+  "Binding": {
+   "kind": "interface",
+   "shape": [
+    "inputsHash: string"
+   ]
+  },
+  "BundleCheck": {
+   "kind": "interface",
+   "shape": [
+    "name: string",
+    "ok: boolean",
+    "reason?: string | undefined"
+   ]
+  },
+  "BundleVerdict": {
+   "kind": "interface",
+   "shape": [
+    "checks: BundleCheck[]",
+    "ok: boolean",
+    "receiptVerdict?: Verdict"
+   ]
+  },
+  "BundleVerifyOptions": {
+   "kind": "interface",
+   "shape": [
+    "anchorVerifier?: AnchorVerifier",
+    "confirmOnChain?: (network: string, root: string) => Promise<{ anchored: boolean; blockHeight?: number | undefined; confirmations?: number | undefined; }>",
+    "readFileSha256?: (path: string) => Promise<null | string>",
+    "receiptCtx: VerificationContext",
+    "requireConfirmedAnchor?: boolean"
+   ]
+  },
+  "Check": {
+   "kind": "interface",
+   "shape": [
+    "name: string",
+    "ok: boolean",
+    "reason?: string | undefined",
+    "severity: \"optional\" | \"required\""
+   ]
+  },
+  "ConsentCheck": {
+   "kind": "interface",
+   "shape": [
+    "allowed: boolean",
+    "grantRef?: string",
+    "reasons: string[]"
+   ]
+  },
+  "ConsentError": {
+   "kind": "class",
+   "shape": [
+    "new (message: string, detail?: unknown) => ConsentError",
+    "static captureStackTrace: (targetObject: object, constructorOpt?: Function) => void",
+    "static prepareStackTrace: (err: Error, stackTraces: NodeJS.CallSite[]) => any",
+    "static stackTraceLimit: number",
+    "cause?: unknown",
+    "message: string",
+    "name: string",
+    "readonly code: string",
+    "readonly detail?: unknown",
+    "stack?: string"
+   ]
+  },
+  "ConsentEvent": {
+   "kind": "type",
+   "shape": [
+    "{ kind: \"grant\"; at: string; grant: Grant; } | { kind: \"revoke\"; at: string; grantRef: string; reason?: string | undefined; }"
+   ]
+  },
+  "ConsentMethod": {
+   "kind": "type",
+   "shape": [
+    "\"break-glass\" | \"delegated\" | \"patient-key\""
+   ]
+  },
+  "ConsentRef": {
+   "kind": "interface",
+   "shape": [
+    "grantRef: string",
+    "method: ConsentMethod",
+    "verifiedAt: string"
+   ]
+  },
+  "ContractManifest": {
+   "kind": "interface",
+   "shape": [
+    "address?: string",
+    "compactSource?: FileChecksum",
+    "compiledArtifact?: FileChecksum",
+    "deploy?: { txId: string; blockHeight: number; }",
+    "network: string"
+   ]
+  },
+  "CredentialVerification": {
+   "kind": "interface",
+   "shape": [
+    "attestation?: Attestation | undefined",
+    "ok: boolean",
+    "reason?: string | undefined"
+   ]
+  },
+  "DATA_INTEGRITY_PROOF": {
+   "kind": "const",
+   "shape": [
+    "\"DataIntegrityProof\""
+   ]
+  },
+  "DEFAULT_ARKHIA_BASE": {
+   "kind": "const",
+   "shape": [
+    "\"https://starter.arkhia.io\""
+   ]
+  },
+  "DEFAULT_POLICY": {
+   "kind": "const",
+   "shape": [
+    "Policy"
+   ]
+  },
+  "DataIntegrityProof": {
+   "kind": "interface",
+   "shape": [
+    "@context?: unknown",
+    "created?: string",
+    "cryptosuite: \"eddsa-jcs-2022\"",
+    "proofPurpose: string",
+    "proofValue: string",
+    "type: \"DataIntegrityProof\"",
+    "verificationMethod: string"
+   ]
+  },
+  "Decryptor": {
+   "kind": "interface",
+   "shape": [
+    "readonly did: string",
+    "unwrap: (wrap: { alg: WrapAlg; value: string; }) => Promise<Buffer>"
+   ]
+  },
+  "DidDocument": {
+   "kind": "interface",
+   "shape": [
+    "id: string",
+    "verificationMethod: VerificationMethod[]"
+   ]
+  },
+  "DidKeyDirectory": {
+   "kind": "interface",
+   "shape": [
+    "byDid: (did: string) => Promise<DidKeyRecord | null>",
+    "byUserId: (userId: string) => Promise<DidKeyRecord | null>",
+    "vaultKeyName: (userId: string) => string"
+   ]
+  },
+  "DidKeyRecord": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "encryptedPrivateKey: string",
+    "publicKeyPem: string",
+    "userId: string"
+   ]
+  },
+  "DidResolver": {
+   "kind": "interface",
+   "shape": [
+    "resolve: (did: string) => Promise<DidDocument | null>",
+    "resolveKey: (kid: string) => Promise<KeyObject | null>"
+   ]
+  },
+  "EDDSA_JCS_2022": {
+   "kind": "const",
+   "shape": [
+    "\"eddsa-jcs-2022\""
+   ]
+  },
+  "EVIDENCE_SCHEMA": {
+   "kind": "const",
+   "shape": [
+    "\"nexifuse.evidence/v1\""
+   ]
+  },
+  "EncryptionKeyResolver": {
+   "kind": "interface",
+   "shape": [
+    "encKeyFor: (did: string) => Promise<RecipientKey | null>"
+   ]
+  },
+  "EnvelopeRecipient": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "kid?: string",
+    "wrap: { alg: WrapAlg; value: string; }"
+   ]
+  },
+  "EvidenceBundle": {
+   "kind": "interface",
+   "shape": [
+    "anchor: AnchorEvidence",
+    "contract: ContractManifest",
+    "merkle: { algorithm: \"sha256\"; leaf: string; root: string; proof: MerkleProof; }",
+    "receipt: Attestation",
+    "schema: \"nexifuse.evidence/v1\"",
+    "source: { commit: string; repo?: string; generatedAt?: string; }"
+   ]
+  },
+  "FhirAuditEvent": {
+   "kind": "interface",
+   "shape": [
+    "action: \"C\" | \"E\" | \"R\" | \"U\"",
+    "agent: { type?: { text: string; }; role?: { text: string; }[]; who: { identifier: FhirIdentifier; }; requestor: boolean; policy?: string[]; }[]",
+    "entity: { what: { identifier: FhirIdentifier; }; type: FhirCoding; role: FhirCoding; description?: string; detail?: { type: string; valueString: string; }[]; }[]",
+    "outcome: \"0\"",
+    "purposeOfEvent: { coding: FhirCoding[]; }[]",
+    "recorded: string",
+    "resourceType: \"AuditEvent\"",
+    "source: { site: string; observer: { identifier: { value: string; }; display: string; }; type: FhirCoding[]; }",
+    "subtype: FhirCoding[]",
+    "type: FhirCoding"
+   ]
+  },
+  "FhirCoding": {
+   "kind": "interface",
+   "shape": [
+    "code: string",
+    "display?: string",
+    "system: string"
+   ]
+  },
+  "FhirIdentifier": {
+   "kind": "interface",
+   "shape": [
+    "system: string",
+    "value: string"
+   ]
+  },
+  "FileChecksum": {
+   "kind": "interface",
+   "shape": [
+    "path: string",
+    "sha256: string"
+   ]
+  },
+  "FileLogStore": {
+   "kind": "class",
+   "shape": [
+    "new (logId: string, file: string) => FileLogStore",
+    "all: () => Promise<LogEntry[]>",
+    "append: (input: AppendInput) => Promise<LogEntry>",
+    "get: (seq: number) => Promise<LogEntry | null>",
+    "head: () => Promise<LogEntry | null>",
+    "range: (fromSeq: number, toSeq?: number) => Promise<LogEntry[]>",
+    "readonly logId: string",
+    "verify: () => Promise<{ ok: boolean; brokenAt?: number | undefined; reason?: string | undefined; }>"
+   ]
+  },
+  "GENESIS_PREV": {
+   "kind": "const",
+   "shape": [
+    "string"
+   ]
+  },
+  "Grant": {
+   "kind": "interface",
+   "shape": [
+    "expiresAt?: string",
+    "grantRef: string",
+    "grantee: string",
+    "issuedAt: string",
+    "method: ConsentMethod",
+    "proof?: { sig: string; }",
+    "purpose: PurposeOfUse[]",
+    "resource: { drawId: number; }",
+    "revokedAt?: string",
+    "scope: { fhir: string[]; }",
+    "subject: string"
+   ]
+  },
+  "GrantResult": {
+   "kind": "interface",
+   "shape": [
+    "<T extends SealedRecord = SealedRecord>",
+    "attestation: Attestation",
+    "grant: Grant",
+    "sealed: T"
+   ]
+  },
+  "GrantStore": {
+   "kind": "interface",
+   "shape": [
+    "get: (grantRef: string) => Promise<Grant | null>",
+    "getAt: (grantRef: string, at: string) => Promise<Grant | null>",
+    "grant: (grant: Grant) => Promise<Grant>",
+    "history: (grantRef: string) => Promise<ConsentEvent[]>",
+    "revoke: (grantRef: string, at: string, reason?: string) => Promise<void>",
+    "snapshot: () => Promise<Grant[]>",
+    "validAt: (grantRef: string, at: string) => Promise<{ ok: boolean; reason?: string | undefined; grant?: Grant | undefined; }>"
+   ]
+  },
+  "InMemoryDidKeyDirectory": {
+   "kind": "class",
+   "shape": [
+    "new (keyName?: (userId: string) => string) => InMemoryDidKeyDirectory",
+    "byDid: (did: string) => Promise<DidKeyRecord | null>",
+    "byUserId: (userId: string) => Promise<DidKeyRecord | null>",
+    "put: (row: DidKeyRecord) => void",
+    "vaultKeyName: (userId: string) => string"
+   ]
+  },
+  "InMemoryDidResolver": {
+   "kind": "class",
+   "shape": [
+    "new () => InMemoryDidResolver",
+    "static fromSnapshot: (docs: DidDocument[]) => InMemoryDidResolver",
+    "register: (doc: DidDocument) => void",
+    "registerKey: (did: string, kid: string, publicKey: KeyObject, alg: JwsAlg) => void",
+    "resolve: (did: string) => Promise<DidDocument | null>",
+    "resolveKey: (kid: string) => Promise<KeyObject | null>",
+    "snapshot: () => DidDocument[]"
+   ]
+  },
+  "InMemoryEncryptionKeyResolver": {
+   "kind": "class",
+   "shape": [
+    "new () => InMemoryEncryptionKeyResolver",
+    "encKeyFor: (did: string) => Promise<RecipientKey | null>",
+    "register: (r: RecipientKey) => void"
+   ]
+  },
+  "InMemoryGrantStore": {
+   "kind": "class",
+   "shape": [
+    "new () => InMemoryGrantStore",
+    "get: (grantRef: string) => Promise<Grant | null>",
+    "getAt: (grantRef: string, at: string) => Promise<Grant | null>",
+    "grant: (grant: Grant) => Promise<Grant>",
+    "history: (grantRef: string) => Promise<ConsentEvent[]>",
+    "revoke: (grantRef: string, at: string, reason?: string) => Promise<void>",
+    "snapshot: () => Promise<Grant[]>",
+    "validAt: (grantRef: string, at: string) => Promise<{ ok: boolean; reason?: string | undefined; grant?: Grant | undefined; }>"
+   ]
+  },
+  "InMemoryPolicyRegistry": {
+   "kind": "class",
+   "shape": [
+    "new (policies?: Policy[]) => InMemoryPolicyRegistry",
+    "add: (p: Policy) => void",
+    "get: (id: string, version: string) => Policy | null"
+   ]
+  },
+  "IssueParams": {
+   "kind": "interface",
+   "shape": [
+    "action: ActionVerb",
+    "actor: Actor",
+    "approvals?: ApprovalRef[]",
+    "binding?: Binding",
+    "clock?: (() => Date) | undefined",
+    "consent: ConsentRef",
+    "log: LogStore",
+    "policy: PolicyRef",
+    "purpose: PurposeOfUse",
+    "resource: ResourceRef",
+    "scope: Scope",
+    "signer: Signer",
+    "subject: string",
+    "time?: Partial<TimeWindow> & { ttlSeconds?: number | undefined; }",
+    "type: AttestationType",
+    "ulidOpts?: { time?: number; rng?: Rng; }"
+   ]
+  },
+  "JsonObject": {
+   "kind": "type",
+   "shape": [
+    "{ [x: string]: unknown; }"
+   ]
+  },
+  "JwsAlg": {
+   "kind": "type",
+   "shape": [
+    "\"EdDSA\" | \"RS256\""
+   ]
+  },
+  "JwsHeader": {
+   "kind": "interface",
+   "shape": [
+    "alg: JwsAlg",
+    "kid: string",
+    "typ?: string"
+   ]
+  },
+  "JwsParts": {
+   "kind": "interface",
+   "shape": [
+    "header: JwsHeader",
+    "payload: Buffer<ArrayBufferLike>",
+    "signature: Buffer<ArrayBufferLike>",
+    "signingInput: Buffer<ArrayBufferLike>"
+   ]
+  },
+  "KeyNameSource": {
+   "kind": "type",
+   "shape": [
+    "DidKeyDirectory | string"
+   ]
+  },
+  "LOCAL_PROOF_SERVER": {
+   "kind": "const",
+   "shape": [
+    "\"http://127.0.0.1:6300\""
+   ]
+  },
+  "LintIssue": {
+   "kind": "interface",
+   "shape": [
+    "level: \"error\" | \"warn\"",
+    "message: string",
+    "path: string"
+   ]
+  },
+  "LocalDecryptor": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, privateKeyPem: KeyObject | string) => LocalDecryptor",
+    "readonly did: string",
+    "unwrap: (wrap: { alg: WrapAlg; value: string; }) => Promise<Buffer>"
+   ]
+  },
+  "LocalDeployment": {
+   "kind": "interface",
+   "shape": [
+    "clientFor: (identity: RegisteredIdentity, opts?: { clock?: () => Date; ulidRng?: Rng; actor?: Partial<Actor>; }) => NexiFuse",
+    "grants: InMemoryGrantStore",
+    "issueGrant: (opts: { patient: RegisteredIdentity; grantee: string; drawId: number; scope: string[]; purpose: PurposeOfUse[]; method?: ConsentMethod; issuedAt?: string; expiresAt?: string; }) => Promise<Grant>",
+    "log: LogStore",
+    "policies: InMemoryPolicyRegistry",
+    "policyDoc: Policy",
+    "putRecord: (rec: RecordHandle) => void",
+    "recordSource: LocalRecordSource",
+    "registerIdentity: (opts: { did: string; role: Role; kind: ActorKind; seed?: string; }) => RegisteredIdentity",
+    "resolver: InMemoryDidResolver",
+    "transport: TransportRecorder"
+   ]
+  },
+  "LocalKeySigner": {
+   "kind": "class",
+   "shape": [
+    "new (privateKey: KeyObject, kid: string, alg: JwsAlg) => LocalKeySigner",
+    "readonly alg: JwsAlg",
+    "readonly kid: string",
+    "signBytes: (data: Buffer) => Promise<Buffer>",
+    "signPayload: (payload: Buffer) => Promise<string>"
+   ]
+  },
+  "LocalRecordSource": {
+   "kind": "class",
+   "shape": [
+    "new () => LocalRecordSource",
+    "fetch: (drawId: number) => Promise<RecordHandle | null>",
+    "put: (rec: RecordHandle) => void"
+   ]
+  },
+  "LogEntry": {
+   "kind": "interface",
+   "shape": [
+    "actorSig: string",
+    "attId: string",
+    "coreHash: string",
+    "entryHash: string",
+    "logId: string",
+    "prevHash: string",
+    "seq: number"
+   ]
+  },
+  "LogEntryBody": {
+   "kind": "interface",
+   "shape": [
+    "actorSig: string",
+    "attId: string",
+    "coreHash: string",
+    "logId: string",
+    "prevHash: string",
+    "seq: number"
+   ]
+  },
+  "LogProof": {
+   "kind": "interface",
+   "shape": [
+    "entryHash: string",
+    "logId: string",
+    "prevHash: string",
+    "seq: number"
+   ]
+  },
+  "LogStore": {
+   "kind": "interface",
+   "shape": [
+    "all: () => Promise<LogEntry[]>",
+    "append: (input: AppendInput) => Promise<LogEntry>",
+    "get: (seq: number) => Promise<LogEntry | null>",
+    "head: () => Promise<LogEntry | null>",
+    "range: (fromSeq: number, toSeq?: number) => Promise<LogEntry[]>",
+    "readonly logId: string",
+    "verify: () => Promise<{ ok: boolean; brokenAt?: number | undefined; reason?: string | undefined; }>"
+   ]
+  },
+  "MemoryLogStore": {
+   "kind": "class",
+   "shape": [
+    "new (logId: string) => MemoryLogStore",
+    "all: () => Promise<LogEntry[]>",
+    "append: (input: AppendInput) => Promise<LogEntry>",
+    "get: (seq: number) => Promise<LogEntry | null>",
+    "head: () => Promise<LogEntry | null>",
+    "range: (fromSeq: number, toSeq?: number) => Promise<LogEntry[]>",
+    "readonly logId: string",
+    "verify: () => Promise<{ ok: boolean; brokenAt?: number | undefined; reason?: string | undefined; }>"
+   ]
+  },
+  "MerkleProof": {
+   "kind": "interface",
+   "shape": [
+    "index: number",
+    "leaf: string",
+    "steps: MerkleProofStep[]"
+   ]
+  },
+  "MerkleProofStep": {
+   "kind": "interface",
+   "shape": [
+    "hash: string",
+    "side: \"L\" | \"R\""
+   ]
+  },
+  "MerkleTree": {
+   "kind": "interface",
+   "shape": [
+    "proofFor: (index: number) => MerkleProof",
+    "root: string",
+    "size: number"
+   ]
+  },
+  "MidnightAnchorPublisher": {
+   "kind": "class",
+   "shape": [
+    "new (submit: (root: string) => Promise<string>) => MidnightAnchorPublisher",
+    "publish: (root: string) => Promise<AnchorReceipt>",
+    "readonly network: \"midnight\""
+   ]
+  },
+  "MidnightEndpoints": {
+   "kind": "interface",
+   "shape": [
+    "indexer: string",
+    "indexerWS: string",
+    "network: MidnightNetwork",
+    "node: string",
+    "proofServer: string"
+   ]
+  },
+  "MidnightNetwork": {
+   "kind": "type",
+   "shape": [
+    "\"mainnet\" | \"preprod\" | \"preview\" | \"testnet\" | \"undeployed\""
+   ]
+  },
+  "NEXIFUSE_ACTION_SYSTEM": {
+   "kind": "const",
+   "shape": [
+    "\"urn:nexifuse:action\""
+   ]
+  },
+  "NEXIFUSE_DRAW_SYSTEM": {
+   "kind": "const",
+   "shape": [
+    "\"urn:nexifuse:draw\""
+   ]
+  },
+  "NexiFuse": {
+   "kind": "class",
+   "shape": [
+    "new (cfg: NexiFuseConfig) => NexiFuse",
+    "static verify: (att: Attestation, ctx: VerificationContext) => Promise<Verdict>",
+    "access: (p: AccessParams) => Promise<{ record: RecordHandle; attestation: Attestation; }>",
+    "actor: Actor",
+    "attest: (p: AttestParams) => Promise<Attestation>",
+    "checkConsent: (p: { subject: string; resource: ResourceRef; purpose: PurposeOfUse; scope?: string[]; }) => Promise<ConsentCheck>",
+    "selfVerify: (att: Attestation, extra?: Partial<VerificationContext>) => Promise<Verdict>"
+   ]
+  },
+  "NexiFuseConfig": {
+   "kind": "interface",
+   "shape": [
+    "actor: Actor",
+    "clock?: () => Date",
+    "defaultTtlSeconds?: number",
+    "grants: GrantStore",
+    "hub: string",
+    "identity?: string",
+    "log: LogStore",
+    "policies?: PolicyRegistry",
+    "policy?: { id: string; version: string; }",
+    "policyDoc?: Policy",
+    "recordSource: RecordSource",
+    "resolver: DidResolver",
+    "signer: Signer",
+    "transport?: TransportRecorder",
+    "ulidRng?: Rng"
+   ]
+  },
+  "NexiFuseError": {
+   "kind": "class",
+   "shape": [
+    "new (code: string, message: string, detail?: unknown) => NexiFuseError",
+    "static captureStackTrace: (targetObject: object, constructorOpt?: Function) => void",
+    "static prepareStackTrace: (err: Error, stackTraces: NodeJS.CallSite[]) => any",
+    "static stackTraceLimit: number",
+    "cause?: unknown",
+    "message: string",
+    "name: string",
+    "readonly code: string",
+    "readonly detail?: unknown",
+    "stack?: string"
+   ]
+  },
+  "NoopAnchorPublisher": {
+   "kind": "class",
+   "shape": [
+    "new (network?: string) => NoopAnchorPublisher",
+    "knows: (root: string) => boolean",
+    "publish: (root: string) => Promise<AnchorReceipt>",
+    "readonly network: string"
+   ]
+  },
+  "Obligation": {
+   "kind": "interface",
+   "shape": [
+    "fulfilled: boolean",
+    "id: string",
+    "note?: string | undefined"
+   ]
+  },
+  "ObligationDef": {
+   "kind": "interface",
+   "shape": [
+    "description: string",
+    "id: string",
+    "requiresHumanApproval?: boolean"
+   ]
+  },
+  "OutboundCall": {
+   "kind": "interface",
+   "shape": [
+    "host: string",
+    "kind: \"anchor\" | \"hub\" | \"other\" | \"proof-server\" | \"telemetry\"",
+    "payload: unknown"
+   ]
+  },
+  "PatientKeyDidResolver": {
+   "kind": "class",
+   "shape": [
+    "new (dir: DidKeyDirectory) => VaultDidResolver",
+    "resolve: (did: string) => Promise<DidDocument | null>",
+    "resolveKey: (kid: string) => Promise<KeyObject | null>"
+   ]
+  },
+  "PatientKeyDirectory": {
+   "kind": "type",
+   "shape": [
+    "DidKeyDirectory"
+   ]
+  },
+  "PatientKeyEncryptionResolver": {
+   "kind": "class",
+   "shape": [
+    "new (dir: DidKeyDirectory) => VaultEncryptionKeyResolver",
+    "encKeyFor: (did: string) => Promise<RecipientKey | null>"
+   ]
+  },
+  "PatientKeyRow": {
+   "kind": "type",
+   "shape": [
+    "DidKeyRecord"
+   ]
+  },
+  "Policy": {
+   "kind": "interface",
+   "shape": [
+    "default: \"deny\" | \"permit\"",
+    "id: string",
+    "obligations?: ObligationDef[]",
+    "rules: PolicyRule[]",
+    "version: string"
+   ]
+  },
+  "PolicyDecision": {
+   "kind": "type",
+   "shape": [
+    "\"deny\" | \"permit\""
+   ]
+  },
+  "PolicyError": {
+   "kind": "class",
+   "shape": [
+    "new (message: string, detail?: unknown) => PolicyError",
+    "static captureStackTrace: (targetObject: object, constructorOpt?: Function) => void",
+    "static prepareStackTrace: (err: Error, stackTraces: NodeJS.CallSite[]) => any",
+    "static stackTraceLimit: number",
+    "cause?: unknown",
+    "message: string",
+    "name: string",
+    "readonly code: string",
+    "readonly detail?: unknown",
+    "stack?: string"
+   ]
+  },
+  "PolicyRef": {
+   "kind": "interface",
+   "shape": [
+    "decision: PolicyDecision",
+    "id: string",
+    "obligations: Obligation[]",
+    "version: string"
+   ]
+  },
+  "PolicyRegistry": {
+   "kind": "interface",
+   "shape": [
+    "get: (id: string, version: string) => Policy | null"
+   ]
+  },
+  "PolicyRequest": {
+   "kind": "interface",
+   "shape": [
+    "action: ActionVerb",
+    "approvals?: string[]",
+    "method: ConsentMethod",
+    "purpose: PurposeOfUse",
+    "role: Role"
+   ]
+  },
+  "PolicyResult": {
+   "kind": "interface",
+   "shape": [
+    "decision: \"deny\" | \"permit\"",
+    "matched: string[]",
+    "obligations: Obligation[]",
+    "reasons: string[]"
+   ]
+  },
+  "PolicyRule": {
+   "kind": "interface",
+   "shape": [
+    "actions?: ActionVerb[]",
+    "effect: \"deny\" | \"permit\"",
+    "id: string",
+    "methods?: ConsentMethod[]",
+    "obligations?: string[]",
+    "purposes?: PurposeOfUse[]",
+    "roles?: Role[]"
+   ]
+  },
+  "Proof": {
+   "kind": "interface",
+   "shape": [
+    "actorSig: string",
+    "anchor?: AnchorProof",
+    "log: LogProof",
+    "zk?: string"
+   ]
+  },
+  "ProofVerification": {
+   "kind": "interface",
+   "shape": [
+    "ok: boolean",
+    "reason?: string | undefined",
+    "verificationMethod?: string | undefined"
+   ]
+  },
+  "ProvisionNativeRsaOpts": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "keyType?: \"rsa-2048\" | \"rsa-3072\" | \"rsa-4096\"",
+    "userId: string",
+    "vault: VaultTransit",
+    "vaultKeyName?: string"
+   ]
+  },
+  "ProvisionRsaIdentityOpts": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "ensureTransitKey?: boolean",
+    "modulusLength?: number",
+    "userId: string",
+    "vault: VaultTransit",
+    "vaultKeyName?: string"
+   ]
+  },
+  "ProvisionedRsaIdentity": {
+   "kind": "interface",
+   "shape": [
+    "publicKeyPem: string",
+    "row: DidKeyRecord",
+    "vaultKeyName: string"
+   ]
+  },
+  "PurposeOfUse": {
+   "kind": "type",
+   "shape": [
+    "\"operations\" | \"patient-access\" | \"payment\" | \"research\" | \"treatment\""
+   ]
+  },
+  "RECEIPT_CREDENTIAL_TYPE": {
+   "kind": "const",
+   "shape": [
+    "\"NexiFuseReceipt\""
+   ]
+  },
+  "RECEIPT_EVIDENCE_TYPE": {
+   "kind": "const",
+   "shape": [
+    "\"NexiFuseReceiptProof\""
+   ]
+  },
+  "RawSign": {
+   "kind": "type",
+   "shape": [
+    "(signingInput: Buffer) => Buffer | Promise<Buffer>"
+   ]
+  },
+  "ReadResult": {
+   "kind": "interface",
+   "shape": [
+    "attestation: Attestation",
+    "plaintext: Buffer<ArrayBufferLike>"
+   ]
+  },
+  "ReceiptCredential": {
+   "kind": "interface",
+   "shape": [
+    "@context: [\"https://www.w3.org/ns/credentials/v2\"]",
+    "credentialSubject: { id: string; receipt: Omit<Attestation, \"proof\">; }",
+    "evidence: [Proof & { type: [typeof RECEIPT_EVIDENCE_TYPE]; }]",
+    "id: string",
+    "issuer: string",
+    "proof?: DataIntegrityProof",
+    "type: [\"VerifiableCredential\", \"NexiFuseReceipt\"]",
+    "validFrom: string",
+    "validUntil: string"
+   ]
+  },
+  "RecipientKey": {
+   "kind": "interface",
+   "shape": [
+    "alg: WrapAlg",
+    "did: string",
+    "kid?: string",
+    "publicKeyPem: string"
+   ]
+  },
+  "RecordHandle": {
+   "kind": "interface",
+   "shape": [
+    "ciphertext: string",
+    "drawId: number",
+    "recordType?: string"
+   ]
+  },
+  "RecordSource": {
+   "kind": "interface",
+   "shape": [
+    "fetch: (drawId: number) => Promise<RecordHandle | null>"
+   ]
+  },
+  "RegisteredIdentity": {
+   "kind": "interface",
+   "shape": [
+    "did: string",
+    "kid: string",
+    "kind: ActorKind",
+    "role: Role",
+    "signer: Signer"
+   ]
+  },
+  "RemoteDecryptor": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, transport: (wrap: { alg: WrapAlg; value: string; }, did: string) => Promise<Buffer>) => RemoteDecryptor",
+    "readonly did: string",
+    "unwrap: (wrap: { alg: WrapAlg; value: string; }) => Promise<Buffer>"
+   ]
+  },
+  "RemoteSigner": {
+   "kind": "class",
+   "shape": [
+    "new (opts: { identityRef: string; kid: string; alg: JwsAlg; transport: (signingInput: Buffer, ctx: { kid: string; alg: JwsAlg; identityRef: string; }) => Promise<Buffer>; }) => RemoteSigner",
+    "readonly alg: JwsAlg",
+    "readonly identityRef: string",
+    "readonly kid: string",
+    "signBytes: (data: Buffer) => Promise<Buffer>",
+    "signPayload: (payload: Buffer) => Promise<string>"
+   ]
+  },
+  "ResolveApprovalsOpts": {
+   "kind": "interface",
+   "shape": [
+    "actorDid: string",
+    "authorizedReviewers?: Set<string>",
+    "maxAgeSeconds?: number",
+    "now?: Date",
+    "selfAction?: boolean",
+    "subject: string"
+   ]
+  },
+  "ResolveMidnightEndpointsInput": {
+   "kind": "interface",
+   "shape": [
+    "arkhiaApiKey?: string | undefined",
+    "arkhiaBaseUrl?: string | undefined",
+    "arkhiaNetwork?: ArkhiaZkPaasNetwork | undefined",
+    "indexer?: string | undefined",
+    "indexerWS?: string",
+    "network: MidnightNetwork",
+    "node?: string",
+    "proofServer?: string | undefined",
+    "rpcApiKey?: string | undefined"
+   ]
+  },
+  "ResourceRef": {
+   "kind": "interface",
+   "shape": [
+    "drawId: number",
+    "fhir?: string[]",
+    "recordType?: string | undefined"
+   ]
+  },
+  "RevokeResult": {
+   "kind": "interface",
+   "shape": [
+    "<T extends SealedRecord = SealedRecord>",
+    "attestation: Attestation",
+    "sealed: T"
+   ]
+  },
+  "Rng": {
+   "kind": "type",
+   "shape": [
+    "(bytes: number) => Uint8Array"
+   ]
+  },
+  "Role": {
+   "kind": "type",
+   "shape": [
+    "\"AGENT\" | \"DOCTOR\" | \"HUB_ADMIN\" | \"LAB_TECHNICIAN\" | \"NURSE\" | \"PATIENT\" | \"PHARMACIST\" | \"RECEPTIONIST\" | \"STAFF\" | \"SUPER_ADMIN\""
+   ]
+  },
+  "SCHEMA_ID": {
+   "kind": "const",
+   "shape": [
+    "\"nexifuse.attest/v1\""
+   ]
+  },
+  "SEALED_SCHEMA": {
+   "kind": "const",
+   "shape": [
+    "\"nexifuse.sealed/v2\""
+   ]
+  },
+  "SEALED_SCHEMA_V1": {
+   "kind": "const",
+   "shape": [
+    "\"nexifuse.sealed/v1\""
+   ]
+  },
+  "Scope": {
+   "kind": "interface",
+   "shape": [
+    "fhir: string[]",
+    "minimumNecessary: boolean"
+   ]
+  },
+  "ScopeError": {
+   "kind": "class",
+   "shape": [
+    "new (message: string, detail?: unknown) => ScopeError",
+    "static captureStackTrace: (targetObject: object, constructorOpt?: Function) => void",
+    "static prepareStackTrace: (err: Error, stackTraces: NodeJS.CallSite[]) => any",
+    "static stackTraceLimit: number",
+    "cause?: unknown",
+    "message: string",
+    "name: string",
+    "readonly code: string",
+    "readonly detail?: unknown",
+    "stack?: string"
+   ]
+  },
+  "SealOptions": {
+   "kind": "interface",
+   "shape": [
+    "context?: string | undefined"
+   ]
+  },
+  "SealResult": {
+   "kind": "interface",
+   "shape": [
+    "attestation: Attestation",
+    "sealed: SealedRecordV2"
+   ]
+  },
+  "SealedRecord": {
+   "kind": "type",
+   "shape": [
+    "SealedRecordV1 | SealedRecordV2"
+   ]
+  },
+  "SealedRecordV1": {
+   "kind": "interface",
+   "shape": [
+    "alg: \"A256GCM\"",
+    "ciphertext: string",
+    "contentHash?: string | undefined",
+    "recipients: EnvelopeRecipient[]",
+    "schema: \"nexifuse.sealed/v1\""
+   ]
+  },
+  "SealedRecordV2": {
+   "kind": "interface",
+   "shape": [
+    "alg: \"A256GCM\"",
+    "ciphertext: string",
+    "contentCommit: string",
+    "recipients: EnvelopeRecipient[]",
+    "schema: \"nexifuse.sealed/v2\""
+   ]
+  },
+  "SecureRecordDeps": {
+   "kind": "interface",
+   "shape": [
+    "breakGlassDid?: string",
+    "clock?: () => Date",
+    "encKeys: EncryptionKeyResolver",
+    "grants: GrantStore",
+    "log: LogStore",
+    "onBreakGlass?: (event: { actorDid: string; subject: string; drawId: number; purpose: PurposeOfUse; at: string; approvals: string[]; }) => Promise<void> | void",
+    "policies?: PolicyRegistry",
+    "policyDoc?: Policy",
+    "resolver: DidResolver",
+    "signerFor: (did: string) => Promise<Signer> | Signer",
+    "ttlSeconds?: number | undefined"
+   ]
+  },
+  "SecureRecordService": {
+   "kind": "class",
+   "shape": [
+    "new (deps: SecureRecordDeps) => SecureRecordService",
+    "grant: <T extends SealedRecord>(input: { sealed: T; drawId: number; subject: string; subjectSigner?: Signer; grantorDecryptor: Decryptor; grantee: string; granteeRole?: Actor[\"role\"]; scope: string[]; purpose: PurposeOfUse; method?: Grant[\"method\"]; actor?: Actor; signedApprovals?: SignedApproval[] | undefined; issuedAt?: string; expiresAt?: string; }) => Promise<GrantResult<T>>",
+    "read: (input: { sealed: SealedRecord; drawId: number; subject: string; actor: Actor; actorDecryptor: Decryptor; purpose: PurposeOfUse; scope: string[]; recordType?: string | undefined; signedApprovals?: SignedApproval[] | undefined; breakGlass?: boolean; }) => Promise<ReadResult>",
+    "revoke: <T extends SealedRecord>(input: { sealed: T; drawId: number; subject: string; grantee: string; actor?: Actor; purpose?: PurposeOfUse; scope?: string[]; signedApprovals?: SignedApproval[] | undefined; }) => Promise<RevokeResult<T>>",
+    "seal: (input: { data: Buffer | string; owner: Actor; subject?: string; drawId: number; recordType?: string | undefined; purpose?: PurposeOfUse; scope: string[]; alsoTo?: string[]; }) => Promise<SealResult>",
+    "verify: (att: Attestation) => Promise<Verdict>"
+   ]
+  },
+  "ShapeError": {
+   "kind": "class",
+   "shape": [
+    "new (message: string, detail?: unknown) => ShapeError",
+    "static captureStackTrace: (targetObject: object, constructorOpt?: Function) => void",
+    "static prepareStackTrace: (err: Error, stackTraces: NodeJS.CallSite[]) => any",
+    "static stackTraceLimit: number",
+    "cause?: unknown",
+    "message: string",
+    "name: string",
+    "readonly code: string",
+    "readonly detail?: unknown",
+    "stack?: string"
+   ]
+  },
+  "ShapeIssue": {
+   "kind": "interface",
+   "shape": [
+    "message: string",
+    "path: string"
+   ]
+  },
+  "SignedAnchorPublisher": {
+   "kind": "class",
+   "shape": [
+    "new (notary: Signer) => SignedAnchorPublisher",
+    "publish: (root: string) => Promise<AnchorReceipt>",
+    "readonly network: \"signed-notary\""
+   ]
+  },
+  "SignedAnchorVerifier": {
+   "kind": "class",
+   "shape": [
+    "new (resolver: DidResolver, trustedNotaryDids?: string[]) => SignedAnchorVerifier",
+    "isNotarized: (network: string, root: string, inclusionOrTxRef: string) => Promise<boolean>"
+   ]
+  },
+  "SignedApproval": {
+   "kind": "interface",
+   "shape": [
+    "approvedAt: string",
+    "evidenceRef: string",
+    "nonce: string",
+    "obligationId: string",
+    "reviewer: string",
+    "sig: string",
+    "subject: string"
+   ]
+  },
+  "Signer": {
+   "kind": "interface",
+   "shape": [
+    "readonly alg: JwsAlg",
+    "readonly kid: string",
+    "signBytes?: (data: Buffer) => Promise<Buffer>",
+    "signPayload: (payload: Buffer) => Promise<string>"
+   ]
+  },
+  "TimeWindow": {
+   "kind": "interface",
+   "shape": [
+    "expiresAt: string",
+    "issuedAt: string",
+    "notBefore: string"
+   ]
+  },
+  "TransportRecorder": {
+   "kind": "class",
+   "shape": [
+    "new () => TransportRecorder",
+    "nonHubPayloads: () => unknown[]",
+    "readonly calls: OutboundCall[]",
+    "send: (call: OutboundCall) => void"
+   ]
+  },
+  "VC_V2_CONTEXT": {
+   "kind": "const",
+   "shape": [
+    "\"https://www.w3.org/ns/credentials/v2\""
+   ]
+  },
+  "VaultClientOptions": {
+   "kind": "interface",
+   "shape": [
+    "addr: string",
+    "fetch?: (input: Request | URL | string, init?: RequestInit) => Promise<Response>",
+    "mount?: string",
+    "token: string"
+   ]
+  },
+  "VaultDidResolver": {
+   "kind": "class",
+   "shape": [
+    "new (dir: DidKeyDirectory) => VaultDidResolver",
+    "resolve: (did: string) => Promise<DidDocument | null>",
+    "resolveKey: (kid: string) => Promise<KeyObject | null>"
+   ]
+  },
+  "VaultEncryptionKeyResolver": {
+   "kind": "class",
+   "shape": [
+    "new (dir: DidKeyDirectory) => VaultEncryptionKeyResolver",
+    "encKeyFor: (did: string) => Promise<RecipientKey | null>"
+   ]
+  },
+  "VaultKeyAdapters": {
+   "kind": "interface",
+   "shape": [
+    "decryptorFor: (did: string) => Decryptor",
+    "encKeys: EncryptionKeyResolver",
+    "resolver: DidResolver",
+    "signerFor: (did: string) => Signer"
+   ]
+  },
+  "VaultRsaDecryptor": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, dir: DidKeyDirectory, vault: VaultTransit) => VaultRsaDecryptor",
+    "readonly did: string",
+    "unwrap: (wrap: { alg: WrapAlg; value: string; }) => Promise<Buffer>"
+   ]
+  },
+  "VaultRsaSigner": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, dir: DidKeyDirectory, vault: VaultTransit) => VaultRsaSigner",
+    "readonly alg: \"RS256\"",
+    "readonly did: string",
+    "readonly kid: string",
+    "signBytes: (data: Buffer) => Promise<Buffer>",
+    "signPayload: (payload: Buffer) => Promise<string>"
+   ]
+  },
+  "VaultTransit": {
+   "kind": "interface",
+   "shape": [
+    "decrypt: (keyName: string, ciphertext: string) => Promise<Buffer>",
+    "decryptAsymmetric?: (keyName: string, ciphertext: string) => Promise<Buffer>",
+    "encrypt: (keyName: string, plaintext: Buffer) => Promise<string>",
+    "ensureAsymmetricKey?: (keyName: string, type: \"ed25519\" | \"rsa-2048\" | \"rsa-3072\" | \"rsa-4096\") => Promise<void>",
+    "ensureKey?: (keyName: string) => Promise<void>",
+    "getPublicKey?: (keyName: string) => Promise<string>",
+    "sign?: (keyName: string, input: Buffer, alg: \"EdDSA\" | \"RS256\") => Promise<Buffer>"
+   ]
+  },
+  "VaultTransitClient": {
+   "kind": "class",
+   "shape": [
+    "new (addrOrOpts: VaultClientOptions | string, token?: string, mount?: string) => VaultTransitClient",
+    "static fromEnv: (env?: NodeJS.ProcessEnv, opts?: { fetch?: typeof globalThis.fetch; }) => VaultTransitClient",
+    "decrypt: (keyName: string, ciphertext: string) => Promise<Buffer>",
+    "decryptAsymmetric: (keyName: string, ciphertext: string) => Promise<Buffer>",
+    "encrypt: (keyName: string, plaintext: Buffer) => Promise<string>",
+    "ensureAsymmetricKey: (keyName: string, type: \"ed25519\" | \"rsa-2048\" | \"rsa-3072\" | \"rsa-4096\") => Promise<void>",
+    "ensureKey: (keyName: string) => Promise<void>",
+    "getPublicKey: (keyName: string) => Promise<string>",
+    "health: () => Promise<{ ok: boolean; sealed?: boolean; reason?: string; }>",
+    "readonly addr: string",
+    "readonly mount: string",
+    "sign: (keyName: string, input: Buffer, alg: \"EdDSA\" | \"RS256\") => Promise<Buffer>"
+   ]
+  },
+  "VaultTransitDecryptor": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, keyName: KeyNameSource, vault: VaultTransit) => VaultTransitDecryptor",
+    "readonly did: string",
+    "unwrap: (wrap: { alg: WrapAlg; value: string; }) => Promise<Buffer>"
+   ]
+  },
+  "VaultTransitSigner": {
+   "kind": "class",
+   "shape": [
+    "new (did: string, keyName: KeyNameSource, vault: VaultTransit, alg?: JwsAlg, kid?: string) => VaultTransitSigner",
+    "readonly alg: JwsAlg",
+    "readonly did: string",
+    "readonly kid: string",
+    "signBytes: (data: Buffer) => Promise<Buffer>",
+    "signPayload: (payload: Buffer) => Promise<string>"
+   ]
+  },
+  "Verdict": {
+   "kind": "interface",
+   "shape": [
+    "checks: Check[]",
+    "decision: \"deny\" | \"permit\"",
+    "ok: boolean",
+    "reasons: string[]"
+   ]
+  },
+  "VerificationContext": {
+   "kind": "interface",
+   "shape": [
+    "allowUnsignedGrants?: boolean | undefined",
+    "anchorVerifier?: AnchorVerifier | undefined",
+    "approvalMaxAgeSeconds?: number | undefined",
+    "authorizedReviewers?: Set<string> | undefined",
+    "clockSkewSeconds?: number | undefined",
+    "didResolver: DidResolver",
+    "grant?: Grant | undefined",
+    "grants?: GrantStore | undefined",
+    "logSegment?: LogEntry[] | undefined",
+    "now?: Date | undefined",
+    "policies?: PolicyRegistry | undefined",
+    "requireAnchor?: boolean | undefined"
+   ]
+  },
+  "VerificationMethod": {
+   "kind": "interface",
+   "shape": [
+    "alg: JwsAlg",
+    "controller: string",
+    "id: string",
+    "publicKeyPem: string"
+   ]
+  },
+  "WrapAlg": {
+   "kind": "type",
+   "shape": [
+    "\"HPKE-X25519-SHA256-A256GCM\" | \"HPKE-XWING-SHA256-A256GCM\" | \"RSA-OAEP-256\" | \"X25519-HKDF-A256GCM\""
+   ]
+  },
+  "XWingPrivateKey": {
+   "kind": "interface",
+   "shape": [
+    "readonly kind: \"x-wing\"",
+    "readonly seed: Buffer<ArrayBufferLike>"
+   ]
+  },
+  "addDataIntegrityProof": {
+   "kind": "function",
+   "shape": [
+    "(unsecured: JsonObject, signer: Signer, opts?: { created?: string; proofPurpose?: string; }) => Promise<JsonObject & { proof: DataIntegrityProof; }>"
+   ]
+  },
+  "addRecipient": {
+   "kind": "function",
+   "shape": [
+    "<T extends SealedRecord>(sealed: T, opener: Decryptor, newRecipient: RecipientKey) => Promise<T>"
+   ]
+  },
+  "algForKey": {
+   "kind": "function",
+   "shape": [
+    "(publicKey: KeyObject) => JwsAlg | null"
+   ]
+  },
+  "anchorBatch": {
+   "kind": "function",
+   "shape": [
+    "(entries: LogEntry[], publisher: AnchorPublisher) => Promise<BatchAnchorResult>"
+   ]
+  },
+  "approvalSigningBody": {
+   "kind": "function",
+   "shape": [
+    "(a: ApprovalBody | SignedApproval) => ApprovalBody"
+   ]
+  },
+  "arkhiaNetworkFor": {
+   "kind": "function",
+   "shape": [
+    "(midnight: MidnightNetwork) => ArkhiaZkPaasNetwork"
+   ]
+  },
+  "arkhiaProveBatchUrl": {
+   "kind": "function",
+   "shape": [
+    "(opts: ArkhiaZkPaasOptions) => string"
+   ]
+  },
+  "arkhiaProveTxUrl": {
+   "kind": "function",
+   "shape": [
+    "(opts: ArkhiaZkPaasOptions) => string"
+   ]
+  },
+  "arkhiaZkPaasUrl": {
+   "kind": "function",
+   "shape": [
+    "(opts: ArkhiaZkPaasOptions) => string"
+   ]
+  },
+  "assertLocalKeyCustodyAllowed": {
+   "kind": "function",
+   "shape": [
+    "(what: string, env?: Record<string, string | undefined>) => void"
+   ]
+  },
+  "attId": {
+   "kind": "function",
+   "shape": [
+    "(opts?: { time?: number; rng?: Rng; }) => string"
+   ]
+  },
+  "attestationFromCredential": {
+   "kind": "function",
+   "shape": [
+    "(vc: ReceiptCredential) => Attestation"
+   ]
+  },
+  "b64url": {
+   "kind": "function",
+   "shape": [
+    "(buf: Buffer | Uint8Array) => string"
+   ]
+  },
+  "b64urlDecode": {
+   "kind": "function",
+   "shape": [
+    "(s: string) => Buffer"
+   ]
+  },
+  "base58Decode": {
+   "kind": "function",
+   "shape": [
+    "(text: string) => Buffer"
+   ]
+  },
+  "base58Encode": {
+   "kind": "function",
+   "shape": [
+    "(bytes: Uint8Array) => string"
+   ]
+  },
+  "buildMerkle": {
+   "kind": "function",
+   "shape": [
+    "(leaves: string[]) => MerkleTree"
+   ]
+  },
+  "canonicalBytes": {
+   "kind": "function",
+   "shape": [
+    "(value: unknown) => Buffer"
+   ]
+  },
+  "canonicalize": {
+   "kind": "function",
+   "shape": [
+    "(value: unknown) => string"
+   ]
+  },
+  "computeEntryHash": {
+   "kind": "function",
+   "shape": [
+    "(body: LogEntryBody) => string"
+   ]
+  },
+  "createLocalDeployment": {
+   "kind": "function",
+   "shape": [
+    "(opts?: { logFile?: string; policyDoc?: Policy; logId?: string; }) => LocalDeployment"
+   ]
+  },
+  "createVaultKeyAdapters": {
+   "kind": "function",
+   "shape": [
+    "(vault: VaultTransit, dir: DidKeyDirectory) => VaultKeyAdapters"
+   ]
+  },
+  "createVaultTransitKeyAdapters": {
+   "kind": "function",
+   "shape": [
+    "(vault: VaultTransit, dir: DidKeyDirectory) => VaultKeyAdapters"
+   ]
+  },
+  "decodeCompact": {
+   "kind": "function",
+   "shape": [
+    "(jws: string) => JwsParts"
+   ]
+  },
+  "decodeInclusion": {
+   "kind": "function",
+   "shape": [
+    "(inclusion: string) => { network: string; txRef: string; proof: MerkleProof; }"
+   ]
+  },
+  "defaultVaultKeyName": {
+   "kind": "function",
+   "shape": [
+    "(userId: string) => string"
+   ]
+  },
+  "ed25519DidKey": {
+   "kind": "function",
+   "shape": [
+    "(publicKey: KeyObject) => string"
+   ]
+  },
+  "ed25519FromSeed": {
+   "kind": "function",
+   "shape": [
+    "(seed: Buffer, kid: string) => { signer: LocalKeySigner; publicKey: KeyObject; privateKey: KeyObject; }"
+   ]
+  },
+  "ed25519PublicKeyMultibase": {
+   "kind": "function",
+   "shape": [
+    "(publicKey: KeyObject) => string"
+   ]
+  },
+  "evaluatePolicy": {
+   "kind": "function",
+   "shape": [
+    "(policy: Policy, req: PolicyRequest) => PolicyResult"
+   ]
+  },
+  "generateEd25519Signer": {
+   "kind": "function",
+   "shape": [
+    "(kid: string) => { signer: LocalKeySigner; publicKey: KeyObject; privateKey: KeyObject; }"
+   ]
+  },
+  "generateRsaRecipient": {
+   "kind": "function",
+   "shape": [
+    "(did: string) => { recipient: RecipientKey; decryptor: LocalDecryptor; }"
+   ]
+  },
+  "generateX25519Recipient": {
+   "kind": "function",
+   "shape": [
+    "(did: string) => { recipient: RecipientKey; decryptor: LocalDecryptor; }"
+   ]
+  },
+  "generateXWingKeyPair": {
+   "kind": "function",
+   "shape": [
+    "() => { publicKeyPem: string; privateKeyPem: string; }"
+   ]
+  },
+  "generateXWingRecipient": {
+   "kind": "function",
+   "shape": [
+    "(did: string) => { recipient: RecipientKey; decryptor: LocalDecryptor; }"
+   ]
+  },
+  "grantRefFor": {
+   "kind": "function",
+   "shape": [
+    "(drawId: number, granteeDid: string) => string"
+   ]
+  },
+  "grantSigningBody": {
+   "kind": "function",
+   "shape": [
+    "(g: Grant) => Omit<Grant, \"proof\" | \"revokedAt\">"
+   ]
+  },
+  "grantValidAt": {
+   "kind": "function",
+   "shape": [
+    "(g: Grant, at: string) => { ok: boolean; reason?: string; }"
+   ]
+  },
+  "hashRefOf": {
+   "kind": "function",
+   "shape": [
+    "(value: unknown) => string"
+   ]
+  },
+  "inputsCommitmentOf": {
+   "kind": "function",
+   "shape": [
+    "(value: unknown, key: Buffer | string) => string"
+   ]
+  },
+  "inputsHashOf": {
+   "kind": "function",
+   "shape": [
+    "(value: unknown) => string"
+   ]
+  },
+  "isBindingRef": {
+   "kind": "function",
+   "shape": [
+    "(s: unknown) => s is string"
+   ]
+  },
+  "isCommitmentRef": {
+   "kind": "function",
+   "shape": [
+    "(s: unknown) => s is string"
+   ]
+  },
+  "isHashRef": {
+   "kind": "function",
+   "shape": [
+    "(s: unknown) => s is string"
+   ]
+  },
+  "isObligationApproved": {
+   "kind": "function",
+   "shape": [
+    "(approvals: SignedApproval[] | undefined, resolver: DidResolver, check: ApprovalCheck) => Promise<boolean>"
+   ]
+  },
+  "isRecipient": {
+   "kind": "function",
+   "shape": [
+    "(sealed: SealedRecord, did: string) => boolean"
+   ]
+  },
+  "issue": {
+   "kind": "function",
+   "shape": [
+    "(params: IssueParams) => Promise<Attestation>"
+   ]
+  },
+  "issueReceiptCredential": {
+   "kind": "function",
+   "shape": [
+    "(att: Attestation, signer: Signer, opts?: { created?: string; }) => Promise<ReceiptCredential & { proof: DataIntegrityProof; }>"
+   ]
+  },
+  "keyedCommitment": {
+   "kind": "function",
+   "shape": [
+    "(value: number | string, key: Buffer | string) => string"
+   ]
+  },
+  "linkOk": {
+   "kind": "function",
+   "shape": [
+    "(prev: LogEntry | null, entry: LogEntry) => { ok: boolean; reason?: string; }"
+   ]
+  },
+  "lintPolicy": {
+   "kind": "function",
+   "shape": [
+    "(obj: unknown) => LintIssue[]"
+   ]
+  },
+  "makeEntry": {
+   "kind": "function",
+   "shape": [
+    "(body: LogEntryBody) => LogEntry"
+   ]
+  },
+  "multibaseDecode": {
+   "kind": "function",
+   "shape": [
+    "(value: string) => Buffer"
+   ]
+  },
+  "multibaseEncode": {
+   "kind": "function",
+   "shape": [
+    "(bytes: Uint8Array) => string"
+   ]
+  },
+  "open": {
+   "kind": "function",
+   "shape": [
+    "(sealed: SealedRecord, decryptor: Decryptor, opts?: SealOptions) => Promise<Buffer>"
+   ]
+  },
+  "openWithCommitment": {
+   "kind": "function",
+   "shape": [
+    "(sealed: SealedRecord, decryptor: Decryptor, opts?: SealOptions) => Promise<{ plaintext: Buffer; contentCommit: string; }>"
+   ]
+  },
+  "pairwisePseudonym": {
+   "kind": "function",
+   "shape": [
+    "(identifier: number | string, relyingParty: string, secret: Buffer | string) => string"
+   ]
+  },
+  "parseMidnightNetwork": {
+   "kind": "function",
+   "shape": [
+    "(raw: string | undefined) => MidnightNetwork | undefined"
+   ]
+  },
+  "proofServerFromEnv": {
+   "kind": "function",
+   "shape": [
+    "(env?: Record<string, string | undefined>) => string"
+   ]
+  },
+  "provisionNativeRsaIdentity": {
+   "kind": "function",
+   "shape": [
+    "(opts: ProvisionNativeRsaOpts) => Promise<ProvisionedRsaIdentity>"
+   ]
+  },
+  "provisionRsaIdentity": {
+   "kind": "function",
+   "shape": [
+    "(opts: ProvisionRsaIdentityOpts) => Promise<ProvisionedRsaIdentity>"
+   ]
+  },
+  "rawSignWith": {
+   "kind": "function",
+   "shape": [
+    "(privateKey: KeyObject, alg: JwsAlg) => RawSign"
+   ]
+  },
+  "recipientsOf": {
+   "kind": "function",
+   "shape": [
+    "(sealed: SealedRecord) => string[]"
+   ]
+  },
+  "recordContext": {
+   "kind": "function",
+   "shape": [
+    "(drawId: number, subject: string) => string"
+   ]
+  },
+  "removeRecipient": {
+   "kind": "function",
+   "shape": [
+    "<T extends SealedRecord>(sealed: T, did: string) => T"
+   ]
+  },
+  "resolveDischargedObligations": {
+   "kind": "function",
+   "shape": [
+    "(signed: SignedApproval[] | undefined, resolver: DidResolver, opts: ResolveApprovalsOpts) => Promise<{ obligationIds: string[]; approvals: SignedApproval[]; }>"
+   ]
+  },
+  "resolveEd25519DidKey": {
+   "kind": "function",
+   "shape": [
+    "(vm: string) => KeyObject | null"
+   ]
+  },
+  "resolveMidnightEndpoints": {
+   "kind": "function",
+   "shape": [
+    "(input: ResolveMidnightEndpointsInput) => MidnightEndpoints"
+   ]
+  },
+  "resolveProofServer": {
+   "kind": "function",
+   "shape": [
+    "(input: { proofServer?: string | undefined; arkhiaApiKey?: string | undefined; arkhiaBaseUrl?: string | undefined; arkhiaNetwork?: ArkhiaZkPaasNetwork | undefined; network?: MidnightNetwork | undefined; }) => string"
+   ]
+  },
+  "seal": {
+   "kind": "function",
+   "shape": [
+    "(data: Buffer | string, recipients: RecipientKey[], opts?: SealOptions) => SealedRecordV2"
+   ]
+  },
+  "sealedFromLegacyEnvelopes": {
+   "kind": "function",
+   "shape": [
+    "(input: { encryptedData: string; envelopes: { did: string; envelope: string; kid?: string; }[]; }) => SealedRecordV1"
+   ]
+  },
+  "seededRng": {
+   "kind": "function",
+   "shape": [
+    "(seed: string) => Rng"
+   ]
+  },
+  "sha256Hex": {
+   "kind": "function",
+   "shape": [
+    "(input: Buffer | string) => string"
+   ]
+  },
+  "sha256OfText": {
+   "kind": "function",
+   "shape": [
+    "(text: string) => string"
+   ]
+  },
+  "sha256Ref": {
+   "kind": "function",
+   "shape": [
+    "(input: Buffer | string) => string"
+   ]
+  },
+  "signApproval": {
+   "kind": "function",
+   "shape": [
+    "(body: ApprovalBody, reviewer: Signer) => Promise<SignedApproval>"
+   ]
+  },
+  "signCompact": {
+   "kind": "function",
+   "shape": [
+    "(payload: Buffer, header: JwsHeader, sign: RawSign) => Promise<string>"
+   ]
+  },
+  "signGrant": {
+   "kind": "function",
+   "shape": [
+    "(g: Grant, signer: Signer) => Promise<Grant>"
+   ]
+  },
+  "toCore": {
+   "kind": "function",
+   "shape": [
+    "(att: Attestation) => AttestationCore"
+   ]
+  },
+  "toFhirAuditEvent": {
+   "kind": "function",
+   "shape": [
+    "(att: Attestation) => FhirAuditEvent"
+   ]
+  },
+  "toReceiptCredential": {
+   "kind": "function",
+   "shape": [
+    "(att: Attestation) => ReceiptCredential"
+   ]
+  },
+  "ulid": {
+   "kind": "function",
+   "shape": [
+    "(opts?: { time?: number; rng?: Rng; }) => string"
+   ]
+  },
+  "unwrapKeyWith": {
+   "kind": "function",
+   "shape": [
+    "(wrap: { alg: WrapAlg; value: string; }, privateKey: KeyObject | XWingPrivateKey) => Buffer"
+   ]
+  },
+  "upgradeSealed": {
+   "kind": "function",
+   "shape": [
+    "(sealed: SealedRecord, opener: Decryptor, opts?: SealOptions) => Promise<SealedRecordV2>"
+   ]
+  },
+  "validateShape": {
+   "kind": "function",
+   "shape": [
+    "(obj: unknown) => ShapeIssue[]"
+   ]
+  },
+  "verify": {
+   "kind": "function",
+   "shape": [
+    "(att: Attestation, ctx: VerificationContext) => Promise<Verdict>"
+   ]
+  },
+  "verifyAnchorStructure": {
+   "kind": "function",
+   "shape": [
+    "(entryHash: string, anchor: AnchorProof) => { ok: boolean; reason?: string; }"
+   ]
+  },
+  "verifyApproval": {
+   "kind": "function",
+   "shape": [
+    "(a: SignedApproval, resolver: DidResolver, check: ApprovalCheck) => Promise<{ ok: boolean; reason?: string; }>"
+   ]
+  },
+  "verifyChain": {
+   "kind": "function",
+   "shape": [
+    "(entries: LogEntry[]) => { ok: boolean; brokenAt?: number | undefined; reason?: string | undefined; }"
+   ]
+  },
+  "verifyCommitment": {
+   "kind": "function",
+   "shape": [
+    "(commitment: string, value: number | string, key: Buffer | string) => boolean"
+   ]
+  },
+  "verifyCompact": {
+   "kind": "function",
+   "shape": [
+    "(jws: string, publicKey: KeyObject) => { ok: boolean; parts?: JwsParts | undefined; reason?: string | undefined; }"
+   ]
+  },
+  "verifyDataIntegrityProof": {
+   "kind": "function",
+   "shape": [
+    "(secured: JsonObject, resolveKey: (verificationMethod: string) => KeyObject | Promise<KeyObject | null> | null, opts?: { expectedProofPurpose?: string; }) => Promise<ProofVerification>"
+   ]
+  },
+  "verifyEvidenceBundle": {
+   "kind": "function",
+   "shape": [
+    "(bundle: EvidenceBundle, opts: BundleVerifyOptions) => Promise<BundleVerdict>"
+   ]
+  },
+  "verifyGrantSig": {
+   "kind": "function",
+   "shape": [
+    "(g: Grant, resolver: DidResolver) => Promise<{ ok: boolean; reason?: string; }>"
+   ]
+  },
+  "verifyInclusion": {
+   "kind": "function",
+   "shape": [
+    "(proof: MerkleProof, root: string) => boolean"
+   ]
+  },
+  "verifyInputsCommitment": {
+   "kind": "function",
+   "shape": [
+    "(commitment: string, value: unknown, key: Buffer | string) => boolean"
+   ]
+  },
+  "verifyReceiptCredential": {
+   "kind": "function",
+   "shape": [
+    "(vc: unknown, resolver: DidResolver) => Promise<CredentialVerification>"
+   ]
+  },
+  "xwingSupported": {
+   "kind": "function",
+   "shape": [
+    "() => boolean"
+   ]
+  }
+ }
+}

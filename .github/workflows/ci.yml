@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Pull requests from forks run here. No secrets are referenced in this workflow, and the
+# token is read-only, so outside code never runs next to a publishing credential.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install cryptography
+      - run: npm ci
+      - name: Verify registry signatures of every dependency
+        run: npm audit signatures
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run api:check
+      - run: npm run test:coverage
+      - run: npm run conformance:py
+      - run: npm run verify:evidence
+      - run: npm run verify:evidence:reproducible
+      - run: npm run smoke
+      - name: SBOM is current
+        run: |
+          npm run sbom
+          git diff --exit-code sbom.json || { echo "::error::sbom.json is out of date; run npm run sbom"; exit 1; }
+
+  pack:
+    # Install the packed tarballs into an empty project: what a user gets from npm.
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack:smoke

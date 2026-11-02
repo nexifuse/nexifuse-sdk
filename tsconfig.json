@@ -1,0 +1,23 @@
+{
+  // Editor + lint project. The per-package tsconfigs are the BUILD projects and
+  // only include `src`; this one additionally covers the code that ships nowhere
+  // but must still typecheck: tests, scripts, examples.
+  // It never emits — `npm run build` drives the package projects.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "scripts/**/*.ts",
+    "scripts/**/*.mts",
+    "examples/**/*.mts",
+    "apps/verify-web/**/*.ts",
+    "skill/**/*.ts",
+    "eslint.config.mjs"
+  ],
+  "exclude": ["**/dist/**", "**/node_modules/**"]
+}

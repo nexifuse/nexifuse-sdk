@@ -1,0 +1,16 @@
+{
+  "schema": "nexifuse.codeql-baseline/v1",
+  "description": "CodeQL findings reviewed and accepted, each with the reason. scripts/sarif-gate.mts lets these through and fails on anything new - and on any entry that no longer matches a finding, so the list cannot go stale.",
+  "accepted": [
+    {
+      "ruleId": "js/user-controlled-bypass",
+      "file": "packages/sdk/src/attest/verify.ts",
+      "reason": "verify() is the verifier: branching on an untrusted receipt and caller-supplied context is its job. Every branch fails closed, and the function is fuzzed and mutation-tested (threat model T-11)."
+    },
+    {
+      "ruleId": "js/user-controlled-bypass",
+      "file": "apps/verify-web/server.ts",
+      "reason": "The flagged conditions route the request and check its shape before calling verify(), which the query takes for an authorization call. They decide whether to verify, never the verdict. Keys come from the trusted registry and every response states their source (threat model T-24)."
+    }
+  ]
+}

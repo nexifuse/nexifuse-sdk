@@ -1,0 +1,61 @@
+{
+  "name": "nexifuse-sdk-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NexiFuse - the receipt layer for provable, PHI-blind compliance. SDK is the engine; CLI, MCP, and Skill are thin adapters over it.",
+  "type": "module",
+  "workspaces": [
+    "packages/sdk",
+    "packages/cli",
+    "packages/mcp"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "node --import tsx --test packages/sdk/test/*.test.ts apps/verify-web/*.test.ts skill/*.test.ts scripts/*.test.ts",
+    "smoke": "tsx packages/cli/src/nxf.ts selftest",
+    "conformance:py": "python3 conformance/run.py",
+    "sbom": "tsx scripts/sbom.ts",
+    "gen:vectors": "tsx scripts/gen-vectors.ts",
+    "gen:evidence": "tsx scripts/gen-evidence.mts",
+    "verify:evidence": "tsx scripts/verify-evidence.mts",
+    "nxf": "tsx packages/cli/src/nxf.ts",
+    "mcp": "tsx packages/mcp/src/server.ts",
+    "release": "tsx scripts/release.ts sign",
+    "release:verify": "tsx scripts/release.ts verify",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "api:check": "tsx scripts/api-surface.mts --check",
+    "api:update": "tsx scripts/api-surface.mts --update",
+    "docs": "typedoc",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude='**/test/**' --test-coverage-exclude='**/*.test.ts' --test-coverage-lines=96 --test-coverage-branches=91 --test-coverage-functions=92 packages/sdk/test/*.test.ts apps/verify-web/*.test.ts skill/*.test.ts scripts/*.test.ts",
+    "verify:evidence:reproducible": "tsx scripts/check-evidence-reproducible.mts",
+    "test:mutation": "stryker run",
+    "pack:smoke": "tsx scripts/pack-smoke.mts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.0.0",
+    "@stryker-mutator/tap-runner": "^10.0.0",
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.20.0",
+    "eslint": "^10.10.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "pg": "^8.22.0",
+    "typedoc": "^0.28.20",
+    "typescript-eslint": "^8.70.0",
+    "typescript": "~5.9.3",
+    "tsx": "^4.21.0",
+    "@types/node": "^22.20.2"
+  },
+  "overrides": {
+    "typed-rest-client": {
+      "qs": "^6.16.0"
+    }
+  }
+}

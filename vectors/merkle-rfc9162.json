@@ -1,0 +1,109 @@
+{
+ "schema": "nexifuse.rfc-vectors/v1",
+ "description": "RFC 9162 (Certificate Transparency v2) Merkle tree reference data from transparency-dev/merkle: the eight leaf inputs, the root of every tree size 1..8, and the happy-path inclusion proofs. \"sides\" says which side each audit-path sibling sits on (derived with the RFC 9162 section 2.1.3.2 algorithm, and checked against the root).",
+ "sources": [
+  {
+   "url": "https://github.com/transparency-dev/merkle/blob/fbbcd741c3d1c69d8498487baa8edc9e5824847c/testonly/constants.go",
+   "sha256": "6faf1957b5727c99593412ca0375f7e1f90ba10d7747dc42624585f948da32a8"
+  },
+  {
+   "url": "https://github.com/transparency-dev/merkle/blob/fbbcd741c3d1c69d8498487baa8edc9e5824847c/testdata/inclusion",
+   "note": "happy-path.json in directories 0-4; per-proof hashes below"
+  }
+ ],
+ "leaves": [
+  "",
+  "00",
+  "10",
+  "2021",
+  "3031",
+  "40414243",
+  "5051525354555657",
+  "606162636465666768696a6b6c6d6e6f"
+ ],
+ "roots": [
+  "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+  "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125",
+  "aeb6bcfe274b70a14fb067a5e5578264db0fa9b51af5e0ba159158f329e06e77",
+  "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7",
+  "4e3bbb1f7b478dcfe71fb631631519a3bca12c9aefca1612bfce4c13a86264d4",
+  "76e67dadbcdf1e10e1b74ddc608abd2f98dfb16fbce75277b5232a127f2087ef",
+  "ddb89be403809e325750d3d263cd78929c2942b7942a34b77e122c9594a74c8c",
+  "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328"
+ ],
+ "inclusion": [
+  {
+   "leafIndex": 0,
+   "treeSize": 1,
+   "root": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+   "path": [],
+   "sides": [],
+   "source": "testdata/inclusion/0/happy-path.json",
+   "sourceSha256": "c572c07efd1183529a7139b88d7b9785969067bcc6fa7cac54c9b14ac7f5ef01"
+  },
+  {
+   "leafIndex": 0,
+   "treeSize": 8,
+   "root": "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
+   "path": [
+    "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+    "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+    "6b47aaf29ee3c2af9af889bc1fb9254dabd31177f16232dd6aab035ca39bf6e4"
+   ],
+   "sides": [
+    "R",
+    "R",
+    "R"
+   ],
+   "source": "testdata/inclusion/1/happy-path.json",
+   "sourceSha256": "d345b72a74b4647f68f92e9bcd05c19f7fd3080858bc6ff25979270d9d9b0083"
+  },
+  {
+   "leafIndex": 5,
+   "treeSize": 8,
+   "root": "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
+   "path": [
+    "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b",
+    "ca854ea128ed050b41b35ffc1b87b8eb2bde461e9e3b5596ece6b9d5975a0ae0",
+    "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+   ],
+   "sides": [
+    "L",
+    "R",
+    "L"
+   ],
+   "source": "testdata/inclusion/2/happy-path.json",
+   "sourceSha256": "4eede9de7ed9989bcc2f53cb8ae770cecf5c56dbfae25e2d38d9e551e7226722"
+  },
+  {
+   "leafIndex": 2,
+   "treeSize": 3,
+   "root": "aeb6bcfe274b70a14fb067a5e5578264db0fa9b51af5e0ba159158f329e06e77",
+   "path": [
+    "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125"
+   ],
+   "sides": [
+    "L"
+   ],
+   "source": "testdata/inclusion/3/happy-path.json",
+   "sourceSha256": "be604298d4ed651d66dd96dc769fdd6c60f3b04db1080afaff4b10a1070d2e23"
+  },
+  {
+   "leafIndex": 1,
+   "treeSize": 5,
+   "root": "4e3bbb1f7b478dcfe71fb631631519a3bca12c9aefca1612bfce4c13a86264d4",
+   "path": [
+    "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+    "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b"
+   ],
+   "sides": [
+    "L",
+    "R",
+    "R"
+   ],
+   "source": "testdata/inclusion/4/happy-path.json",
+   "sourceSha256": "0d5679d8a828eebda5d498ca0187a568c805e4d1be17f373ec5058c99b74a9cc"
+  }
+ ]
+}

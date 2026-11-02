@@ -1,0 +1,1212 @@
+{
+  "schema": "nexifuse.threat-model/v1",
+  "scope": "@nexifuse/sdk: sealed records, key wrapping, attestations (receipts), their verification by two independent verifiers, the audit log, consent, key custody seams, and the release pipeline, and the standard-format exports (W3C Verifiable Credentials, FHIR AuditEvent). Out of scope: the Hub/Core services and their deployment.",
+  "method": "STRIDE per asset. Each threat names who attacks, what they target, the code that mitigates it, and the tests or golden vectors that prove it. packages/sdk/test/threat-model.test.ts fails if any referenced file, symbol, test or vector disappears, so the model cannot silently drift from the code.",
+  "assets": [
+    {
+      "id": "A-PHI",
+      "description": "Record plaintext (protected health information)."
+    },
+    {
+      "id": "A-KEYS",
+      "description": "Private signing and decryption keys of patients, clinicians, agents and services."
+    },
+    {
+      "id": "A-RECEIPT",
+      "description": "The meaning and integrity of an attestation: who did what, to whose data, under which consent."
+    },
+    {
+      "id": "A-LOG",
+      "description": "The append-only hash-chained audit log and its anchored Merkle roots."
+    },
+    {
+      "id": "A-CONSENT",
+      "description": "Patient-signed grants, their scope, expiry and revocation."
+    },
+    {
+      "id": "A-RELEASE",
+      "description": "The published SDK packages and release artifacts."
+    }
+  ],
+  "actors": [
+    {
+      "id": "receipt-holder",
+      "description": "Anyone given a receipt or evidence bundle: auditor, partner, payer, or a public chain observer."
+    },
+    {
+      "id": "storage-attacker",
+      "description": "Can read and write the sealed-record and log storage, but holds no private keys."
+    },
+    {
+      "id": "malicious-sender",
+      "description": "A party that seals records or wraps keys for others."
+    },
+    {
+      "id": "malicious-agent",
+      "description": "An AI agent or service with a valid DID acting beyond its grant, e.g. after prompt injection."
+    },
+    {
+      "id": "insider",
+      "description": "Operator staff with infrastructure access."
+    },
+    {
+      "id": "quantum-adversary",
+      "description": "Records ciphertext today to decrypt it with a future quantum computer."
+    },
+    {
+      "id": "supply-chain-attacker",
+      "description": "Tampers with dependencies, the build, or published packages."
+    }
+  ],
+  "threats": [
+    {
+      "id": "T-01",
+      "title": "A receipt holder learns record content by testing guesses against a plaintext hash",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-PHI",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "sealed/v2 binds receipts to a keyed commitment (HMAC under a key derived from the content key), which only recipients can recompute.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "function contentCommitmentOf"
+            },
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "inputsHash: sealed.contentCommit"
+            }
+          ]
+        },
+        {
+          "summary": "Caller-supplied inputs get a keyed commitment too; the CLI warns when a plain sha256 is used.",
+          "code": [
+            {
+              "file": "packages/sdk/src/client/nexifuse.ts",
+              "symbol": "export function inputsCommitmentOf"
+            },
+            {
+              "file": "packages/cli/src/nxf.ts",
+              "symbol": "commit-key-env"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/content-commitment.test.ts",
+          "name": "a low-entropy record cannot be guessed from the sealed record or its commitment"
+        },
+        {
+          "file": "packages/sdk/test/secure-record.test.ts",
+          "name": "reading a legacy v1 record binds the keyed commitment, never its plaintext sha256"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "valid-action-derive-committed"
+        }
+      ],
+      "residual": "inputsHashOf still produces a plain sha256 for callers who choose it. Receipts issued before sealed/v2 keep their sha256 binding: they are signed and anchored and cannot change. Stored v1 records hold the hash until upgradeSealed() runs over them."
+    },
+    {
+      "id": "T-02",
+      "title": "Storage attacker swaps sealed records between draws or patients",
+      "stride": [
+        "Tampering"
+      ],
+      "asset": "A-PHI",
+      "actor": "storage-attacker",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Service-sealed payloads authenticate their record context (draw and subject) as AES-GCM associated data; the marker lives inside the ciphertext string, so rebuilding the header cannot drop it.",
+          "code": [
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "export function recordContext"
+            },
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "function payloadAad"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/secure-record.test.ts",
+          "name": "a record swapped into another draw fails closed instead of showing the wrong chart"
+        },
+        {
+          "file": "packages/sdk/test/envelope-binding.test.ts",
+          "name": "stripping the binding marker does not unbind the payload"
+        },
+        {
+          "file": "packages/sdk/test/envelope-binding.test.ts",
+          "name": "a bound record rebuilt through the legacy path still needs, and opens with, its context"
+        }
+      ],
+      "residual": "Records sealed with the low-level seal() and no context, and records created before this change, are unbound."
+    },
+    {
+      "id": "T-03",
+      "title": "Ciphertext or framing tampering, including truncated GCM tags",
+      "stride": [
+        "Tampering"
+      ],
+      "asset": "A-PHI",
+      "actor": "storage-attacker",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "AES-256-GCM with the tag length pinned to 16 bytes and strict payload framing; open() also checks the content commitment.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/aead.ts",
+              "symbol": "authTagLength: AES_GCM_TAG_LEN"
+            },
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "export async function openWithCommitment"
+            },
+            {
+              "file": "packages/sdk/src/crypto/aead.ts",
+              "symbol": "all pinned"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/envelope.test.ts",
+          "name": "tampering with the ciphertext is detected (GCM auth tag)"
+        },
+        {
+          "file": "packages/sdk/test/envelope-binding.test.ts",
+          "name": "payload framing is parsed strictly"
+        },
+        {
+          "file": "packages/sdk/test/fuzz-parsers.test.ts",
+          "name": "a mutated sealed record never opens to anything but the original"
+        },
+        {
+          "file": "packages/sdk/test/wycheproof-aead.test.ts",
+          "name": "a truncated or extended tag is refused before decryption"
+        },
+        {
+          "file": "packages/sdk/test/wycheproof-aead.test.ts",
+          "name": "Wycheproof AES-GCM: every 256-bit / 96-bit-IV case decrypts or fails exactly as published"
+        },
+        {
+          "file": "vectors/wycheproof-aes-gcm.json",
+          "name": "aes_gcm_test.json"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-04",
+      "title": "A sender gives recipients keys that open the same ciphertext to different contents",
+      "stride": [
+        "Tampering",
+        "Repudiation"
+      ],
+      "asset": "A-PHI",
+      "actor": "malicious-sender",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "The v2 commitment is keyed by the content key, so it commits to key and plaintext; every recipient's open() checks it (AES-GCM alone is not key-committing).",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "content commitment mismatch"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/content-commitment.test.ts",
+          "name": "every recipient opens and gets the stored commitment back"
+        },
+        {
+          "file": "packages/sdk/test/content-commitment.test.ts",
+          "name": "a rewritten commitment is rejected"
+        }
+      ],
+      "residual": "v1 records without a contentHash (migrated from the legacy split layout) are not key-committing until upgraded."
+    },
+    {
+      "id": "T-05",
+      "title": "Low-order X25519 keys force a predictable shared secret",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-PHI",
+      "actor": "malicious-sender",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "One X25519 wrapper, used by HPKE, X-Wing and the legacy unwrap, refuses the all-zero shared secret.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/x25519.ts",
+              "symbol": "export function x25519"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/wycheproof-x25519.test.ts",
+          "name": "every low-order public key is refused instead of yielding the all-zero secret"
+        },
+        {
+          "file": "packages/sdk/test/wycheproof-x25519.test.ts",
+          "name": "HPKE refuses a low-order encapsulated key before any key schedule runs"
+        },
+        {
+          "file": "vectors/wycheproof-x25519.json",
+          "name": "ZeroSharedSecret"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-06",
+      "title": "A home-made key-wrap construction hides a flaw no reviewer can check against a standard",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-KEYS",
+      "actor": "malicious-sender",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "X25519 wraps use HPKE (RFC 9180), byte-identical to the RFC's test vector; the old ad-hoc wrap is decrypt-only and strictly parsed.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/hpke.ts",
+              "symbol": "export function sealBase"
+            },
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "function unwrapLegacyX25519"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/hpke.test.ts",
+          "name": "RFC 9180: all 257 encryptions seal to the published ciphertext and open back"
+        },
+        {
+          "file": "packages/sdk/test/envelope-binding.test.ts",
+          "name": "a record wrapped with the retired X25519 scheme still opens"
+        },
+        {
+          "file": "packages/sdk/test/wycheproof-aead.test.ts",
+          "name": "Wycheproof RSA-OAEP-256: the key unwrap returns every valid message and refuses the rest"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-07",
+      "title": "Harvest now, decrypt later: recorded wraps broken by a future quantum computer",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-PHI",
+      "actor": "quantum-adversary",
+      "status": "partial",
+      "mitigations": [
+        {
+          "summary": "X-Wing (ML-KEM-768 + X25519) hybrid key wrap inside HPKE, checked against the X-Wing draft and HPKE-PQ vectors.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/xwing.ts",
+              "symbol": "export function xwingEncapsulate"
+            },
+            {
+              "file": "packages/sdk/src/crypto/envelope.ts",
+              "symbol": "export function generateXWingRecipient"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/xwing.test.ts",
+          "name": "HPKE-PQ vector: X-Wing public key, Decap, suite id, key schedule and encryptions"
+        },
+        {
+          "file": "packages/sdk/test/xwing.test.ts",
+          "name": "classical and post-quantum recipients share one record"
+        }
+      ],
+      "residual": "Protects only recipients that hold X-Wing keys: existing patients have RSA or X25519 keys until Core re-keys them. Needs Node.js >= 24.7. Vault custody is RSA-only, so X-Wing private keys have no production custody path yet. X-Wing and HPKE-PQ are IETF drafts. RS256/Ed25519 receipt signatures are not post-quantum."
+    },
+    {
+      "id": "T-08",
+      "title": "Forged or altered receipts, including algorithm confusion",
+      "stride": [
+        "Spoofing",
+        "Tampering"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Actor signature (compact JWS) over the RFC 8785 canonical core; the algorithm comes from the resolved key, never from the token.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/jws.ts",
+              "symbol": "export function algForKey"
+            },
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "signature payload does not match attestation core"
+            },
+            {
+              "file": "packages/sdk/src/crypto/jws.ts",
+              "symbol": "export function verifySignature"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "forged-signature"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "tampered-core"
+        },
+        {
+          "file": "packages/sdk/test/jws-alg.test.ts",
+          "name": "RSA signature labelled EdDSA is rejected (the confusion attack)"
+        },
+        {
+          "file": "packages/sdk/test/verify-checks.test.ts",
+          "name": "impersonation: a valid signature by another DID over a receipt naming this actor fails"
+        },
+        {
+          "file": "packages/sdk/test/signature-vectors.test.ts",
+          "name": "a signature is only checked with a key of its own type"
+        },
+        {
+          "file": "packages/sdk/test/signature-vectors.test.ts",
+          "name": "RFC 7515 A.2 and RFC 8037 A.4: the JWS examples sign byte for byte and verify"
+        },
+        {
+          "file": "packages/sdk/test/signature-vectors.test.ts",
+          "name": "RFC 8032: every Ed25519 vector reproduces its public key and signature"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-09",
+      "title": "Signature malleability: one signature, many valid spellings",
+      "stride": [
+        "Tampering"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Both verifiers accept only canonical base64url JWS segments (found by the fuzz suite).",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/jws.ts",
+              "symbol": "function strictSegment"
+            },
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "def b64url_decode_strict"
+            },
+            {
+              "file": "packages/sdk/src/crypto/jws.ts",
+              "symbol": "including the malleable (s >= L) and non-canonical signatures it must refuse"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "jws-noncanonical-signature"
+        },
+        {
+          "file": "packages/sdk/test/fuzz-parsers.test.ts",
+          "name": "a mutated compact JWS never verifies"
+        },
+        {
+          "file": "packages/sdk/test/signature-vectors.test.ts",
+          "name": "Wycheproof Ed25519: all 150 cases, malleable and non-canonical signatures refused"
+        },
+        {
+          "file": "vectors/wycheproof-ed25519.json",
+          "name": "ed25519_test.json"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-10",
+      "title": "Unauthenticated data smuggled into a valid receipt's proof",
+      "stride": [
+        "Spoofing",
+        "Information disclosure"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "The unsigned proof may hold only the fields verification checks; both verifiers reject any other member (found by the fuzz suite).",
+          "code": [
+            {
+              "file": "packages/sdk/src/schema/attestation.ts",
+              "symbol": "const PROOF_FIELDS"
+            },
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "PROOF_FIELDS"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "proof-unknown-member"
+        },
+        {
+          "file": "packages/sdk/test/shape.test.ts",
+          "name": "unsigned extra in proof"
+        }
+      ],
+      "residual": "Top-level fields are signed, so an issuer can still put anything in its own signed claims; PHI hygiene there relies on the issuing code (see T-18)."
+    },
+    {
+      "id": "T-11",
+      "title": "Malformed receipts crash a verifier instead of producing a verdict",
+      "stride": [
+        "Denial of service"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "validateShape checks every array element (holes included) before verify() reads it; fuzzed with seeded mutations.",
+          "code": [
+            {
+              "file": "packages/sdk/src/schema/attestation.ts",
+              "symbol": "must be { id: string, fulfilled: boolean }"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "malformed-obligation"
+        },
+        {
+          "file": "packages/sdk/test/fuzz-parsers.test.ts",
+          "name": "a mutated attestation never verifies unless it is canonically unchanged"
+        },
+        {
+          "file": "packages/sdk/test/fuzz-parsers.test.ts",
+          "name": "validateShape never throws on junk"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-12",
+      "title": "The two verifiers disagree, so a third party cannot reproduce a verdict",
+      "stride": [
+        "Repudiation"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Both canonicalizers are checked against RFC 8785 (reference data, Appendix B, 2999 seeded numbers); the Python one was fixed to sort keys by UTF-16 and format numbers as ECMAScript does.",
+          "code": [
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "def _jcs_number"
+            },
+            {
+              "file": "conformance/run.py",
+              "symbol": "def check_jcs"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/jcs.test.ts",
+          "name": "RFC 8785 Appendix B: every number serializes as the table says, NaN and Infinity are refused"
+        },
+        {
+          "file": "packages/sdk/test/jcs.test.ts",
+          "name": "2999 seeded number samples serialize exactly as recorded"
+        },
+        {
+          "file": "conformance/run.py",
+          "name": "def check_signatures_and_merkle"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-13",
+      "title": "Audit history rewritten, reordered or truncated",
+      "stride": [
+        "Tampering",
+        "Repudiation"
+      ],
+      "asset": "A-LOG",
+      "actor": "insider",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Hash-chained log verified from genesis; batches anchored as domain-separated Merkle roots.",
+          "code": [
+            {
+              "file": "packages/sdk/src/anchor/merkle.ts",
+              "symbol": "export function verifyInclusion"
+            },
+            {
+              "file": "packages/sdk/src/log/hashchain.ts",
+              "symbol": "export function verifyChain"
+            }
+          ]
+        },
+        {
+          "summary": "issue() validates a receipt before signing or logging it, so a malformed receipt leaves no orphan entry in the append-only log.",
+          "code": [
+            {
+              "file": "packages/sdk/src/attest/issue.ts",
+              "symbol": "attestation failed validation before issuance"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "log-forged-first-entry"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "anchored-forged-root"
+        },
+        {
+          "file": "packages/sdk/test/merkle.test.ts",
+          "name": "leaf and node hashing are domain-separated (second-preimage resistance)"
+        },
+        {
+          "file": "packages/sdk/test/verify-checks.test.ts",
+          "name": "a receipt whose claimed seq holds a different entry in the log is not included"
+        },
+        {
+          "file": "packages/sdk/test/edge-cases.test.ts",
+          "name": "issue() rejects a malformed receipt before signing it or writing the log"
+        },
+        {
+          "file": "packages/sdk/test/merkle-rfc9162.test.ts",
+          "name": "RFC 9162: the root of every tree of 1..8 reference leaves"
+        },
+        {
+          "file": "packages/sdk/test/merkle-rfc9162.test.ts",
+          "name": "RFC 9162: the published inclusion proofs, hash for hash"
+        }
+      ],
+      "residual": "Without an anchor, a party that controls the whole log can rebuild it end to end; strict consumers should require anchoring."
+    },
+    {
+      "id": "T-14",
+      "title": "An agent fabricates consent or escalates scope",
+      "stride": [
+        "Elevation of privilege",
+        "Spoofing"
+      ],
+      "asset": "A-CONSENT",
+      "actor": "malicious-agent",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Access needs a patient-signed grant whose scope and purpose cover the request; the acting DID comes from the authenticated session.",
+          "code": [
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "add('consent', false"
+            }
+          ]
+        },
+        {
+          "summary": "Every consent change and access is gated before it takes effect: grant() and revoke() run the policy check before decrypting or writing the grant store, and access() refuses an empty subject instead of treating the call as self-access.",
+          "code": [
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "a grant the policy refuses must not decrypt the content key"
+            },
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "a revocation the policy refuses must not reach the grant store"
+            },
+            {
+              "file": "packages/sdk/src/client/nexifuse.ts",
+              "symbol": "access requires the data subject"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "prompt-injection-fabricated-consent"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "scope-escalation"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "unsigned-grant-rejected"
+        },
+        {
+          "file": "packages/sdk/test/caller-identity.test.ts",
+          "name": "a caller-selected DIFFERENT identity is REJECTED by default"
+        },
+        {
+          "file": "packages/sdk/test/consent-grant.test.ts",
+          "name": "a grant the grantee signed for itself is refused: only the subject can consent"
+        },
+        {
+          "file": "packages/sdk/test/secure-record.test.ts",
+          "name": "a grant or revoke the policy refuses changes nothing"
+        },
+        {
+          "file": "packages/sdk/test/adversarial.test.ts",
+          "name": "prompt injection: an empty subject does not skip consent"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-15",
+      "title": "Break-glass used as a backdoor",
+      "stride": [
+        "Elevation of privilege"
+      ],
+      "asset": "A-PHI",
+      "actor": "insider",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Emergency access verifies only with a reviewer-signed approval, and only for the configured emergency identity; policy gates decryption.",
+          "code": [
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "breakGlassDid"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "breakglass-unfulfilled-obligation"
+        },
+        {
+          "file": "packages/sdk/test/break-glass.test.ts",
+          "name": "a refused emergency read never decrypts the record (policy gates decryption)"
+        }
+      ],
+      "residual": "The standing emergency key can open every record; its custody and alerting (onBreakGlass) are operational controls."
+    },
+    {
+      "id": "T-16",
+      "title": "Private keys exposed in application memory",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-KEYS",
+      "actor": "insider",
+      "status": "partial",
+      "mitigations": [
+        {
+          "summary": "Signing and unwrapping go through Signer/Decryptor seams backed by Vault transit; in-process key classes refuse to load under NODE_ENV=production.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/key-custody.ts",
+              "symbol": "export function assertLocalKeyCustodyAllowed"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/vault-transit.test.ts",
+          "name": "production key-custody guard refuses Local* in prod, allows dev + explicit escape"
+        },
+        {
+          "file": "packages/sdk/test/vault-transit.test.ts",
+          "name": "VaultTransitDecryptor: unwrap goes through Vault, no key in-process"
+        }
+      ],
+      "residual": "Vault transit cannot hold X25519 or X-Wing keys, so those recipients still need an in-process decryptor (dev only under the guard) until an enclave or KMS path exists."
+    },
+    {
+      "id": "T-17",
+      "title": "Tampered dependencies, build or published package",
+      "stride": [
+        "Tampering"
+      ],
+      "asset": "A-RELEASE",
+      "actor": "supply-chain-attacker",
+      "status": "partial",
+      "mitigations": [
+        {
+          "summary": "Zero runtime dependencies; SHA-pinned CI actions; npm provenance; signed release manifest; release fails on a stale SBOM.",
+          "code": [
+            {
+              "file": ".github/workflows/release.yml",
+              "symbol": "npm publish --provenance"
+            },
+            {
+              "file": ".github/workflows/release.yml",
+              "symbol": "sbom.json is out of date"
+            },
+            {
+              "file": "scripts/release.ts",
+              "symbol": "ed25519"
+            }
+          ]
+        },
+        {
+          "summary": "Every dependency's npm registry signature (and provenance, where published) is verified in CI and before release; CodeQL security-extended and OpenSSF Scorecard run on a schedule, gated by a reviewed baseline; release artifacts get a keyless Sigstore attestation where GitHub offers it.",
+          "code": [
+            {
+              "file": ".github/workflows/ci.yml",
+              "symbol": "npm audit signatures"
+            },
+            {
+              "file": ".github/workflows/release.yml",
+              "symbol": "actions/attest-build-provenance"
+            },
+            {
+              "file": ".github/workflows/codeql.yml",
+              "symbol": "queries: security-extended"
+            },
+            {
+              "file": ".github/workflows/scorecard.yml",
+              "symbol": "ossf/scorecard-action"
+            },
+            {
+              "file": "scripts/sarif-gate.mts",
+              "symbol": "baseline entry matches no finding"
+            }
+          ]
+        },
+        {
+          "summary": "Pull requests that add a dependency with a known vulnerability (moderate or worse) or a license outside the allow list fail dependency review, where GitHub's dependency graph is available; npm audit and registry-signature checks gate every pull request regardless.",
+          "code": [
+            {
+              "file": ".github/workflows/dependency-review.yml",
+              "symbol": "fail-on-severity: moderate"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": ".github/workflows/release.yml",
+          "name": "npm run release:verify"
+        },
+        {
+          "file": "security/codeql-baseline.json",
+          "name": "js/user-controlled-bypass"
+        },
+        {
+          "file": ".github/workflows/dependency-review.yml",
+          "name": "allow-licenses"
+        }
+      ],
+      "residual": "The release signing key is long-lived and must be held in a protected secret store, never on a workstation. npm provenance and trusted publishing apply only once the repository is public; until the first published version is checked, provenance is unverified. Artifact attestations and code-scanning upload depend on GitHub plan features; until they are enabled the SARIF gate enforces CodeQL findings in CI."
+    },
+    {
+      "id": "T-18",
+      "title": "PHI leaks into receipts, logs or outbound calls",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-PHI",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Receipts carry DIDs, references and commitments only; approvals and proofs have fixed shapes; outbound payloads are recorded and checked.",
+          "code": [
+            {
+              "file": "packages/sdk/src/schema/attestation.ts",
+              "symbol": "APPROVAL_FIELDS"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/no-phi-egress.test.ts",
+          "name": "attestation contains no PHI - only refs/hashes/codes"
+        },
+        {
+          "file": "packages/sdk/test/no-phi-egress.test.ts",
+          "name": "every non-Hub payload recorded this session is PHI-free"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-19",
+      "title": "Stale or future-dated receipts accepted",
+      "stride": [
+        "Spoofing"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Freshness window and clock-skew checks; consent evaluated at issuance time.",
+          "code": [
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "'freshness'"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "freshness-inconsistent-window"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "expired-consent"
+        },
+        {
+          "file": "packages/sdk/test/adversarial.test.ts",
+          "name": "clock-skew abuse: notBefore far in the future fails freshness"
+        },
+        {
+          "file": "packages/sdk/test/verify-checks.test.ts",
+          "name": "freshness boundaries are inclusive at exactly the clock skew, and fail one millisecond past it"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-20",
+      "title": "A later revocation rewrites what was lawful at the time",
+      "stride": [
+        "Repudiation"
+      ],
+      "asset": "A-CONSENT",
+      "actor": "insider",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Receipts are historical facts: revocation after issuance does not invalidate them, and re-grants never rewrite past receipts.",
+          "code": [
+            {
+              "file": "packages/sdk/src/consent/grant.ts",
+              "symbol": "export function grantValidAt"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "vectors/conformance.json",
+          "name": "revoked-after-issuance-still-valid"
+        },
+        {
+          "file": "packages/sdk/test/adversarial.test.ts",
+          "name": "revoked consent: future access fails, past attestation stays valid (monotonic)"
+        }
+      ],
+      "residual": ""
+    },
+    {
+      "id": "T-21",
+      "title": "Receipts reveal access metadata: who opened which draw, and when",
+      "stride": [
+        "Information disclosure"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "open",
+      "mitigations": [
+        {
+          "summary": "Pairwise pseudonyms and keyed commitments exist for identifiers, but receipts use real DIDs and draw ids by default.",
+          "code": [
+            {
+              "file": "packages/sdk/src/crypto/pseudonym.ts",
+              "symbol": "export function pairwisePseudonym"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/pseudonym.test.ts",
+          "name": "pairwise pseudonym is UNCORRELATABLE across relying parties"
+        }
+      ],
+      "residual": "Anyone holding a set of receipts sees actor and subject DIDs, draw ids and timestamps. Minimising this (pseudonymous subjects per relying party, coarse timestamps) needs a receipt-format decision."
+    },
+    {
+      "id": "T-22",
+      "title": "A receipt credential that says something other than its receipt, or was issued by someone else",
+      "stride": [
+        "Spoofing",
+        "Tampering"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Receipt credentials carry an eddsa-jcs-2022 Data Integrity proof, byte-identical to the W3C test vector; only the receipt's actor can issue one, the proof key must belong to the issuer, and the envelope (issuer, subject, id, validity) must match the receipt inside it.",
+          "code": [
+            {
+              "file": "packages/sdk/src/vc/data-integrity.ts",
+              "symbol": "export async function verifyDataIntegrityProof"
+            },
+            {
+              "file": "packages/sdk/src/vc/receipt-credential.ts",
+              "symbol": "proof is not by a key of the issuer"
+            },
+            {
+              "file": "packages/sdk/src/vc/receipt-credential.ts",
+              "symbol": "issuer is not the receipt actor"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/verifiable-credential.test.ts",
+          "name": "W3C vector: the SDK signs the unsigned credential into exactly the published one"
+        },
+        {
+          "file": "packages/sdk/test/verifiable-credential.test.ts",
+          "name": "a changed receipt, a foreign signer or a mismatched envelope does not verify"
+        }
+      ],
+      "residual": "A verified credential proves who issued the receipt and that it is unaltered; consent, policy and log inclusion still need verify() on the recovered receipt. Receipt terms are issuer-dependent (no published JSON-LD context yet)."
+    },
+    {
+      "id": "T-23",
+      "title": "A forged FHIR AuditEvent is taken as proof of an access",
+      "stride": [
+        "Spoofing"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "insider",
+      "status": "accepted",
+      "mitigations": [
+        {
+          "summary": "The AuditEvent export is for search and reporting in existing FHIR audit stores; it names the signed receipt by id and log entry hash, and that receipt is what an auditor verifies.",
+          "code": [
+            {
+              "file": "packages/sdk/src/fhir/audit-event.ts",
+              "symbol": "AuditEvent is NOT itself signed"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/fhir-audit-event.test.ts",
+          "name": "the AuditEvent contains nothing the receipt does not"
+        }
+      ],
+      "residual": "AuditEvents are unsigned: anyone who can write to the FHIR store can write one. Treat them as an index into signed receipts, never as evidence on their own."
+    },
+    {
+      "id": "T-24",
+      "title": "A 'permit' from the web verifier is shown as proof, although the caller supplied the keys",
+      "stride": [
+        "Spoofing"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "Keys come from a trusted DID registry: NEXIFUSE_TRUSTED_DID_DOCS, or the bundled demo registry when unset. A request may add documents for DIDs the registry does not know, never replace one it does, and a document may carry only its own keys - no fragment in its id, no key filed under another DID.",
+          "code": [
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "a different document for it is refused"
+            },
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "A document may carry only its own"
+            }
+          ]
+        },
+        {
+          "summary": "Every response carries `trust`: each key verify() used, whether it came from the registry or the request, and whether the verdict is authoritative. It is not under the demo registry, with any key from the request, or when the request relaxed the policy (unsigned grants, wider clock skew). The page shows this next to the verdict and the downloaded certificate records it.",
+          "code": [
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "export interface Trust"
+            },
+            {
+              "file": "apps/verify-web/index.html",
+              "symbol": "function trustHtml"
+            }
+          ]
+        },
+        {
+          "summary": "The Python cross-check verifies with exactly the documents the TypeScript engine used, never its own fallback.",
+          "code": [
+            {
+              "file": "apps/verify-web/py_verify.py",
+              "symbol": "The server always sends the documents it verified with"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "apps/verify-web/trust.test.ts",
+          "name": "a forged receipt over keys the caller supplied still verifies, but is labelled as such"
+        },
+        {
+          "file": "apps/verify-web/trust.test.ts",
+          "name": "a different document for a registered DID is refused"
+        },
+        {
+          "file": "apps/verify-web/trust.test.ts",
+          "name": "a document cannot speak for another DID, by fragment or by key id"
+        },
+        {
+          "file": "apps/verify-web/trust.test.ts",
+          "name": "the demo registry never yields an authoritative verdict"
+        },
+        {
+          "file": "apps/verify-web/trust.test.ts",
+          "name": "settings the request relaxes are named"
+        }
+      ],
+      "residual": "Under the demo registry nothing is authoritative: its keys come from published seeds. A configured registry is a file the operator keeps current, so a rotated or revoked key stays trusted until the file changes. Log inclusion is checked against the log segment the request supplies: it shows the entry is consistent with that segment, not that the issuer's log holds it. Only a notarized anchor shows that, and the web verifier has no anchor verifier."
+    },
+    {
+      "id": "T-25",
+      "title": "The open verification route is flooded",
+      "stride": [
+        "Denial of service"
+      ],
+      "asset": "A-RECEIPT",
+      "actor": "receipt-holder",
+      "status": "mitigated",
+      "mitigations": [
+        {
+          "summary": "The web verifier limits POST /api/verify per client (VERIFY_RATE_LIMIT, default 60 a minute; IPv6 per /64; X-Forwarded-For only through TRUST_PROXY_HOPS trusted proxies) and refuses before reading the body. Bodies are capped at 2 MB, and concurrent Python cross-checks are capped: when busy the cross-check is skipped, never the verdict.",
+          "code": [
+            {
+              "file": "apps/verify-web/rate-limit.ts",
+              "symbol": "export class FixedWindowLimiter"
+            },
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "Counted before the body is read"
+            },
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "cross-check skipped: the reference verifier is busy"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "apps/verify-web/rate-limit.test.ts",
+          "name": "a client over the limit gets 429 with Retry-After"
+        },
+        {
+          "file": "apps/verify-web/rate-limit.test.ts",
+          "name": "X-Forwarded-For is ignored unless a proxy is trusted"
+        },
+        {
+          "file": "apps/verify-web/rate-limit.test.ts",
+          "name": "a busy reference verifier skips the cross-check, never the verdict"
+        }
+      ],
+      "residual": "Limits are per process and in memory: several instances each count separately. Behind a reverse proxy, TRUST_PROXY_HOPS must be set, or all clients share one limit. A flood from many addresses needs limiting at the edge. An HTTP router for hosts is not part of this release; a host that exposes verification must add its own limit."
+    },
+    {
+      "id": "T-26",
+      "title": "A reviewer's signed approval is replayed to discharge a later high-risk action",
+      "stride": [
+        "Elevation of privilege"
+      ],
+      "asset": "A-CONSENT",
+      "actor": "insider",
+      "status": "open",
+      "mitigations": [
+        {
+          "summary": "An approval is signed by its reviewer and bound to one obligation and one subject, the reviewer cannot approve their own action, and it is bound into the receipt core. verify() can bound its age (approvalMaxAgeSeconds).",
+          "code": [
+            {
+              "file": "packages/sdk/src/consent/approval.ts",
+              "symbol": "no\n * nonce is checked for reuse yet"
+            },
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "approvalMaxAgeSeconds"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/approval.test.ts",
+          "name": "replay to a different obligation is rejected even with a valid signature"
+        },
+        {
+          "file": "packages/sdk/test/approval.test.ts",
+          "name": "denied: a reviewer cannot approve their own access"
+        },
+        {
+          "file": "packages/sdk/test/approval.test.ts",
+          "name": "denied: stale beyond the freshness window"
+        }
+      ],
+      "residual": "The approval does not name the action or the record, its nonce is not checked for reuse, and the services set no maximum age, so one approval for a subject (for example a break-glass review) can discharge later actions on that subject. Fix: bind the approval to the action and record, keep a store of used nonces checked at issuance, and default a maximum age in SecureRecordService and NexiFuse."
+    }
+  ]
+}

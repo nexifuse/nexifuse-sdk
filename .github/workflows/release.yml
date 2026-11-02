@@ -1,0 +1,61 @@
+name: release
+
+# Runs only on a version tag, in the protected `release` environment. The signing key
+# and any npm bootstrap token live in that environment, never in repository secrets that
+# pull-request workflows could reach.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write        # attach release assets
+      id-token: write        # npm provenance / trusted publishing, Sigstore attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm audit signatures
+      - run: npm run build
+      - run: npm test
+      - name: SBOM is current
+        run: |
+          npm run sbom
+          git diff --exit-code sbom.json || { echo "::error::sbom.json is out of date"; exit 1; }
+      - name: Sign the release manifest
+        env:
+          NEXIFUSE_RELEASE_KEY_PEM: ${{ secrets.NEXIFUSE_RELEASE_KEY_PEM }}
+        run: |
+          umask 077
+          printf '%s' "$NEXIFUSE_RELEASE_KEY_PEM" > "$RUNNER_TEMP/release-key.pem"
+          NEXIFUSE_RELEASE_KEY="$RUNNER_TEMP/release-key.pem" npm run release
+          rm -f "$RUNNER_TEMP/release-key.pem"
+      - run: npm run release:verify
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            packages/sdk/dist/**
+            packages/cli/dist/**
+            packages/mcp/dist/**
+      - name: Publish (sdk, then cli, then mcp)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm publish --provenance --workspace packages/sdk
+          npm publish --provenance --workspace packages/cli
+          npm publish --provenance --workspace packages/mcp
+      - name: Attach signed manifest to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/SHA256SUMS release/SHA256SUMS.sig release/RELEASE-PUBKEY.pem sbom.json --verify-tag --notes-file RELEASE_NOTES.md
