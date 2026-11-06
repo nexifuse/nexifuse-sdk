@@ -28,7 +28,9 @@ jobs:
       - run: pip install cryptography
       - run: npm ci
       - name: Verify registry signatures of every dependency
-        run: npm audit signatures
+        # npm reports EMISSINGSIGNATUREKEY when its fetch of the registry keys fails or is
+        # served stale; retry once with a fresh fetch. A real bad signature fails both times.
+        run: npm audit signatures || npm audit signatures --prefer-online
       - run: npm audit --omit=dev --audit-level=moderate
       - run: npm run build
       - run: npm run typecheck
