@@ -36,7 +36,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run api:check
-      - run: npm run test:coverage
+      # The coverage gate runs on Node 24 only: Node 22 lacks native ML-KEM, so the X-Wing
+      # tests skip there and function coverage falls just under the threshold.
+      - name: Tests
+        run: ${{ matrix.node == 24 && 'npm run test:coverage' || 'npm test' }}
       - run: npm run conformance:py
       - run: npm run verify:evidence
       - run: npm run verify:evidence:reproducible

@@ -10,6 +10,8 @@ permissions: read-all
 
 jobs:
   analysis:
+    # Scorecard publishes results only for public repositories; skip while the repo is private.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       security-events: write
@@ -18,7 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: ossf/scorecard-action@v2.4.0
+      # v2.4.0's image on gcr.io can no longer be pulled; v2.5.0 is served from ghcr.io.
+      - uses: ossf/scorecard-action@v2.5.0
         with:
           results_file: results.sarif
           results_format: sarif
