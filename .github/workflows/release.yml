@@ -26,8 +26,8 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
       - run: npm ci
-      # Retry once with a fresh fetch of the registry keys (see ci.yml).
-      - run: npm audit signatures || npm audit signatures --prefer-online
+      # Use an empty npm cache (see ci.yml).
+      - run: npm audit signatures --cache "$RUNNER_TEMP/npm-audit-cache"
       - run: npm run build
       - run: npm test
       - name: SBOM is current

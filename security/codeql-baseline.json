@@ -11,6 +11,16 @@
       "ruleId": "js/user-controlled-bypass",
       "file": "apps/verify-web/server.ts",
       "reason": "The flagged conditions route the request and check its shape before calling verify(), which the query takes for an authorization call. They decide whether to verify, never the verdict. Keys come from the trusted registry and every response states their source (threat model T-24)."
+    },
+    {
+      "ruleId": "js/file-access-to-http",
+      "file": "apps/verify-web/server.test.ts",
+      "reason": "Test: posts the repository's conformance vectors to the verify server it started on 127.0.0.1. No data leaves the machine."
+    },
+    {
+      "ruleId": "js/file-access-to-http",
+      "file": "apps/verify-web/rate-limit.test.ts",
+      "reason": "Test: posts a receipt from the repository's conformance vectors to the verify server it started on 127.0.0.1. No data leaves the machine."
     }
   ]
 }
