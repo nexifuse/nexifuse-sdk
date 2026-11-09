@@ -39,8 +39,8 @@ try {
   fs.writeFileSync(path.join(app, 'quickstart.mjs'), `
 import { createLocalDeployment } from '@nexifuse/sdk';
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human' });
-const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a1', role: 'AGENT', kind: 'agent' });
+const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human' });
+const agent = dep.registerIdentity({ did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', role: 'AGENT', kind: 'agent' });
 dep.putRecord({ drawId: 1, recordType: 'laboratory', ciphertext: 'ENC(synthetic)' });
 await dep.issueGrant({ patient, grantee: agent.did, drawId: 1, scope: ['Observation'], purpose: ['treatment'] });
 const nxf = dep.clientFor(agent);

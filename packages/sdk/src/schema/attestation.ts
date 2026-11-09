@@ -59,11 +59,11 @@ export type PolicyDecision = 'permit' | 'deny';
  * belongs to `did`.
  */
 export interface Actor {
-  /** did:nexifuse:agent/… */
+  /** did:nxid:… */
   did: string;
   kind: ActorKind;
   role: Role;
-  /** optional delegation chain: did:nexifuse:patient/… */
+  /** optional delegation chain: did:nxid:… */
   onBehalfOf?: string;
 }
 
@@ -226,7 +226,7 @@ export interface Attestation {
   type: AttestationType;
   actor: Actor;
   /** DID of the patient the record belongs to; equals `actor.did` for self-access. */
-  subject: string; // did:nexifuse:patient/…
+  subject: string; // did:nxid:…
   resource: ResourceRef;
   action: ActionVerb;
   purpose: PurposeOfUse;

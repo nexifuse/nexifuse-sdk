@@ -25,7 +25,7 @@ import {
   type WrapAlg,
 } from '../src/index.js';
 
-const CTX = 'draw:42#did:nexifuse:patient/jane';
+const CTX = 'draw:42#did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff';
 
 /** The pre-HPKE X25519 wrap, reproduced here only to prove old records still open. */
 function legacyX25519Wrap(contentKey: Buffer, publicKeyPem: string): string {
@@ -47,7 +47,7 @@ async function contentKeyOf(sealed: SealedRecordV2, d: LocalDecryptor): Promise<
 // --- HPKE key wrapping --------------------------------------------------------------
 
 test('X25519 recipients get an HPKE wrap of exactly enc || ciphertext || tag', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:agent/a');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
   assert.equal(recipient.alg, 'HPKE-X25519-SHA256-A256GCM');
   const sealed = seal('labs', [recipient]);
   const wrap = sealed.recipients[0]!.wrap;
@@ -57,7 +57,7 @@ test('X25519 recipients get an HPKE wrap of exactly enc || ciphertext || tag', a
 });
 
 test('a key registered under the old X25519 label is now wrapped with HPKE', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:agent/a');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
   const legacyLabelled: RecipientKey = { ...recipient, alg: 'X25519-HKDF-A256GCM' };
   const sealed = seal('labs', [legacyLabelled]);
   assert.equal(sealed.recipients[0]!.wrap.alg, 'HPKE-X25519-SHA256-A256GCM');
@@ -65,8 +65,8 @@ test('a key registered under the old X25519 label is now wrapped with HPKE', asy
 });
 
 test('a record wrapped with the retired X25519 scheme still opens', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/p');
-  const agent = generateX25519Recipient('did:nexifuse:agent/a');
+  const owner = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const agent = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
   const sealed = seal('old record', [owner.recipient]);
   const key = await contentKeyOf(sealed, owner.decryptor);
   const withLegacyWrap: SealedRecordV2 = {
@@ -84,24 +84,24 @@ test('malformed or unknown wraps are rejected', () => {
   assert.throws(() => unwrapKeyWith({ alg: 'X25519-HKDF-A256GCM', value: b64(10) }, privateKey), /malformed X25519 key wrap/);
   assert.throws(() => unwrapKeyWith({ alg: 'X25519-HKDF-A256GCM', value: '' }, privateKey), /malformed X25519 key wrap/);
   assert.throws(() => unwrapKeyWith({ alg: 'AES-KW' as WrapAlg, value: b64(40) }, privateKey), /unsupported key wrap alg/);
-  const { recipient } = generateX25519Recipient('did:nexifuse:agent/a');
+  const { recipient } = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
   assert.throws(() => seal('x', [{ ...recipient, alg: 'ECDH-ES' as WrapAlg }]), /unsupported recipient key alg/);
 });
 
 // --- payload binding -----------------------------------------------------------------
 
 test('a record sealed with a context opens only under that context', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   const sealed = seal('HbA1c 7.1', [recipient], { context: CTX });
   assert.ok(sealed.ciphertext.startsWith('ctx1:'));
   assert.equal((await open(sealed, decryptor, { context: CTX })).toString(), 'HbA1c 7.1');
   await assert.rejects(() => open(sealed, decryptor), /bound to its record context/);
-  await assert.rejects(() => open(sealed, decryptor, { context: 'draw:43#did:nexifuse:patient/jane' }), /wrong record context/);
-  await assert.rejects(() => open(sealed, decryptor, { context: 'draw:42#did:nexifuse:patient/john' }), /wrong record context/);
+  await assert.rejects(() => open(sealed, decryptor, { context: 'draw:43#did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff' }), /wrong record context/);
+  await assert.rejects(() => open(sealed, decryptor, { context: 'draw:42#did:nxid:d9e06390-c9a1-5ac9-b257-8e8a12edf67d' }), /wrong record context/);
 });
 
 test('stripping the binding marker does not unbind the payload', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   const sealed = seal('HbA1c 7.1', [recipient], { context: CTX });
   const stripped = { ...sealed, ciphertext: sealed.ciphertext.slice('ctx1:'.length) };
   await assert.rejects(() => open(stripped, decryptor), /the ciphertext was altered/);
@@ -109,7 +109,7 @@ test('stripping the binding marker does not unbind the payload', async () => {
 });
 
 test('without a context the payload keeps the Hub wire format and ignores any context', async () => {
-  const { recipient, decryptor } = generateRsaRecipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateRsaRecipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   const sealed = seal('{"bp":"150/95"}', [recipient]);
   const [iv, tag, data] = sealed.ciphertext.split(':') as [string, string, string];
   assert.equal(sealed.ciphertext.split(':').length, 3);
@@ -122,7 +122,7 @@ test('without a context the payload keeps the Hub wire format and ignores any co
 });
 
 test('a bound record rebuilt through the legacy path still needs, and opens with, its context', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/jane');
+  const owner = generateRsaRecipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   const sealed = seal('lab', [owner.recipient], { context: CTX });
   const rebuilt = sealedFromLegacyEnvelopes({
     encryptedData: sealed.ciphertext,
@@ -136,7 +136,7 @@ test('a bound record rebuilt through the legacy path still needs, and opens with
 });
 
 test('payload framing is parsed strictly', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   const sealed = seal('x', [recipient], { context: CTX });
   const [, iv, tag, data] = sealed.ciphertext.split(':') as [string, string, string, string];
   const shortTag = Buffer.from(tag, 'base64').subarray(0, 4).toString('base64');
@@ -152,14 +152,14 @@ test('payload framing is parsed strictly', async () => {
 });
 
 test('context must be a non-empty string', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   assert.throws(() => seal('x', [recipient], { context: '' }), /non-empty string/);
   const sealed = seal('x', [recipient], { context: CTX });
   await assert.rejects(() => open(sealed, decryptor, { context: '' }), /non-empty string/);
 });
 
 test('an empty record round-trips, bound or not', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/jane');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff');
   assert.equal((await open(seal('', [recipient]), decryptor)).length, 0);
   assert.equal((await open(seal('', [recipient], { context: CTX }), decryptor, { context: CTX })).length, 0);
 });

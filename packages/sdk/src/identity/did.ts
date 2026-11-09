@@ -2,7 +2,7 @@ import crypto, { type KeyObject } from 'node:crypto';
 import type { JwsAlg } from '../crypto/jws.js';
 
 /**
- * DID resolution. Maps `did:nexifuse:*` identities (and their verification key
+ * DID resolution. Maps `did:nxid:*` identities (and their verification key
  * ids) to public keys. Verification is offline given a resolver snapshot; in
  * production the resolver is backed by Core/Hub's DID registry, but a verifier
  * can also carry a self-contained snapshot (an "evidence bundle") so a third
@@ -10,7 +10,7 @@ import type { JwsAlg } from '../crypto/jws.js';
  */
 
 export interface VerificationMethod {
-  /** full key id, e.g. "did:nexifuse:agent/abc#key-1". */
+  /** full key id, e.g. "did:nxid:8467e0ce-1041-5f72-8f26-fa865fcbc3e6#key-1". */
   id: string;
   controller: string; // the DID
   /** SPKI PEM public key. */
@@ -25,7 +25,7 @@ export interface DidDocument {
 }
 
 /**
- * Looks up public keys for DIDs and full key ids (`kid`, e.g. "did:nexifuse:agent/abc#key-1").
+ * Looks up public keys for DIDs and full key ids (`kid`, e.g. "did:nxid:8467e0ce-1041-5f72-8f26-fa865fcbc3e6#key-1").
  * `verify()` uses `resolveKey()` for actor, grant and approval signatures. Both methods return
  * null for an unknown DID or key, which verification treats as a failure.
  */

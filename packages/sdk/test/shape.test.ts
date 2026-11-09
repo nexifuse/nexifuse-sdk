@@ -18,8 +18,8 @@ const AT = '2026-06-01T12:00:03Z';
 
 async function validAttestation(): Promise<Attestation> {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
   dep.putRecord({ drawId: 77, recordType: 'laboratory', ciphertext: 'ENC(77)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 77, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock: () => new Date(AT) });
@@ -150,8 +150,8 @@ for (const [name, mutate, expected] of CASES) {
 // --- approvals: the PHI-hygiene surface, validated element by element ---
 const APPROVAL = {
   obligationId: 'obl.human-approval',
-  reviewer: 'did:nexifuse:reviewer/r',
-  subject: 'did:nexifuse:patient/p',
+  reviewer: 'did:nxid:5cd5536d-1737-5d89-b4c4-c119f049240d',
+  subject: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d',
   evidenceRef: 'ticket-1',
   approvedAt: AT,
   nonce: 'n1',

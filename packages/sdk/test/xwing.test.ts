@@ -151,19 +151,19 @@ test('HPKE with X-Wing: seal/open round-trip, and every tampering fails', { skip
 // --- sealed records with post-quantum recipients --------------------------------------
 
 test('a record sealed to an X-Wing recipient opens with its key', { skip }, async () => {
-  const { recipient, decryptor } = generateXWingRecipient('did:nexifuse:patient/pq');
+  const { recipient, decryptor } = generateXWingRecipient('did:nxid:48b8db1a-b228-5c1f-b12d-8e93db1fbfa8');
   assert.equal(recipient.alg, 'HPKE-XWING-SHA256-A256GCM');
-  const sealed = seal('HbA1c 7.1', [recipient], { context: 'draw:1#did:nexifuse:patient/pq' });
+  const sealed = seal('HbA1c 7.1', [recipient], { context: 'draw:1#did:nxid:48b8db1a-b228-5c1f-b12d-8e93db1fbfa8' });
   const wrap = sealed.recipients[0]!.wrap;
   assert.equal(wrap.alg, 'HPKE-XWING-SHA256-A256GCM');
   assert.equal(Buffer.from(wrap.value, 'base64').length, 1120 + 32 + 16);
-  assert.equal((await open(sealed, decryptor, { context: 'draw:1#did:nexifuse:patient/pq' })).toString(), 'HbA1c 7.1');
+  assert.equal((await open(sealed, decryptor, { context: 'draw:1#did:nxid:48b8db1a-b228-5c1f-b12d-8e93db1fbfa8' })).toString(), 'HbA1c 7.1');
 });
 
 test('classical and post-quantum recipients share one record', { skip }, async () => {
-  const rsa = generateRsaRecipient('did:nexifuse:patient/p');
-  const x25519 = generateX25519Recipient('did:nexifuse:agent/a');
-  const pq = generateXWingRecipient('did:nexifuse:user/doc');
+  const rsa = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const x25519 = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
+  const pq = generateXWingRecipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
   const sealed = seal('glucose 182', [rsa.recipient, x25519.recipient]);
   const shared = await addRecipient(sealed, rsa.decryptor, pq.recipient);
   for (const d of [rsa.decryptor, x25519.decryptor, pq.decryptor]) {
@@ -173,13 +173,13 @@ test('classical and post-quantum recipients share one record', { skip }, async (
 
 test('an X-Wing key pair from generateXWingKeyPair() works through LocalDecryptor', { skip }, async () => {
   const { publicKeyPem, privateKeyPem } = generateXWingKeyPair();
-  const sealed = seal('x', [{ did: 'did:nexifuse:user/k', alg: 'HPKE-XWING-SHA256-A256GCM', publicKeyPem }]);
-  assert.equal((await open(sealed, new LocalDecryptor('did:nexifuse:user/k', privateKeyPem))).toString(), 'x');
+  const sealed = seal('x', [{ did: 'did:nxid:606c88d6-7ac6-572b-9225-1d22f749d70d', alg: 'HPKE-XWING-SHA256-A256GCM', publicKeyPem }]);
+  assert.equal((await open(sealed, new LocalDecryptor('did:nxid:606c88d6-7ac6-572b-9225-1d22f749d70d', privateKeyPem))).toString(), 'x');
 });
 
 test('X-Wing and classical keys are never mixed up', { skip }, () => {
-  const pq = generateXWingRecipient('did:nexifuse:user/doc');
-  const x = generateX25519Recipient('did:nexifuse:agent/a');
+  const pq = generateXWingRecipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
+  const x = generateX25519Recipient('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816');
   const pqSealed = seal('x', [pq.recipient]);
   const xSealed = seal('x', [x.recipient]);
   const { privateKey } = crypto.generateKeyPairSync('x25519');
@@ -194,5 +194,5 @@ test('X-Wing and classical keys are never mixed up', { skip }, () => {
 
 test('without native ML-KEM, X-Wing fails loudly instead of degrading', { skip: xwingSupported() && 'runtime has ML-KEM' }, () => {
   assert.throws(() => xwingGenerateKeyPair(), /X-Wing needs native ML-KEM-768/);
-  assert.throws(() => generateXWingRecipient('did:nexifuse:user/doc'), /X-Wing needs native ML-KEM-768/);
+  assert.throws(() => generateXWingRecipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668'), /X-Wing needs native ML-KEM-768/);
 });

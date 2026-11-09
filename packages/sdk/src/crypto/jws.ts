@@ -17,7 +17,7 @@ export type JwsAlg = 'EdDSA' | 'RS256';
  */
 export interface JwsHeader {
   alg: JwsAlg;
-  /** verification key id - e.g. "did:nexifuse:agent/abc#key-1". */
+  /** verification key id - e.g. "did:nxid:8467e0ce-1041-5f72-8f26-fa865fcbc3e6#key-1". */
   kid: string;
   typ?: string;
 }

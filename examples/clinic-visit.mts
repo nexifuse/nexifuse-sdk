@@ -45,15 +45,15 @@ function register(did: string, encKind: 'rsa' | 'x25519', seed: string) {
   decryptors.set(did, g.decryptor);
 }
 
-register('did:nexifuse:patient/aiko', 'rsa', 'aiko');       // patient (RSA, like the hospital)
-register('did:nexifuse:agent/dr-mira', 'x25519', 'dr-mira'); // doctor's tool (modern X25519 key)
+register('did:nxid:8496c81d-ce55-514d-91cf-25e3c78bf3af', 'rsa', 'aiko');       // patient (RSA, like the hospital)
+register('did:nxid:5fafa4f2-c159-5686-8764-dd2892773b96', 'x25519', 'dr-mira'); // doctor's tool (modern X25519 key)
 
 let tick = 0;
 const clock = () => new Date(Date.parse('2026-07-03T09:00:00Z') + tick++ * 60_000);
 const svc = new SecureRecordService({ encKeys, grants, log, resolver, policies, signerFor: (d) => signers.get(d)!, clock });
 
-const patient: Actor = { did: 'did:nexifuse:patient/aiko', kind: 'human', role: 'PATIENT' };
-const doctor: Actor = { did: 'did:nexifuse:agent/dr-mira', kind: 'agent', role: 'DOCTOR' };
+const patient: Actor = { did: 'did:nxid:8496c81d-ce55-514d-91cf-25e3c78bf3af', kind: 'human', role: 'PATIENT' };
+const doctor: Actor = { did: 'did:nxid:5fafa4f2-c159-5686-8764-dd2892773b96', kind: 'agent', role: 'DOCTOR' };
 const DRAW = 7788;
 
 const record = JSON.stringify({ complaint: 'fatigue, dizziness', bp: '148/96', hr: 90, glucose: 176, name: 'Aiko Tanaka' });

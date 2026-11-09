@@ -7,8 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveActingDid, unsafeCallerIdentityAllowed } from '../../mcp/src/identity.js';
 
-const AUTH = 'did:nexifuse:agent/authenticated';
-const OTHER = 'did:nexifuse:agent/someone-else';
+const AUTH = 'did:nxid:6cdc043f-9e71-5216-9d69-6b4799dc685b';
+const OTHER = 'did:nxid:b70c96bb-63f3-5f26-952e-d85e59ea19da';
 
 test('no requested identity -> acts as the authenticated principal', () => {
   const r = resolveActingDid(AUTH, undefined, {});

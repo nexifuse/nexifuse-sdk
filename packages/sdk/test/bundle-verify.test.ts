@@ -26,8 +26,8 @@ const ROOT_F = `sha256:${'f'.repeat(64)}`;
 async function scenario() {
   const dep = createLocalDeployment();
   const clock = () => new Date(AT);
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
   dep.putRecord({ drawId: 1423, recordType: 'laboratory', ciphertext: 'ENC(1423)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 1423, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });
@@ -38,8 +38,8 @@ async function scenario() {
     scope: { fhir: ['Observation'] },
   });
 
-  const { signer: notary, publicKey: notaryPub } = ed25519FromSeed(Buffer.alloc(32, 7), 'did:nexifuse:notary/t#key-1');
-  dep.resolver.registerKey('did:nexifuse:notary/t', 'did:nexifuse:notary/t#key-1', notaryPub, 'EdDSA');
+  const { signer: notary, publicKey: notaryPub } = ed25519FromSeed(Buffer.alloc(32, 7), 'did:nxid:38f3e10b-5ec2-5472-906d-9296ecf7c3d9#key-1');
+  dep.resolver.registerKey('did:nxid:38f3e10b-5ec2-5472-906d-9296ecf7c3d9', 'did:nxid:38f3e10b-5ec2-5472-906d-9296ecf7c3d9#key-1', notaryPub, 'EdDSA');
 
   const seg = await dep.log.all();
   const entry = seg.find((e) => e.attId === attestation.id)!;

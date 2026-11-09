@@ -119,7 +119,7 @@ function assertThrowsError(fn: () => unknown, what: string) {
 
 // --- JWS ------------------------------------------------------------------------------
 
-const { signer, publicKey } = generateEd25519Signer('did:nexifuse:agent/f#key-1');
+const { signer, publicKey } = generateEd25519Signer('did:nxid:3eb5485f-b183-59d9-bc81-81136958c039#key-1');
 const JWS = await signer.signPayload(Buffer.from('{"core":"fuzz"}'));
 
 fuzz('a mutated compact JWS never verifies', (r) => {
@@ -134,9 +134,9 @@ fuzz('decodeCompact on junk throws an Error or decodes', (r) => {
 
 // --- sealed records -------------------------------------------------------------------
 
-const CTX = 'draw:7#did:nexifuse:patient/f';
-const rsa = generateRsaRecipient('did:nexifuse:patient/f');
-const x = generateX25519Recipient('did:nexifuse:agent/f');
+const CTX = 'draw:7#did:nxid:f869ddca-0973-5c95-9517-292c7ab97c72';
+const rsa = generateRsaRecipient('did:nxid:f869ddca-0973-5c95-9517-292c7ab97c72');
+const x = generateX25519Recipient('did:nxid:3eb5485f-b183-59d9-bc81-81136958c039');
 const PLAINTEXT = 'glucose 182 mg/dL';
 const SEALED = seal(PLAINTEXT, [rsa.recipient, x.recipient], { context: CTX });
 

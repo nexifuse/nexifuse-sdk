@@ -5,6 +5,9 @@ Apache License 2.0.
 
 ## Included
 
+- NXID identities: every actor, subject and approver is a permanent `did:nxid:<uuid>`
+  ([docs/did-nxid.md](docs/did-nxid.md)).
+
 - Receipt (attestation) issue and verification, identity, consent, policy, signed human
   approvals, envelope encryption to recipient DIDs, hash-chained logs, Vault Transit
   adapters, FHIR AuditEvent and W3C receipt-credential export.

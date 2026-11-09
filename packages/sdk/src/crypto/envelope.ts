@@ -322,7 +322,7 @@ function sameRef(a: string, b: string): boolean {
 /** Options for seal/open. */
 export interface SealOptions {
   /**
-   * Which record this is, e.g. "draw:42#did:nexifuse:patient/jane". Authenticated as
+   * Which record this is, e.g. "draw:42#did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff". Authenticated as
    * GCM associated data: the record then opens only under the same context, so it
    * cannot be moved to another draw or patient. Omit for a Hub-format unbound payload.
    */

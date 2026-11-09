@@ -142,19 +142,19 @@ test('seal refuses an empty recipient list, and migration refuses an empty envel
 });
 
 test('key ids travel with envelopes through seal, grant and migration', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/p');
-  const doc = generateX25519Recipient('did:nexifuse:user/doc');
-  const sealed = seal('x', [{ ...owner.recipient, kid: 'did:nexifuse:patient/p#enc-1' }]);
-  assert.equal(sealed.recipients[0]!.kid, 'did:nexifuse:patient/p#enc-1');
-  const shared = await addRecipient(sealed, owner.decryptor, { ...doc.recipient, kid: 'did:nexifuse:user/doc#enc-2' });
-  assert.equal(shared.recipients[1]!.kid, 'did:nexifuse:user/doc#enc-2');
+  const owner = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const doc = generateX25519Recipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
+  const sealed = seal('x', [{ ...owner.recipient, kid: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d#enc-1' }]);
+  assert.equal(sealed.recipients[0]!.kid, 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d#enc-1');
+  const shared = await addRecipient(sealed, owner.decryptor, { ...doc.recipient, kid: 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668#enc-2' });
+  assert.equal(shared.recipients[1]!.kid, 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668#enc-2');
   const migrated = sealedFromLegacyEnvelopes({ encryptedData: sealed.ciphertext, envelopes: [{ did: owner.recipient.did, envelope: sealed.recipients[0]!.wrap.value, kid: 'k9' }] });
   assert.equal(migrated.recipients[0]!.kid, 'k9');
 });
 
 test('granting an existing recipient again replaces its envelope instead of duplicating it', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/p');
-  const doc = generateX25519Recipient('did:nexifuse:user/doc');
+  const owner = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const doc = generateX25519Recipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
   const once = await addRecipient(seal('x', [owner.recipient]), owner.decryptor, doc.recipient);
   const twice = await addRecipient(once, owner.decryptor, doc.recipient);
   assert.deepEqual(twice.recipients.map((r) => r.did), [owner.recipient.did, doc.recipient.did]);
@@ -162,7 +162,7 @@ test('granting an existing recipient again replaces its envelope instead of dupl
 });
 
 test('a content commitment with extra characters around it is malformed, not a mismatch', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const sealed = seal('x', [recipient]);
   for (const bad of [sealed.contentCommit + '0', ' ' + sealed.contentCommit]) {
     await assert.rejects(() => open({ ...sealed, contentCommit: bad }, decryptor), /no valid contentCommit/);
@@ -174,16 +174,16 @@ test('a content commitment with extra characters around it is malformed, not a m
 test('issue() rejects a malformed receipt before signing it or writing the log', async () => {
   const log = new MemoryLogStore('issue-test');
   let signed = 0;
-  const { signer } = generateEd25519Signer('did:nexifuse:agent/a#key-1');
+  const { signer } = generateEd25519Signer('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816#key-1');
   const counting = { kid: signer.kid, alg: signer.alg, signPayload: async (p: Buffer) => { signed++; return signer.signPayload(p); } };
   const params = {
     type: 'access' as const,
-    actor: { did: 'did:nexifuse:agent/a', kind: 'agent' as const, role: 'AGENT' as const },
-    subject: 'did:nexifuse:patient/p',
+    actor: { did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', kind: 'agent' as const, role: 'AGENT' as const },
+    subject: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d',
     resource: { drawId: 1 },
     action: 'read' as const,
     purpose: 'treatment' as const,
-    consent: { method: 'patient-key' as const, grantRef: 'draw:1#did:nexifuse:agent/a', verifiedAt: '2026-06-01T12:00:03.000Z' },
+    consent: { method: 'patient-key' as const, grantRef: 'draw:1#did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', verifiedAt: '2026-06-01T12:00:03.000Z' },
     policy: { id: 'pol.default', version: '3', decision: 'permit' as const, obligations: [] },
     signer: counting,
     log,

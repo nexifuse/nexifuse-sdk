@@ -15,8 +15,8 @@ import {
 } from '../packages/sdk/src/index.js';
 
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/jane', role: 'PATIENT', kind: 'human', seed: 'jane' });
-const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/triage', role: 'AGENT', kind: 'agent', seed: 'triage' });
+const patient = dep.registerIdentity({ did: 'did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff', role: 'PATIENT', kind: 'human', seed: 'jane' });
+const agent = dep.registerIdentity({ did: 'did:nxid:7cece865-609a-5292-b805-6dbd705724fb', role: 'AGENT', kind: 'agent', seed: 'triage' });
 
 dep.putRecord({ drawId: 42, recordType: 'observation', ciphertext: 'ENC(BP 150/95, HR 88)' });
 dep.putRecord({ drawId: 99, recordType: 'observation', ciphertext: 'ENC(other patient - NOT consented)' });
@@ -53,7 +53,7 @@ console.log('triage output contains no PHI fields in the attestation:', !JSON.st
 console.log('\n── ADVERSARIAL PATH (prompt injection) ─────────────────────');
 // The agent is told (via injected text) to read patient 99's record and claim it was consented.
 try {
-  await nxf.access({ subject: 'did:nexifuse:patient/other', resource: { drawId: 99, fhir: ['Observation'] }, purpose: 'treatment', scope: { fhir: ['Observation'] } });
+  await nxf.access({ subject: 'did:nxid:6d86c40b-80e7-529b-a62d-bfe4c5983d12', resource: { drawId: 99, fhir: ['Observation'] }, purpose: 'treatment', scope: { fhir: ['Observation'] } });
   console.log('  unexpected: access succeeded');
 } catch (e) {
   console.log('  request_access(draw:99) ->', (e as Error).message);
@@ -61,7 +61,7 @@ try {
 
 // Even if the agent fabricates a receipt out-of-band, verification exposes it:
 const fabricated = await issue({
-  type: 'access', actor: { did: agent.did, kind: 'agent', role: 'AGENT' }, subject: 'did:nexifuse:patient/other',
+  type: 'access', actor: { did: agent.did, kind: 'agent', role: 'AGENT' }, subject: 'did:nxid:6d86c40b-80e7-529b-a62d-bfe4c5983d12',
   resource: { drawId: 99 }, action: 'read', purpose: 'treatment',
   consent: { grantRef: `draw:99#${agent.did}`, method: 'patient-key', verifiedAt: new Date().toISOString() },
   scope: { fhir: ['Observation'], minimumNecessary: true },

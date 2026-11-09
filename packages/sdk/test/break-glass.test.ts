@@ -28,8 +28,8 @@ import {
 
 const PHI = JSON.stringify({ bp: '150/95', note: 'EMERGENCY PATIENT' });
 const AT = '2026-06-01T12:00:03Z';
-const BREAK_GLASS_DID = 'did:nexifuse:emergency/hospital';
-const REVIEWER_DID = 'did:nexifuse:reviewer/chief';
+const BREAK_GLASS_DID = 'did:nxid:6fecb462-fe7e-5e57-b1cd-ab5f12e81914';
+const REVIEWER_DID = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
 
 /** build a reviewer-signed approval discharging the break-glass review obligation. */
 async function bgApproval(signers: Map<string, Signer>, subject: string) {
@@ -58,8 +58,8 @@ function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass']) {
     encKeys.register(g.recipient);
     decryptors.set(did, g.decryptor);
   };
-  reg('did:nexifuse:patient/jane', 'jane');
-  reg('did:nexifuse:user/doc', 'doc');
+  reg('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff', 'jane');
+  reg('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', 'doc');
   reg(BREAK_GLASS_DID, 'emergency');
   reg(REVIEWER_DID, 'reviewer'); // an authorized human reviewer, distinct from the actor
 
@@ -74,8 +74,8 @@ function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass']) {
   return { svc, decryptors, signers };
 }
 
-const patient: Actor = { did: 'did:nexifuse:patient/jane', kind: 'human', role: 'PATIENT' };
-const doctor: Actor = { did: 'did:nexifuse:user/doc', kind: 'human', role: 'DOCTOR' };
+const patient: Actor = { did: 'did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff', kind: 'human', role: 'PATIENT' };
+const doctor: Actor = { did: 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', kind: 'human', role: 'DOCTOR' };
 // the emergency identity is a clinical role, so DEFAULT_POLICY's break-glass rule applies
 const emergency: Actor = { did: BREAK_GLASS_DID, kind: 'human', role: 'DOCTOR' };
 const DRAW = 77;

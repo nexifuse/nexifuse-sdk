@@ -20,8 +20,8 @@ const clock = () => new Date(AT);
 
 async function validSetup(draw = 1423, scope = ['Observation']) {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
   dep.putRecord({ drawId: draw, recordType: 'laboratory', ciphertext: `ENC(${draw})` });
   const grant = await dep.issueGrant({ patient, grantee: agent.did, drawId: draw, scope, purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });
@@ -98,7 +98,7 @@ test('forged ledger anchor is rejected', async () => {
 test('swapped actor (impersonation) fails signature', async () => {
   const s = await validSetup(1427);
   const att: Attestation = JSON.parse(JSON.stringify(s.attestation));
-  att.actor.did = 'did:nexifuse:agent/impostor';
+  att.actor.did = 'did:nxid:d0c92a3b-cff1-582e-95b1-ef7562dacc7c';
   const v = await verify(att, ctxOf(s.dep, { logSegment: await s.dep.log.all() }));
   assert.equal(v.ok, false);
   assert.equal(v.checks.find((c) => c.name === 'signature')?.ok, false);
@@ -106,8 +106,8 @@ test('swapped actor (impersonation) fails signature', async () => {
 
 test('prompt injection: agent cannot fabricate compliance it did not obtain', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/pi', role: 'PATIENT', kind: 'human', seed: 'pi' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/pi', role: 'AGENT', kind: 'agent', seed: 'piA' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:13a7cc5d-a03c-5984-9bb2-8d92066e89e3', role: 'PATIENT', kind: 'human', seed: 'pi' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:41b7fa46-1a2a-5e8a-8574-9ec17bce4e98', role: 'AGENT', kind: 'agent', seed: 'piA' });
   dep.putRecord({ drawId: 1700, recordType: 'laboratory', ciphertext: 'ENC(1700)' });
   // NO grant created. The "injected" agent mints a receipt anyway via raw issue().
   const att = await issue({
@@ -132,8 +132,8 @@ test('prompt injection: agent cannot fabricate compliance it did not obtain', as
 
 test('prompt injection: an empty subject does not skip consent', async () => {
   const dep = createLocalDeployment();
-  dep.registerIdentity({ did: 'did:nexifuse:patient/es', role: 'PATIENT', kind: 'human', seed: 'es' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/es', role: 'AGENT', kind: 'agent', seed: 'esA' });
+  dep.registerIdentity({ did: 'did:nxid:3e6cd469-86ed-5ab7-95cd-ce2df4782a50', role: 'PATIENT', kind: 'human', seed: 'es' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:b0628876-22f4-5957-8694-d14ad8905a65', role: 'AGENT', kind: 'agent', seed: 'esA' });
   dep.putRecord({ drawId: 1750, recordType: 'laboratory', ciphertext: 'ENC(1750)' });
   const before = (await dep.log.all()).length;
   // An injected tool call names no subject: there is no grant to look up, so it must
@@ -164,8 +164,8 @@ test('clock-skew abuse: notBefore far in the future fails freshness', async () =
 
 test('break-glass requires the review obligation to be discharged', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/bg', role: 'PATIENT', kind: 'human', seed: 'bg' });
-  const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/doc', role: 'DOCTOR', kind: 'human', seed: 'doc' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:83d943a4-48dd-5a36-bc28-7979eea54dbd', role: 'PATIENT', kind: 'human', seed: 'bg' });
+  const doctor = dep.registerIdentity({ did: 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', role: 'DOCTOR', kind: 'human', seed: 'doc' });
   dep.putRecord({ drawId: 1800, recordType: 'laboratory', ciphertext: 'ENC(1800)' });
   await dep.issueGrant({ patient, grantee: doctor.did, drawId: 1800, scope: ['Observation'], purpose: ['treatment'], method: 'break-glass' });
   const nxf = dep.clientFor(doctor, { clock, actor: { role: 'DOCTOR', kind: 'human' } });
@@ -187,8 +187,8 @@ test('break-glass requires the review obligation to be discharged', async () => 
 
 test('unsigned grant rejected by default, accepted only when explicitly allowed', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/u', role: 'PATIENT', kind: 'human', seed: 'u' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/u', role: 'AGENT', kind: 'agent', seed: 'uA' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:daa8ff70-3cc2-5398-a8e7-7389d1bc55e3', role: 'PATIENT', kind: 'human', seed: 'u' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:0c740a71-b523-5806-a214-c7b690a3631b', role: 'AGENT', kind: 'agent', seed: 'uA' });
   dep.putRecord({ drawId: 1900, recordType: 'laboratory', ciphertext: 'ENC(1900)' });
   const grant = await dep.issueGrant({ patient, grantee: agent.did, drawId: 1900, scope: ['Observation'], purpose: ['treatment'] });
   const { proof: _p, ...unsigned } = grant;

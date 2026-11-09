@@ -149,9 +149,9 @@ test('adding a proof needs an Ed25519 signer with raw signing, a fresh document 
 const AT = '2026-06-01T12:00:03Z';
 async function world() {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
-  const agentB = dep.registerIdentity({ did: 'did:nexifuse:agent/b', role: 'AGENT', kind: 'agent', seed: 'b' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const agentB = dep.registerIdentity({ did: 'did:nxid:96148992-a643-5b61-b0d1-32a27a8b06b9', role: 'AGENT', kind: 'agent', seed: 'b' });
   dep.putRecord({ drawId: 1, recordType: 'laboratory', ciphertext: 'ENC(1)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 1, scope: ['Observation'], purpose: ['treatment'] });
   const { attestation } = await dep.clientFor(agent, { clock: () => new Date(AT) }).access({
@@ -198,11 +198,11 @@ test('a changed receipt, a foreign signer or a mismatched envelope does not veri
   // correctly signed, but the envelope disagrees with the receipt inside it
   const skewed = await addDataIntegrityProof({ ...unsecured, validUntil: '2099-01-01T00:00:00Z' }, agent.signer);
   assert.match((await verifyReceiptCredential(skewed, dep.resolver)).reason!, /validUntil is not the receipt expiresAt/);
-  const otherSubject = await addDataIntegrityProof({ ...unsecured, credentialSubject: { ...vc.credentialSubject, id: 'did:nexifuse:patient/q' } }, agent.signer);
+  const otherSubject = await addDataIntegrityProof({ ...unsecured, credentialSubject: { ...vc.credentialSubject, id: 'did:nxid:b7226191-a766-525a-b26c-305f8cf6ae52' } }, agent.signer);
   assert.match((await verifyReceiptCredential(otherSubject, dep.resolver)).reason!, /credentialSubject.id is not the receipt subject/);
 
   await assert.rejects(() => issueReceiptCredential(att, agentB.signer), /issued by the receipt's actor/);
-  const { signer: unknownKey } = generateEd25519Signer('did:nexifuse:agent/a#key-9');
+  const { signer: unknownKey } = generateEd25519Signer('did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816#key-9');
   assert.match((await verifyReceiptCredential(await issueReceiptCredential(att, unknownKey), dep.resolver)).reason!, /signature does not verify/);
 });
 

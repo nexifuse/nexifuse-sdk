@@ -43,12 +43,12 @@ function unsignedWith(g: Grant, over: Partial<Grant>): Grant {
 
 async function world() {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const other = dep.registerIdentity({ did: 'did:nexifuse:patient/q', role: 'PATIENT', kind: 'human', seed: 'q' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
-  const agentB = dep.registerIdentity({ did: 'did:nexifuse:agent/b', role: 'AGENT', kind: 'agent', seed: 'b' });
-  const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/doc', role: 'DOCTOR', kind: 'human', seed: 'doc' });
-  const reviewer = dep.registerIdentity({ did: 'did:nexifuse:user/rev', role: 'DOCTOR', kind: 'human', seed: 'rev' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const other = dep.registerIdentity({ did: 'did:nxid:b7226191-a766-525a-b26c-305f8cf6ae52', role: 'PATIENT', kind: 'human', seed: 'q' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const agentB = dep.registerIdentity({ did: 'did:nxid:96148992-a643-5b61-b0d1-32a27a8b06b9', role: 'AGENT', kind: 'agent', seed: 'b' });
+  const doctor = dep.registerIdentity({ did: 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', role: 'DOCTOR', kind: 'human', seed: 'doc' });
+  const reviewer = dep.registerIdentity({ did: 'did:nxid:e3ef56bf-aaa4-57ab-a561-5216351b9f2a', role: 'DOCTOR', kind: 'human', seed: 'rev' });
   dep.putRecord({ drawId: 1, recordType: 'laboratory', ciphertext: 'ENC(1)' });
   const grant = await dep.issueGrant({ patient, grantee: agent.did, drawId: 1, scope: ['Observation'], purpose: ['treatment'] });
   const { attestation } = await dep.clientFor(agent, { clock }).access({
@@ -101,15 +101,15 @@ test('baseline: a re-issued, unmodified receipt verifies, with the full check li
 test('impersonation: a valid signature by another DID over a receipt naming this actor fails', async () => {
   const w = await world();
   const { att, logSegment } = await reissue(w.att, w.agentB.signer); // actor stays agent/a
-  failsOnly(await verify(att, w.ctx({ logSegment })), 'signature', /signed by did:nexifuse:agent\/b, not actor did:nexifuse:agent\/a/);
+  failsOnly(await verify(att, w.ctx({ logSegment })), 'signature', /signed by did:nxid:96148992-a643-5b61-b0d1-32a27a8b06b9, not actor did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816/);
 });
 
 test('an actor whose DID the resolver does not know fails the signature check', async () => {
   const w = await world();
   // (an unknown key id under a KNOWN DID falls back to that DID's key and fails as a mismatch)
-  const { signer } = generateEd25519Signer('did:nexifuse:agent/ghost#key-1');
-  const { att, logSegment } = await reissue(w.att, signer, (a) => { a.actor = { did: 'did:nexifuse:agent/ghost', kind: 'agent', role: 'AGENT' }; });
-  failsOnly(await verify(att, w.ctx({ logSegment })), 'signature', /cannot resolve actor key did:nexifuse:agent\/ghost#key-1/);
+  const { signer } = generateEd25519Signer('did:nxid:4711304e-8438-513c-9786-39306b93b9de#key-1');
+  const { att, logSegment } = await reissue(w.att, signer, (a) => { a.actor = { did: 'did:nxid:4711304e-8438-513c-9786-39306b93b9de', kind: 'agent', role: 'AGENT' }; });
+  failsOnly(await verify(att, w.ctx({ logSegment })), 'signature', /cannot resolve actor key did:nxid:4711304e-8438-513c-9786-39306b93b9de#key-1/);
 });
 
 test('a shape failure names the offending path', async () => {
@@ -235,7 +235,7 @@ test('approval freshness, authorized reviewers and the verification clock reach 
   const { att, logSegment } = await breakGlass(w, '2026-06-01T11:00:00Z'); // an hour before AT
   failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 60 })), 'consent', /reviewer-signed approval/);
   assert.equal((await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200 }))).ok, true);
-  failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: new Set(['did:nexifuse:user/someone-else']) })), 'consent', /reviewer-signed approval/);
+  failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: new Set(['did:nxid:7601ac81-43f0-57f9-a6b8-27bfec90299f']) })), 'consent', /reviewer-signed approval/);
   // judged against ctx.now, not the wall clock: two hours of age allowed at AT
   failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200, now: new Date('2026-06-02T12:00:00Z') })), 'consent', /reviewer-signed approval/);
 });
@@ -262,7 +262,7 @@ async function withGrant(w: Awaited<ReturnType<typeof world>>, grant: Grant, edi
 test('a grant for another reference, subject, grantee, draw or purpose does not authorize this receipt', async () => {
   const w = await world();
   const g = w.grant;
-  failsOnly(await withGrant(w, await signGrant(unsignedWith(g, { grantRef: 'draw:9#did:nexifuse:agent/a' }), w.patient.signer)), 'consent', /grantRef mismatch/);
+  failsOnly(await withGrant(w, await signGrant(unsignedWith(g, { grantRef: 'draw:9#did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816' }), w.patient.signer)), 'consent', /grantRef mismatch/);
   failsOnly(await withGrant(w, await signGrant(unsignedWith(g, { subject: w.other.did }), w.other.signer)), 'consent', /grant subject .* ≠ attestation subject/);
   failsOnly(await withGrant(w, g, (a) => { a.actor = { did: w.agentB.did, kind: 'agent', role: 'AGENT' }; }, w.agentB.signer), 'consent', /grant grantee .* ≠ actor/);
   failsOnly(await withGrant(w, await signGrant(unsignedWith(g, { resource: { drawId: 2 } }), w.patient.signer)), 'consent', /drawId mismatch/);

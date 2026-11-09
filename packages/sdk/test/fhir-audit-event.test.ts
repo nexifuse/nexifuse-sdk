@@ -69,8 +69,8 @@ test('break-glass, delegation, bindings and anchors are carried through', () => 
   assert.deepEqual(toFhirAuditEvent(bg).purposeOfEvent[0]!.coding.map((c) => c.code), ['TREAT', 'ETREAT']);
 
   const att = byName('valid-access');
-  const delegated = toFhirAuditEvent({ ...att, actor: { ...att.actor, onBehalfOf: 'did:nexifuse:patient/guardian' } });
-  assert.deepEqual(delegated.agent[1], { type: { text: 'principal' }, who: { identifier: { system: 'urn:ietf:rfc:3986', value: 'did:nexifuse:patient/guardian' } }, requestor: false });
+  const delegated = toFhirAuditEvent({ ...att, actor: { ...att.actor, onBehalfOf: 'did:nxid:fcb1a7b6-93f4-5bf6-8c5f-1739f8c6a105' } });
+  assert.deepEqual(delegated.agent[1], { type: { text: 'principal' }, who: { identifier: { system: 'urn:ietf:rfc:3986', value: 'did:nxid:fcb1a7b6-93f4-5bf6-8c5f-1739f8c6a105' } }, requestor: false });
 
   const derived = toFhirAuditEvent(byName('valid-action-derive-committed'));
   assert.ok(derived.entity[2]!.detail!.some((d) => d.type === 'inputsHash' && d.valueString.startsWith('kc:')));

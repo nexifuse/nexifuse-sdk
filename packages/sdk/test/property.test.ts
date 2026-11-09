@@ -16,6 +16,8 @@ const clock = () => new Date(AT);
 
 const SCOPES = [['Observation'], ['Observation', 'Condition'], ['DiagnosticReport'], ['Procedure', 'Encounter']];
 const PURPOSES = ['treatment', 'operations', 'research', 'patient-access'] as const;
+/** A distinct, deterministic did:nxid per number. */
+const nxid = (n: number) => `did:nxid:00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 test('verify(issue(x)) == permit for all valid x', async () => {
   let n = 0;
@@ -23,8 +25,8 @@ test('verify(issue(x)) == permit for all valid x', async () => {
     for (const purpose of PURPOSES) {
       const draw = 2000 + i * 10 + PURPOSES.indexOf(purpose);
       const dep = createLocalDeployment();
-      const patient = dep.registerIdentity({ did: `did:nexifuse:patient/${draw}`, role: 'PATIENT', kind: 'human', seed: `p${draw}` });
-      const agent = dep.registerIdentity({ did: `did:nexifuse:agent/${draw}`, role: 'AGENT', kind: 'agent', seed: `a${draw}` });
+      const patient = dep.registerIdentity({ did: nxid(draw), role: 'PATIENT', kind: 'human', seed: `p${draw}` });
+      const agent = dep.registerIdentity({ did: nxid(draw + 1_000_000), role: 'AGENT', kind: 'agent', seed: `a${draw}` });
       dep.putRecord({ drawId: draw, recordType: 'laboratory', ciphertext: `ENC(${draw})` });
       await dep.issueGrant({ patient, grantee: agent.did, drawId: draw, scope: SCOPES[i]!, purpose: [purpose] });
       const nxf = dep.clientFor(agent, { clock });
@@ -40,8 +42,8 @@ test('verify(issue(x)) == permit for all valid x', async () => {
 
 test('monotonic under revocation: revoking later never un-validates an earlier attestation', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/m', role: 'PATIENT', kind: 'human', seed: 'm' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/m', role: 'AGENT', kind: 'agent', seed: 'mA' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:a528bc21-cbde-53ef-9c5d-49ee2aed7bd9', role: 'PATIENT', kind: 'human', seed: 'm' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:b33cdd03-60e4-513d-8b8f-0a987984db1f', role: 'AGENT', kind: 'agent', seed: 'mA' });
   dep.putRecord({ drawId: 2500, recordType: 'laboratory', ciphertext: 'ENC(2500)' });
   const grant = await dep.issueGrant({ patient, grantee: agent.did, drawId: 2500, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });

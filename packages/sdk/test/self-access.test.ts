@@ -47,8 +47,8 @@ function setup() {
     encKeys.register(g.recipient);
     decryptors.set(did, g.decryptor);
   };
-  reg('did:nexifuse:patient/ana');
-  reg('did:nexifuse:patient/other');
+  reg('did:nxid:a7374e83-128a-580f-8ae3-66588ddc078b');
+  reg('did:nxid:6d86c40b-80e7-529b-a62d-bfe4c5983d12');
 
   let tick = 0;
   const svc = new SecureRecordService({
@@ -60,8 +60,8 @@ function setup() {
   return { svc, decryptors };
 }
 
-const ana: Actor = { did: 'did:nexifuse:patient/ana', kind: 'human', role: 'PATIENT' };
-const other: Actor = { did: 'did:nexifuse:patient/other', kind: 'human', role: 'PATIENT' };
+const ana: Actor = { did: 'did:nxid:a7374e83-128a-580f-8ae3-66588ddc078b', kind: 'human', role: 'PATIENT' };
+const other: Actor = { did: 'did:nxid:6d86c40b-80e7-529b-a62d-bfe4c5983d12', kind: 'human', role: 'PATIENT' };
 
 test('a patient can read their own record without granting themselves consent', async () => {
   const { svc, decryptors } = setup();

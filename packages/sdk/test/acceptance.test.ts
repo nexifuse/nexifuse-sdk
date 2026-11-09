@@ -41,8 +41,8 @@ function ctx(dep: ReturnType<typeof createLocalDeployment>, extra?: Partial<Veri
 // ── signed but policy-denied ────────────────────────────────────────────
 test('a correctly signed receipt whose policy would DENY fails verification', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human', seed: 'p1' });
-  const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/d1', role: 'DOCTOR', kind: 'human', seed: 'd1' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human', seed: 'p1' });
+  const doctor = dep.registerIdentity({ did: 'did:nxid:801c06d4-bf86-5ae9-a002-3f4f0dce0514', role: 'DOCTOR', kind: 'human', seed: 'd1' });
   const drawId = 2001;
   // A real, patient-signed grant that authorizes purpose "payment" - so CONSENT passes.
   await dep.issueGrant({ patient, grantee: doctor.did, drawId, scope: ['Observation'], purpose: ['payment'] });
@@ -74,8 +74,8 @@ test('a correctly signed receipt whose policy would DENY fails verification', as
 // ── valid Merkle inclusion, no confirmed anchor, strict mode ─────────────
 test('a valid Merkle proof without a confirmed anchor fails strict verification', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p2', role: 'PATIENT', kind: 'human', seed: 'p2' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a2', role: 'AGENT', kind: 'agent', seed: 'a2' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:5d1b7877-706a-5f46-b615-430104be12da', role: 'PATIENT', kind: 'human', seed: 'p2' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:c5b784a8-1cc0-540f-b705-70e61f54b1ba', role: 'AGENT', kind: 'agent', seed: 'a2' });
   dep.putRecord({ drawId: 2002, recordType: 'laboratory', ciphertext: 'ENC(2002)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 2002, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });
@@ -126,8 +126,8 @@ async function breakGlassReceipt(dep: ReturnType<typeof createLocalDeployment>, 
 
 test('break-glass with a fulfilled FLAG but no signed evidence fails', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p4', role: 'PATIENT', kind: 'human', seed: 'p4' });
-  const er = dep.registerIdentity({ did: 'did:nexifuse:emergency/er', role: 'DOCTOR', kind: 'human', seed: 'er' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:4d5d093d-19cd-5dad-88de-25ccc2089a3f', role: 'PATIENT', kind: 'human', seed: 'p4' });
+  const er = dep.registerIdentity({ did: 'did:nxid:9ef0088c-37e1-5a8b-908f-b647a327a71d', role: 'DOCTOR', kind: 'human', seed: 'er' });
   const att = await breakGlassReceipt(dep, { patient: patient.did, actor: er });
   const v = await verify(att, ctx(dep, { logSegment: await dep.log.all() }));
   assert.equal(v.ok, false, 'a fulfilled flag is not an approval');
@@ -136,9 +136,9 @@ test('break-glass with a fulfilled FLAG but no signed evidence fails', async () 
 
 test('break-glass with valid reviewer-signed evidence verifies', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p4b', role: 'PATIENT', kind: 'human', seed: 'p4b' });
-  const er = dep.registerIdentity({ did: 'did:nexifuse:emergency/erb', role: 'DOCTOR', kind: 'human', seed: 'erb' });
-  const reviewer = dep.registerIdentity({ did: 'did:nexifuse:reviewer/chief', role: 'DOCTOR', kind: 'human', seed: 'rev' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:c7e72788-9db5-52d2-b6c9-395ddba005c0', role: 'PATIENT', kind: 'human', seed: 'p4b' });
+  const er = dep.registerIdentity({ did: 'did:nxid:56797764-af24-5927-b10b-9a1c7b0b3a5b', role: 'DOCTOR', kind: 'human', seed: 'erb' });
+  const reviewer = dep.registerIdentity({ did: 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165', role: 'DOCTOR', kind: 'human', seed: 'rev' });
   const approval = await signApproval(
     { obligationId: 'obl.breakglass-review', reviewer: reviewer.did, subject: patient.did, evidenceRef: 'ticket:1', approvedAt: AT, nonce: 'n1' },
     reviewer.signer,
@@ -150,8 +150,8 @@ test('break-glass with valid reviewer-signed evidence verifies', async () => {
 
 test('a reviewer cannot approve their OWN break-glass access (self-approval)', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p4c', role: 'PATIENT', kind: 'human', seed: 'p4c' });
-  const er = dep.registerIdentity({ did: 'did:nexifuse:emergency/erc', role: 'DOCTOR', kind: 'human', seed: 'erc' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:a1848f49-3ffc-5f49-bb4a-90237037ab4d', role: 'PATIENT', kind: 'human', seed: 'p4c' });
+  const er = dep.registerIdentity({ did: 'did:nxid:2dc39155-938a-541f-acdb-475d8b4914cb', role: 'DOCTOR', kind: 'human', seed: 'erc' });
   // The actor signs their own approval -> must be rejected.
   const approval = await signApproval(
     { obligationId: 'obl.breakglass-review', reviewer: er.did, subject: patient.did, evidenceRef: 'ticket:2', approvedAt: AT, nonce: 'n2' },
@@ -189,8 +189,8 @@ async function humanApprovalWrite(dep: ReturnType<typeof createLocalDeployment>,
 
 test('human-approval with a fulfilled FLAG but no signed evidence fails', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/ha1', role: 'PATIENT', kind: 'human', seed: 'ha1' });
-  const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/ha1d', role: 'DOCTOR', kind: 'human', seed: 'ha1d' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:271faee9-5b7b-5556-9e00-eeb8ff246001', role: 'PATIENT', kind: 'human', seed: 'ha1' });
+  const doctor = dep.registerIdentity({ did: 'did:nxid:bb6de455-7c34-5ebf-8399-8b1adbd5a81e', role: 'DOCTOR', kind: 'human', seed: 'ha1d' });
   // Third-party write: actor ≠ subject, so self-mutation discharge does not apply.
   const att = await humanApprovalWrite(dep, { patient: patient.did, actor: doctor });
   const v = await verify(att, ctx(dep, { logSegment: await dep.log.all() }));
@@ -200,9 +200,9 @@ test('human-approval with a fulfilled FLAG but no signed evidence fails', async 
 
 test('human-approval with valid reviewer-signed evidence verifies', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/ha2', role: 'PATIENT', kind: 'human', seed: 'ha2' });
-  const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/ha2d', role: 'DOCTOR', kind: 'human', seed: 'ha2d' });
-  const reviewer = dep.registerIdentity({ did: 'did:nexifuse:reviewer/ha2', role: 'DOCTOR', kind: 'human', seed: 'ha2r' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:101cf1cd-d646-5188-b1c5-09f3687464da', role: 'PATIENT', kind: 'human', seed: 'ha2' });
+  const doctor = dep.registerIdentity({ did: 'did:nxid:e9bc670a-e6ab-57db-a879-66c06cc32702', role: 'DOCTOR', kind: 'human', seed: 'ha2d' });
+  const reviewer = dep.registerIdentity({ did: 'did:nxid:7d6576f0-abd1-566d-ac7f-e82865932cac', role: 'DOCTOR', kind: 'human', seed: 'ha2r' });
   await dep.issueGrant({ patient, grantee: doctor.did, drawId: 2010, scope: ['Observation'], purpose: ['treatment'] });
   const approval = await signApproval(
     { obligationId: 'obl.human-approval', reviewer: reviewer.did, subject: patient.did, evidenceRef: 'ticket:HA-1', approvedAt: AT, nonce: 'ha-n1' },
@@ -216,7 +216,7 @@ test('human-approval with valid reviewer-signed evidence verifies', async () => 
 
 test('self-mutation human-approval is discharged by the subject signature (no separate reviewer)', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/ha3', role: 'PATIENT', kind: 'human', seed: 'ha3' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:ce279270-b54e-536a-8bde-8e00968f2343', role: 'PATIENT', kind: 'human', seed: 'ha3' });
   // Patient writes their own record: actor == subject. The receipt signature is the approval.
   const att = await issue({
     type: 'action',
@@ -243,8 +243,8 @@ test('self-mutation human-approval is discharged by the subject signature (no se
 // ── historical receipt binds the consent version active at issuance ──────
 test('a re-grant does not retroactively change a historical receipt', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p5', role: 'PATIENT', kind: 'human', seed: 'p5' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a5', role: 'AGENT', kind: 'agent', seed: 'a5' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:cc2016cc-5c2e-5c8c-ae7e-8a28830add53', role: 'PATIENT', kind: 'human', seed: 'p5' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:6b18049d-7d2b-55a4-9624-c62c65bbf6a6', role: 'AGENT', kind: 'agent', seed: 'a5' });
   dep.putRecord({ drawId: 2005, recordType: 'laboratory', ciphertext: 'ENC(2005)' });
 
   // v1: broad grant (Observation + Condition), issued before the receipt.
@@ -273,8 +273,8 @@ test('a re-grant does not retroactively change a historical receipt', async () =
 // ── (+) an unknown/untrusted DID cannot authenticate an actor ────────────────
 test('untrusted DID: a receipt whose actor key is not in the trusted resolver fails', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p6', role: 'PATIENT', kind: 'human', seed: 'p6' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a6', role: 'AGENT', kind: 'agent', seed: 'a6' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:96b99d47-c01c-5deb-af87-0c0297e68938', role: 'PATIENT', kind: 'human', seed: 'p6' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:6aa5dce1-b87d-51a4-9e5d-ac563b52144a', role: 'AGENT', kind: 'agent', seed: 'a6' });
   dep.putRecord({ drawId: 2006, recordType: 'laboratory', ciphertext: 'ENC(2006)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 2006, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });

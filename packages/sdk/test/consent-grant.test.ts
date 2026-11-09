@@ -17,8 +17,8 @@ import {
 } from '../src/index.js';
 
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
 
 const base = (over: Partial<Grant> = {}): Grant => ({
   grantRef: grantRefFor(1, agent.did),
@@ -45,14 +45,14 @@ test('an unsigned grant is refused', async () => {
 test('a grant the grantee signed for itself is refused: only the subject can consent', async () => {
   const v = await verifyGrantSig(await signGrant(base(), agent.signer), dep.resolver);
   assert.equal(v.ok, false);
-  assert.match(v.reason!, /signed by did:nexifuse:agent\/a, not subject did:nexifuse:patient\/p/);
+  assert.match(v.reason!, /signed by did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816, not subject did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d/);
 });
 
 test('a grant whose subject key cannot be resolved is refused', async () => {
-  const ghost = generateEd25519Signer('did:nexifuse:patient/ghost#key-1');
-  const v = await verifyGrantSig(await signGrant(base({ subject: 'did:nexifuse:patient/ghost' }), ghost.signer), dep.resolver);
+  const ghost = generateEd25519Signer('did:nxid:2c641a59-9e7a-5ac0-902a-d5062714a53c#key-1');
+  const v = await verifyGrantSig(await signGrant(base({ subject: 'did:nxid:2c641a59-9e7a-5ac0-902a-d5062714a53c' }), ghost.signer), dep.resolver);
   assert.equal(v.ok, false);
-  assert.match(v.reason!, /cannot resolve grant signing key did:nexifuse:patient\/ghost#key-1/);
+  assert.match(v.reason!, /cannot resolve grant signing key did:nxid:2c641a59-9e7a-5ac0-902a-d5062714a53c#key-1/);
 });
 
 test('a grant edited after signing is refused before any signature math', async () => {

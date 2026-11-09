@@ -22,8 +22,8 @@ const PHI = 'PHI_SECRET_GLUCOSE_182_mg_dL_PATIENT_JANE_DOE';
 
 async function setup() {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/phi', role: 'PATIENT', kind: 'human', seed: 'phi' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/phi', role: 'AGENT', kind: 'agent', seed: 'phiA' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:93909583-a103-57a4-9599-6660369caec4', role: 'PATIENT', kind: 'human', seed: 'phi' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:f8f2f477-a6ba-54bc-91a4-01024ff10e52', role: 'AGENT', kind: 'agent', seed: 'phiA' });
   // The record ciphertext deliberately embeds the PHI marker (as if not encrypted) - worst case.
   dep.putRecord({ drawId: 1423, recordType: 'laboratory', ciphertext: PHI });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 1423, scope: ['Observation'], purpose: ['treatment'] });

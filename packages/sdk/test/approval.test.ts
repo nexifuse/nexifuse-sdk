@@ -19,9 +19,9 @@ import {
 
 const AT = '2026-06-01T12:00:03Z';
 const OBL = 'obl.breakglass-review';
-const SUBJECT = 'did:nexifuse:patient/p';
-const ACTOR = 'did:nexifuse:agent/a';
-const REVIEWER = 'did:nexifuse:reviewer/chief';
+const SUBJECT = 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d';
+const ACTOR = 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816';
+const REVIEWER = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
 
 const resolver = new InMemoryDidResolver();
 function enrol(did: string): LocalKeySigner {
@@ -31,7 +31,7 @@ function enrol(did: string): LocalKeySigner {
   return new LocalKeySigner(privateKey, kid, 'EdDSA');
 }
 const reviewerSigner = enrol(REVIEWER);
-const otherSigner = enrol('did:nexifuse:reviewer/other');
+const otherSigner = enrol('did:nxid:d310806d-81cf-5b31-902a-bcd0300465fb');
 enrol(ACTOR);
 
 const body = {
@@ -62,7 +62,7 @@ const DENIALS: [string, (a: SignedApproval) => void, RegExp][] = [
   ['sig missing entirely',      (a) => { delete (a as any).sig; },            /unsigned/],
   ['sig not a string',          (a) => { (a as any).sig = 42; },              /unsigned/],
   ['for a different obligation',(a) => { a.obligationId = 'obl.other'; },     /obligation/],
-  ['about a different subject', (a) => { a.subject = 'did:nexifuse:patient/other'; }, /subject/],
+  ['about a different subject', (a) => { a.subject = 'did:nxid:6d86c40b-80e7-529b-a62d-bfe4c5983d12'; }, /subject/],
   ['malformed JWS',             (a) => { a.sig = 'not-a-jws'; },              /decode/],
 ];
 
@@ -83,7 +83,7 @@ test('denied: a reviewer cannot approve their own access', async () => {
 });
 
 test('denied: reviewer outside the authorized set', async () => {
-  const allowed = new Set(['did:nexifuse:reviewer/someone-else']);
+  const allowed = new Set(['did:nxid:27ecbe88-9864-53cc-8c62-59fd0e9774c9']);
   const v = await verifyApproval(good, resolver, { ...check, authorizedReviewers: allowed });
   assert.equal(v.ok, false);
   assert.match(v.reason ?? '', /not an authorized approver/);
@@ -167,7 +167,7 @@ test('isObligationApproved finds a valid approval among invalid ones', async () 
 
 test('isObligationApproved is false when no element discharges the obligation', async () => {
   const wrongObl = await signApproval({ ...body, obligationId: 'obl.other' }, reviewerSigner);
-  const wrongSubject = await signApproval({ ...body, subject: 'did:nexifuse:patient/x' }, reviewerSigner);
+  const wrongSubject = await signApproval({ ...body, subject: 'did:nxid:47f590ec-684a-5554-897a-68d609380399' }, reviewerSigner);
   assert.equal(await isObligationApproved([wrongObl, wrongSubject], resolver, check), false);
 });
 

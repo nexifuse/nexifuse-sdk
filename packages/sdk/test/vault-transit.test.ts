@@ -49,7 +49,7 @@ test('VaultTransitSigner (EdDSA): signs via Vault, key never materializes', asyn
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
   const { vault, calls } = mockVault(privateKey, 'EdDSA');
 
-  const signer = new VaultTransitSigner('did:nexifuse:agent/x', 'transit-key-x', vault, 'EdDSA');
+  const signer = new VaultTransitSigner('did:nxid:1a16720d-f213-5d9c-ad2b-18a1d1eefb13', 'transit-key-x', vault, 'EdDSA');
   const jws = await signer.signPayload(Buffer.from('the signing payload'));
 
   assert.equal(verifyCompact(jws, publicKey).ok, true, 'signature verifies against the public key');
@@ -61,7 +61,7 @@ test('VaultTransitSigner (RS256): signs via Vault, verifies with the public key'
   const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
   const { vault, calls } = mockVault(privateKey, 'RS256');
 
-  const signer = new VaultTransitSigner('did:nexifuse:agent/r', 'transit-key-r', vault, 'RS256');
+  const signer = new VaultTransitSigner('did:nxid:4d883348-ec9a-5072-8552-cf1c9119ceed', 'transit-key-r', vault, 'RS256');
   const jws = await signer.signPayload(Buffer.from('another payload'));
 
   assert.equal(verifyCompact(jws, publicKey).ok, true);
@@ -73,7 +73,7 @@ test('VaultTransitDecryptor: unwrap goes through Vault, no key in-process', asyn
   const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
   const { vault, calls } = mockVault(privateKey, 'RS256');
 
-  const dec = new VaultTransitDecryptor('did:nexifuse:patient/p', 'transit-key-p', vault);
+  const dec = new VaultTransitDecryptor('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', 'transit-key-p', vault);
   const out = await dec.unwrap({ alg: 'RSA-OAEP-256', value: Buffer.from('ciphertext').toString('base64') });
 
   assert.equal(out.toString(), 'unwrapped-content-key');
@@ -105,7 +105,7 @@ test('production key-custody guard refuses Local* in prod, allows dev + explicit
 
 test('LocalKeySigner constructor throws under NODE_ENV=production', () => {
   withProdEnv(() => {
-    assert.throws(() => generateEd25519Signer('did:nexifuse:agent/prod#key-1'), /must not be used in production/);
+    assert.throws(() => generateEd25519Signer('did:nxid:85cb10f7-9bf3-55a0-a8ef-0c574eb20713#key-1'), /must not be used in production/);
   });
 });
 
@@ -147,7 +147,7 @@ test('provisionNativeRsaIdentity: key made in Vault, wired adapters sign with no
     async decryptAsymmetric() { return Buffer.from('k'); },
   };
 
-  const { row } = await provisionNativeRsaIdentity({ vault, did: 'did:nexifuse:patient/n', userId: 'u-native' });
+  const { row } = await provisionNativeRsaIdentity({ vault, did: 'did:nxid:06275353-8d70-5011-8ad0-470d8956294e', userId: 'u-native' });
   assert.equal(calls.ensure, 1, 'key was created inside Vault');
   assert.equal(calls.getPublic, 1);
   assert.equal(row.publicKeyPem, publicPem);

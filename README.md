@@ -51,8 +51,8 @@ import { createLocalDeployment } from '@nexifuse/sdk';
 // createLocalDeployment() runs the whole stack in-process with synthetic data:
 // no account, no network, no blockchain wallet.
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human' });
-const agent   = dep.registerIdentity({ did: 'did:nexifuse:agent/a1',   role: 'AGENT',   kind: 'agent' });
+const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human' });
+const agent   = dep.registerIdentity({ did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', role: 'AGENT',   kind: 'agent' });
 dep.putRecord({ drawId: 1423, recordType: 'laboratory', ciphertext: 'ENC(...)' });
 await dep.issueGrant({ patient, grantee: agent.did, drawId: 1423, scope: ['Observation'], purpose: ['treatment'] });
 
@@ -69,6 +69,10 @@ const { record, attestation } = await nxf.access({
 // 2) anyone, later, with no trust in us and no PHI
 const verdict = await nxf.selfVerify(attestation);   // { ok: true, checks: [...] }
 ```
+
+Every person, agent and service is named by an **NXID**, a permanent `did:nxid:<uuid>`
+identifier that carries no personal data. Its keys can be rotated without changing it.
+See [docs/did-nxid.md](docs/did-nxid.md).
 
 ## What verify() proves (offline, fail‑closed, in order)
 
@@ -168,6 +172,7 @@ packages/mcp/   @nexifuse/mcp   - zero-dep stdio MCP server (thin)
 skill/          nexifuse-compliance - agent operating contract for the MCP tools
 vectors/        golden and third-party test vectors (see NOTICE)
 conformance/    independent Python reference verifier (proves two impls agree)
+docs/           the did:nxid method
 apps/           verify-web - the web front door (paste a bundle, get a verdict)
 evidence/       a reproducible signed-notary evidence bundle (synthetic, demo keys)
 deploy/         self-hosted proof-server templates (localhost, or TLS gateway)

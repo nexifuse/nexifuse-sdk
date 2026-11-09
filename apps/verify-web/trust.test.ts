@@ -43,7 +43,7 @@ const validBody = { attestation: validAccess.attestation, grant: validAccess.gra
 
 /** A self-access receipt by a DID nobody registered, signed with the forger's own key. */
 async function forgedSelfAccess() {
-  const did = 'did:nexifuse:patient/mallory';
+  const did = 'did:nxid:d3b0f79e-32d0-5391-ac3d-29bc6a082c1d';
   const { signer, publicKey } = generateEd25519Signer(`${did}#key-1`);
   const resolver = new InMemoryDidResolver();
   resolver.registerKey(did, signer.kid, publicKey, 'EdDSA');
@@ -125,11 +125,11 @@ test('a document cannot speak for another DID, by fragment or by key id', async 
 });
 
 test('malformed DID documents are a 400, not a 500', async () => {
-  const pemless = { id: 'did:nexifuse:x/y', verificationMethod: [{ id: 'did:nexifuse:x/y#k', controller: 'did:nexifuse:x/y', alg: 'EdDSA' }] };
-  const badPem = { id: 'did:nexifuse:x/y', verificationMethod: [{ ...pemless.verificationMethod[0], publicKeyPem: 'not a key' }] };
+  const pemless = { id: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9', verificationMethod: [{ id: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9#k', controller: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9', alg: 'EdDSA' }] };
+  const badPem = { id: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9', verificationMethod: [{ ...pemless.verificationMethod[0], publicKeyPem: 'not a key' }] };
   const cases: unknown[] = [
-    {}, 'did:x', [null], [{ id: 'not-a-did', verificationMethod: [] }], [{ id: 'did:nexifuse:x/y' }],
-    [{ id: 'did:nexifuse:x/y', verificationMethod: [] }], [pemless], [badPem], [badPem, badPem],
+    {}, 'did:x', [null], [{ id: 'not-a-did', verificationMethod: [] }], [{ id: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9' }],
+    [{ id: 'did:nxid:b516e17a-c683-53e1-87a0-6f5adb2e44a9', verificationMethod: [] }], [pemless], [badPem], [badPem, badPem],
   ];
   for (const didDocs of cases) {
     const r = await configured({ ...validBody, didDocs });

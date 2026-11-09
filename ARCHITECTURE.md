@@ -85,12 +85,12 @@ what time*. It carries DIDs, references, and hashes only, never record content.
 {
   "schema":   "nexifuse.attest/v1",
   "id":       "att_01J8...",
-  "actor":    { "did": "did:nexifuse:user/okafor", "role": "DOCTOR", "kind": "human" },
-  "subject":  "did:nexifuse:patient/ana",
+  "actor":    { "did": "did:nxid:89b848ac-9f01-50f0-a595-02257dc6ab06", "role": "DOCTOR", "kind": "human" },
+  "subject":  "did:nxid:a7374e83-128a-580f-8ae3-66588ddc078b",
   "resource": { "drawId": 4821, "fhir": ["Observation"] },
   "action":   "read",
   "purpose":  "treatment",
-  "consent":  { "method": "patient-key", "grantRef": "draw:4821#did:nexifuse:user/okafor" },
+  "consent":  { "method": "patient-key", "grantRef": "draw:4821#did:nxid:89b848ac-9f01-50f0-a595-02257dc6ab06" },
   "scope":    { "fhir": ["Observation"], "minimumNecessary": true },
   "policy":   { "id": "default", "obligations": [] },
   "time":     { "issuedAt": "2026-07-21T09:09:00Z" },
@@ -222,8 +222,8 @@ authenticated HTTP router are planned after the preview; the host implements the
 import { createLocalDeployment } from '@nexifuse/sdk';
 
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human' });
-const agent   = dep.registerIdentity({ did: 'did:nexifuse:agent/a1',   role: 'AGENT',   kind: 'agent' });
+const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human' });
+const agent   = dep.registerIdentity({ did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', role: 'AGENT',   kind: 'agent' });
 dep.putRecord({ drawId: 1423, recordType: 'laboratory', ciphertext: 'ENC(...)' });
 await dep.issueGrant({ patient, grantee: agent.did, drawId: 1423, scope: ['Observation'], purpose: ['treatment'] });
 

@@ -27,16 +27,16 @@ const CONTRACT_SRC = 'export circuit anchor_root(root: Bytes<32>): [] { /* ... *
 
 async function buildBundle() {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/pe', role: 'PATIENT', kind: 'human', seed: 'pe' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/ae', role: 'AGENT', kind: 'agent', seed: 'ae' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:584d17ad-7b3c-5931-8461-f0c188165d8b', role: 'PATIENT', kind: 'human', seed: 'pe' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:cc210e6e-39df-5e52-90eb-e0826911aff9', role: 'AGENT', kind: 'agent', seed: 'ae' });
   dep.putRecord({ drawId: 4242, recordType: 'laboratory', ciphertext: 'ENC(4242)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 4242, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock });
   const { attestation } = await nxf.access({ subject: patient.did, resource: { drawId: 4242, fhir: ['Observation'] }, purpose: 'treatment', scope: { fhir: ['Observation'] } });
 
   // Anchor via a signed notary (verifiable offline, no chain/wallet needed).
-  const { signer: notary, publicKey } = generateEd25519Signer('did:nexifuse:notary/n#key-1');
-  dep.resolver.registerKey('did:nexifuse:notary/n', 'did:nexifuse:notary/n#key-1', publicKey, 'EdDSA');
+  const { signer: notary, publicKey } = generateEd25519Signer('did:nxid:e83d7866-5ee2-54ec-aab8-57b81250f0e8#key-1');
+  dep.resolver.registerKey('did:nxid:e83d7866-5ee2-54ec-aab8-57b81250f0e8', 'did:nxid:e83d7866-5ee2-54ec-aab8-57b81250f0e8#key-1', publicKey, 'EdDSA');
   const seg = await dep.log.all();
   const entry = seg.find((e) => e.attId === attestation.id)!;
   const res = await anchorBatch([entry], new SignedAnchorPublisher(notary));
@@ -59,7 +59,7 @@ async function buildBundle() {
   };
 
   const ctx: VerificationContext = { didResolver: dep.resolver, grants: dep.grants, policies: dep.policies, logSegment: seg, now: new Date(AT) };
-  const anchorVerifier = new SignedAnchorVerifier(dep.resolver, ['did:nexifuse:notary/n']);
+  const anchorVerifier = new SignedAnchorVerifier(dep.resolver, ['did:nxid:e83d7866-5ee2-54ec-aab8-57b81250f0e8']);
   const readFileSha256 = async (p: string) => (p === 'contract/anchor.compact' ? sha256OfText(CONTRACT_SRC) : null);
   return { bundle, ctx, anchorVerifier, readFileSha256 };
 }

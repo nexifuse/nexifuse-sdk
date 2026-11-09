@@ -99,9 +99,9 @@ async function main() {
 
     case 'demo': {
       const { dep } = await ws.hydrate();
-      const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human', seed: 'demo-p1' });
-      const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a1', role: 'AGENT', kind: 'agent', seed: 'demo-a1' });
-      const doctor = dep.registerIdentity({ did: 'did:nexifuse:user/dr', role: 'DOCTOR', kind: 'human', seed: 'demo-dr' });
+      const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human', seed: 'demo-p1' });
+      const agent = dep.registerIdentity({ did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', role: 'AGENT', kind: 'agent', seed: 'demo-a1' });
+      const doctor = dep.registerIdentity({ did: 'did:nxid:41acee86-75c5-55f0-8dde-1f32bf80831e', role: 'DOCTOR', kind: 'human', seed: 'demo-dr' });
       ws.addIdentity({ did: patient.did, role: 'PATIENT', kind: 'human', seed: 'demo-p1' });
       ws.addIdentity({ did: agent.did, role: 'AGENT', kind: 'agent', seed: 'demo-a1' });
       ws.addIdentity({ did: doctor.did, role: 'DOCTOR', kind: 'human', seed: 'demo-dr' });
@@ -117,7 +117,7 @@ async function main() {
       console.log(`  doctor  ${doctor.did}`);
       console.log(`  record  draw:1423 (laboratory)`);
       console.log(`  grant   ${grant.grantRef}  scope=[Observation] purpose=[treatment]`);
-      console.log(C.dim('\nTry: nxf access --subject did:nexifuse:patient/p1 --draw 1423 --type laboratory --purpose treatment --scope Observation'));
+      console.log(C.dim('\nTry: nxf access --subject did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3 --draw 1423 --type laboratory --purpose treatment --scope Observation'));
       break;
     }
 
@@ -290,8 +290,8 @@ async function main() {
       const step = (name: string, ok: boolean, note?: string) => results.push({ name, ok, note });
       try {
         const dep = createLocalDeployment();
-        const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/self', role: 'PATIENT', kind: 'human', seed: 'self-p' });
-        const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/self', role: 'AGENT', kind: 'agent', seed: 'self-a' });
+        const patient = dep.registerIdentity({ did: 'did:nxid:8e57bb5a-891c-5ad0-9d0c-aa1c48f63cec', role: 'PATIENT', kind: 'human', seed: 'self-p' });
+        const agent = dep.registerIdentity({ did: 'did:nxid:fd24e7ff-da2c-57a3-b831-51071b48ccab', role: 'AGENT', kind: 'agent', seed: 'self-a' });
         dep.putRecord({ drawId: 1, recordType: 'laboratory', ciphertext: 'ENC(selftest)' });
         await dep.issueGrant({ patient, grantee: agent.did, drawId: 1, scope: ['Observation'], purpose: ['treatment'] });
         const client = dep.clientFor(agent);

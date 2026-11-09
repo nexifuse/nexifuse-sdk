@@ -65,8 +65,8 @@ async function scenario(opts: {
   signGrant?: boolean;
 }) {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/pX', role: 'PATIENT', kind: 'human', seed: 'patient-pX' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/aX', role: 'AGENT', kind: 'agent', seed: 'agent-aX' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:60e9ab1a-7c9e-5513-9245-f93bbf51f61d', role: 'PATIENT', kind: 'human', seed: 'patient-pX' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:6bab1f6b-68b8-52c1-ae72-e12e8f5671e3', role: 'AGENT', kind: 'agent', seed: 'agent-aX' });
   dep.putRecord({ drawId: opts.draw, recordType: 'laboratory', ciphertext: `ENC(labs-${opts.draw})` });
 
   let grant: Grant | undefined;
@@ -272,7 +272,7 @@ function clone<T>(v: T): T {
 {
   const v = await mintValid(1608, ['Observation']);
   const att = clone(v.attestation);
-  att.actor.did = 'did:nexifuse:agent/evil';
+  att.actor.did = 'did:nxid:2f1bfd2a-1d7f-5bdc-83f2-5d27cc2f5cda';
   cases.push({
     name: 'wrong-actor',
     description: 'Actor DID swapped - signature kid no longer matches the claimed actor.',
@@ -344,7 +344,7 @@ function clone<T>(v: T): T {
   const { dep, patient, agent } = await scenario({ draw: 1703, withGrant: false });
   // the review obligation is discharged by a REVIEWER SIGNATURE bound into the
   // receipt, not a bare `fulfilled: true`. Register a reviewer and sign the approval.
-  const reviewer = dep.registerIdentity({ did: 'did:nexifuse:reviewer/chief', role: 'DOCTOR', kind: 'human', seed: 'reviewer-chief' });
+  const reviewer = dep.registerIdentity({ did: 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165', role: 'DOCTOR', kind: 'human', seed: 'reviewer-chief' });
   collectDids(dep.resolver.snapshot()); // reviewer key must reach the bundle resolver
   const approval = await signApproval(
     { obligationId: 'obl.breakglass-review', reviewer: reviewer.did, subject: patient.did,

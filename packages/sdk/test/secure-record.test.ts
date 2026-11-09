@@ -52,8 +52,8 @@ function setup() {
     decryptors.set(did, gen.decryptor);
   }
 
-  registerActor('did:nexifuse:patient/jane', 'rsa', 'jane');
-  registerActor('did:nexifuse:user/doc', 'x25519', 'doc');
+  registerActor('did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff', 'rsa', 'jane');
+  registerActor('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', 'x25519', 'doc');
 
   // Advancing clock: each operation is stamped a minute later, so a revoke lands
   // strictly after the read it follows (real time never ties two events).
@@ -67,8 +67,8 @@ function setup() {
   return { svc, decryptors, signers, grants };
 }
 
-const patient: Actor = { did: 'did:nexifuse:patient/jane', kind: 'human', role: 'PATIENT' };
-const doctor: Actor = { did: 'did:nexifuse:user/doc', kind: 'human', role: 'DOCTOR' };
+const patient: Actor = { did: 'did:nxid:8366c7ba-3621-5d76-b008-a5d5307c7aff', kind: 'human', role: 'PATIENT' };
+const doctor: Actor = { did: 'did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', kind: 'human', role: 'DOCTOR' };
 const DRAW = 42;
 
 test('seal -> grant -> read -> revoke: full DID-encryption lifecycle', async () => {
@@ -196,10 +196,10 @@ test('ttlSeconds shapes the receipt validity window', async () => {
   const policies = new InMemoryPolicyRegistry([DEFAULT_POLICY]);
   const encKeys = new InMemoryEncryptionKeyResolver();
   const log = new MemoryLogStore('hub-ttl');
-  const kid = 'did:nexifuse:patient/t#key-1';
+  const kid = 'did:nxid:b6e4f4e5-d82e-5e8e-a9f2-b777b82a7e90#key-1';
   const { signer, publicKey } = ed25519FromSeed(crypto.createHash('sha256').update('t').digest(), kid);
-  resolver.registerKey('did:nexifuse:patient/t', kid, publicKey, 'EdDSA');
-  const gen = generateRsaRecipient('did:nexifuse:patient/t');
+  resolver.registerKey('did:nxid:b6e4f4e5-d82e-5e8e-a9f2-b777b82a7e90', kid, publicKey, 'EdDSA');
+  const gen = generateRsaRecipient('did:nxid:b6e4f4e5-d82e-5e8e-a9f2-b777b82a7e90');
   encKeys.register(gen.recipient);
   const svc = new SecureRecordService({
     encKeys, grants, log, resolver, policies,
@@ -207,7 +207,7 @@ test('ttlSeconds shapes the receipt validity window', async () => {
     clock: () => new Date(AT),
     ttlSeconds: 45,
   });
-  const owner: Actor = { did: 'did:nexifuse:patient/t', kind: 'human', role: 'PATIENT' };
+  const owner: Actor = { did: 'did:nxid:b6e4f4e5-d82e-5e8e-a9f2-b777b82a7e90', kind: 'human', role: 'PATIENT' };
   const { attestation } = await svc.seal({ data: PHI, owner, drawId: 7, scope: ['Observation'] });
   const span = (Date.parse(attestation.time.expiresAt) - Date.parse(attestation.time.issuedAt)) / 1000;
   assert.equal(span, 45);
@@ -307,9 +307,9 @@ test('every receipt the service mints verifies through its own verify()', async 
 
 test('sealing requires an encryption key for the owner', async () => {
   const resolver = new InMemoryDidResolver();
-  const kid = 'did:nexifuse:patient/nokey#key-1';
+  const kid = 'did:nxid:3ff09324-d8be-55d8-be05-0d59bd864c24#key-1';
   const { signer, publicKey } = ed25519FromSeed(crypto.createHash('sha256').update('nokey').digest(), kid);
-  resolver.registerKey('did:nexifuse:patient/nokey', kid, publicKey, 'EdDSA');
+  resolver.registerKey('did:nxid:3ff09324-d8be-55d8-be05-0d59bd864c24', kid, publicKey, 'EdDSA');
   const svc = new SecureRecordService({
     encKeys: new InMemoryEncryptionKeyResolver(), // deliberately empty
     grants: new InMemoryGrantStore(),
@@ -322,7 +322,7 @@ test('sealing requires an encryption key for the owner', async () => {
   await assert.rejects(
     () => svc.seal({
       data: PHI,
-      owner: { did: 'did:nexifuse:patient/nokey', kind: 'human', role: 'PATIENT' },
+      owner: { did: 'did:nxid:3ff09324-d8be-55d8-be05-0d59bd864c24', kind: 'human', role: 'PATIENT' },
       drawId: 9, scope: ['Observation'],
     }),
     NexiFuseError,

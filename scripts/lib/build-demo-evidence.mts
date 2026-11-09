@@ -44,8 +44,8 @@ export interface DemoEvidenceParts {
 export async function sealNotaryDemo(): Promise<DemoEvidenceParts> {
   const dep = createLocalDeployment();
   const clock = () => new Date(DEMO_AT_MS);
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/demo', role: 'PATIENT', kind: 'human', seed: 'demo-patient' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/demo', role: 'AGENT', kind: 'agent', seed: 'demo-agent' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0', role: 'PATIENT', kind: 'human', seed: 'demo-patient' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6', role: 'AGENT', kind: 'agent', seed: 'demo-agent' });
   dep.putRecord({ drawId: 1423, recordType: 'laboratory', ciphertext: 'ENC(1423)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 1423, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent, { clock, ulidRng: zeroRng });
@@ -60,8 +60,8 @@ export async function sealNotaryDemo(): Promise<DemoEvidenceParts> {
   // artefact, so generating a new key each run made the bundle differ byte-for-byte
   // between regenerations and defeated the "regenerate and diff" reproducibility check.
   const NOTARY_SEED = Buffer.alloc(32, 0x4e); // 'N'
-  const { signer: notary, publicKey: notaryPub } = ed25519FromSeed(NOTARY_SEED, 'did:nexifuse:notary/demo#key-1');
-  dep.resolver.registerKey('did:nexifuse:notary/demo', 'did:nexifuse:notary/demo#key-1', notaryPub, 'EdDSA');
+  const { signer: notary, publicKey: notaryPub } = ed25519FromSeed(NOTARY_SEED, 'did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529#key-1');
+  dep.resolver.registerKey('did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529', 'did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529#key-1', notaryPub, 'EdDSA');
 
   const seg = await dep.log.all();
   const entry = seg.find((e) => e.attId === attestation.id)!;

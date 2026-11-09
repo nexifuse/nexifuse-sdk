@@ -17,8 +17,8 @@ import {
 } from '../packages/sdk/src/index.js';
 
 const dep = createLocalDeployment();
-const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p1', role: 'PATIENT', kind: 'human', seed: 'p1' });
-const etl = dep.registerIdentity({ did: 'did:nexifuse:service/etl', role: 'LAB_TECHNICIAN', kind: 'service', seed: 'etl' });
+const patient = dep.registerIdentity({ did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3', role: 'PATIENT', kind: 'human', seed: 'p1' });
+const etl = dep.registerIdentity({ did: 'did:nxid:e9d882d5-bb52-5b08-a1ae-34ba1d0344b6', role: 'LAB_TECHNICIAN', kind: 'service', seed: 'etl' });
 
 const DRAWS = [1001, 1002, 1003, 1004, 1005];
 for (const drawId of DRAWS) {

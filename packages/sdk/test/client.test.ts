@@ -26,8 +26,8 @@ const clock = () => new Date(AT);
 
 async function setup(opts?: Parameters<typeof createLocalDeployment>[0]) {
   const dep = createLocalDeployment(opts);
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
   dep.putRecord({ drawId: 1, recordType: 'laboratory', ciphertext: 'ENC(1)' });
   const grant = await dep.issueGrant({
     patient, grantee: agent.did, drawId: 1, scope: ['Observation'], purpose: ['treatment'],
@@ -247,15 +247,15 @@ test('a receipt from the client verifies under a bare, independent verifier', as
 // --- createLocalDeployment branches ----------------------------------------------
 
 test('identities are deterministic from a seed and random without one', async () => {
-  const a = createLocalDeployment().registerIdentity({ did: 'did:nexifuse:agent/x', role: 'AGENT', kind: 'agent', seed: 's' });
-  const b = createLocalDeployment().registerIdentity({ did: 'did:nexifuse:agent/x', role: 'AGENT', kind: 'agent', seed: 's' });
+  const a = createLocalDeployment().registerIdentity({ did: 'did:nxid:1a16720d-f213-5d9c-ad2b-18a1d1eefb13', role: 'AGENT', kind: 'agent', seed: 's' });
+  const b = createLocalDeployment().registerIdentity({ did: 'did:nxid:1a16720d-f213-5d9c-ad2b-18a1d1eefb13', role: 'AGENT', kind: 'agent', seed: 's' });
   const pem = async (dep: any, kid: string) => (await dep.resolveKey?.(kid))?.export({ type: 'spki', format: 'pem' });
   assert.equal(a.kid, b.kid, 'same seed should yield the same kid');
 
   const r1 = createLocalDeployment();
   const r2 = createLocalDeployment();
-  const k1 = await r1.resolver.resolveKey(r1.registerIdentity({ did: 'did:nexifuse:agent/r', role: 'AGENT', kind: 'agent' }).kid);
-  const k2 = await r2.resolver.resolveKey(r2.registerIdentity({ did: 'did:nexifuse:agent/r', role: 'AGENT', kind: 'agent' }).kid);
+  const k1 = await r1.resolver.resolveKey(r1.registerIdentity({ did: 'did:nxid:4d883348-ec9a-5072-8552-cf1c9119ceed', role: 'AGENT', kind: 'agent' }).kid);
+  const k2 = await r2.resolver.resolveKey(r2.registerIdentity({ did: 'did:nxid:4d883348-ec9a-5072-8552-cf1c9119ceed', role: 'AGENT', kind: 'agent' }).kid);
   assert.notDeepEqual(
     k1!.export({ type: 'spki', format: 'pem' }),
     k2!.export({ type: 'spki', format: 'pem' }),
@@ -287,8 +287,8 @@ test('a file-backed log persists across deployment instances', async () => {
 
 test('issueGrant honours an explicit method and issuedAt', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/q', role: 'PATIENT', kind: 'human', seed: 'q' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/q', role: 'AGENT', kind: 'agent', seed: 'qa' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:b7226191-a766-525a-b26c-305f8cf6ae52', role: 'PATIENT', kind: 'human', seed: 'q' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:6ae19059-4ab8-5393-a8b4-b79e82d1e021', role: 'AGENT', kind: 'agent', seed: 'qa' });
   const g = await dep.issueGrant({
     patient, grantee: agent.did, drawId: 7, scope: ['Observation'], purpose: ['treatment'],
     method: 'delegated', issuedAt: '2026-01-01T00:00:00.000Z',

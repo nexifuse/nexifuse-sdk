@@ -17,7 +17,7 @@ import {
   type DidDocument,
 } from '../src/index.js';
 
-const DID = 'did:nexifuse:agent/a';
+const DID = 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816';
 const KID = `${DID}#key-1`;
 const { publicKey } = crypto.generateKeyPairSync('ed25519');
 const pem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
@@ -42,9 +42,9 @@ test('a kid with no fragment falls back to the first verification method', async
 test('an unknown DID or kid resolves to null, never a guess', async () => {
   const r = new InMemoryDidResolver();
   r.registerKey(DID, KID, publicKey, 'EdDSA');
-  assert.equal(await r.resolveKey('did:nexifuse:agent/nobody#key-1'), null);
-  assert.equal(await r.resolveKey('did:nexifuse:agent/nobody'), null);
-  assert.equal(await r.resolve('did:nexifuse:agent/nobody'), null);
+  assert.equal(await r.resolveKey('did:nxid:8af23f70-177e-50d4-a9af-7fe28455e9cc#key-1'), null);
+  assert.equal(await r.resolveKey('did:nxid:8af23f70-177e-50d4-a9af-7fe28455e9cc'), null);
+  assert.equal(await r.resolve('did:nxid:8af23f70-177e-50d4-a9af-7fe28455e9cc'), null);
 });
 
 test('resolve() returns the document with its verification methods', async () => {

@@ -46,7 +46,7 @@ function toV1(sealed: SealedRecord, contentHash?: string): SealedRecordV1 {
 // --- the property that motivated v2 ------------------------------------------------
 
 test('a low-entropy record cannot be guessed from the sealed record or its commitment', () => {
-  const { recipient } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const sealed = seal('positive', [recipient]);
   const stored = JSON.stringify(sealed);
   for (const guess of ['positive', 'negative', 'inconclusive']) {
@@ -60,15 +60,15 @@ test('a low-entropy record cannot be guessed from the sealed record or its commi
 });
 
 test('the same plaintext sealed twice gets unrelated commitments (receipts do not link)', () => {
-  const { recipient } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   assert.notEqual(seal('positive', [recipient]).contentCommit, seal('positive', [recipient]).contentCommit);
 });
 
 // --- open() checks the commitment ---------------------------------------------------
 
 test('every recipient opens and gets the stored commitment back', async () => {
-  const a = generateRsaRecipient('did:nexifuse:patient/p');
-  const b = generateX25519Recipient('did:nexifuse:user/doc');
+  const a = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const b = generateX25519Recipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
   const sealed = seal(Buffer.from('BP 150/95'), [a.recipient, b.recipient]);
   for (const d of [a.decryptor, b.decryptor]) {
     const { plaintext, contentCommit } = await openWithCommitment(sealed, d);
@@ -78,7 +78,7 @@ test('every recipient opens and gets the stored commitment back', async () => {
 });
 
 test('a rewritten commitment is rejected', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const sealed = seal('negative', [recipient]);
   const last = sealed.contentCommit.endsWith('0') ? '1' : '0';
   const forged = { ...sealed, contentCommit: sealed.contentCommit.slice(0, -1) + last };
@@ -86,7 +86,7 @@ test('a rewritten commitment is rejected', async () => {
 });
 
 test('a v2 record without a well-formed commitment fails closed', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const sealed = seal('x', [recipient]);
   for (const bad of [undefined, '', 'sha256:' + 'a'.repeat(64), 'kc:' + 'A'.repeat(64)]) {
     const rec = { ...sealed, contentCommit: bad } as unknown as SealedRecord;
@@ -95,14 +95,14 @@ test('a v2 record without a well-formed commitment fails closed', async () => {
 });
 
 test('an unknown schema fails closed', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const rec = { ...seal('x', [recipient]), schema: 'nexifuse.sealed/v9' } as unknown as SealedRecord;
   await assert.rejects(() => open(rec, decryptor), /unsupported sealed record schema/);
 });
 
 test('granting a recipient keeps the commitment, and the new recipient verifies it', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/p');
-  const doc = generateX25519Recipient('did:nexifuse:user/doc');
+  const owner = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const doc = generateX25519Recipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
   const sealed = seal('glucose 182', [owner.recipient]);
   const shared = await addRecipient(sealed, owner.decryptor, doc.recipient);
   assert.equal(shared.schema, SEALED_SCHEMA);
@@ -113,7 +113,7 @@ test('granting a recipient keeps the commitment, and the new recipient verifies 
 // --- v1 compatibility and upgrade ---------------------------------------------------
 
 test('v1 records still open, and their hash is still checked', async () => {
-  const { recipient, decryptor } = generateX25519Recipient('did:nexifuse:patient/p');
+  const { recipient, decryptor } = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const v2 = seal('HbA1c 7.1', [recipient]);
   const v1 = toV1(v2, sha256Ref('HbA1c 7.1'));
   assert.equal((await open(v1, decryptor)).toString(), 'HbA1c 7.1');
@@ -124,8 +124,8 @@ test('v1 records still open, and their hash is still checked', async () => {
 });
 
 test('upgradeSealed turns v1 into v2 without re-encrypting and drops the plaintext hash', async () => {
-  const a = generateRsaRecipient('did:nexifuse:patient/p');
-  const b = generateX25519Recipient('did:nexifuse:user/doc');
+  const a = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const b = generateX25519Recipient('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668');
   const v2 = seal('positive', [a.recipient, b.recipient]);
   const v1 = toV1(v2, sha256Ref('positive'));
   const up = await upgradeSealed(v1, a.decryptor);
@@ -139,7 +139,7 @@ test('upgradeSealed turns v1 into v2 without re-encrypting and drops the plainte
 });
 
 test('a record migrated from the legacy split layout upgrades too', async () => {
-  const owner = generateRsaRecipient('did:nexifuse:patient/p');
+  const owner = generateRsaRecipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
   const native = seal('legacy lab', [owner.recipient]);
   const migrated = sealedFromLegacyEnvelopes({
     encryptedData: native.ciphertext,
@@ -151,8 +151,8 @@ test('a record migrated from the legacy split layout upgrades too', async () => 
 });
 
 test('only a recipient can upgrade a record', async () => {
-  const owner = generateX25519Recipient('did:nexifuse:patient/p');
-  const stranger = generateX25519Recipient('did:nexifuse:user/x');
+  const owner = generateX25519Recipient('did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d');
+  const stranger = generateX25519Recipient('did:nxid:57dc4358-2894-52f3-917d-7fc93b0db9bd');
   const v1 = toV1(seal('x', [owner.recipient]));
   await assert.rejects(() => upgradeSealed(v1, stranger.decryptor), /not a recipient/);
 });
@@ -186,8 +186,8 @@ test('inputsCommitmentOf refuses short keys', () => {
 
 test('attest() accepts a keyed commitment and the receipt verifies', async () => {
   const dep = createLocalDeployment();
-  const patient = dep.registerIdentity({ did: 'did:nexifuse:patient/p', role: 'PATIENT', kind: 'human', seed: 'p' });
-  const agent = dep.registerIdentity({ did: 'did:nexifuse:agent/a', role: 'AGENT', kind: 'agent', seed: 'a' });
+  const patient = dep.registerIdentity({ did: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d', role: 'PATIENT', kind: 'human', seed: 'p' });
+  const agent = dep.registerIdentity({ did: 'did:nxid:aa045b9f-d433-5a08-9ec4-fc0fb0d60816', role: 'AGENT', kind: 'agent', seed: 'a' });
   dep.putRecord({ drawId: 3, recordType: 'laboratory', ciphertext: 'ENC(3)' });
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 3, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent);

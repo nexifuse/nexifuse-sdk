@@ -117,7 +117,7 @@ test('provisionRsaIdentity wraps a private key and VaultRsaSigner signs', async 
   const dir = new InMemoryDidKeyDirectory();
   const { row } = await provisionRsaIdentity({
     vault,
-    did: 'did:nexifuse:patient/p1',
+    did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3',
     userId: 'u1',
   });
   dir.put(row);
@@ -137,7 +137,7 @@ test('VaultRsaDecryptor opens a sealed record for the Vault-held DID', async () 
   const dir = new InMemoryDidKeyDirectory();
   const { row, publicKeyPem } = await provisionRsaIdentity({
     vault,
-    did: 'did:nexifuse:patient/p1',
+    did: 'did:nxid:f69670ba-8bfa-5275-a22d-dd54f8b0b2d3',
     userId: 'u1',
   });
   dir.put(row);
@@ -154,7 +154,7 @@ test('createVaultKeyAdapters wires resolver + encKeys + signer/decryptor', async
   const dir = new InMemoryDidKeyDirectory();
   const { row } = await provisionRsaIdentity({
     vault,
-    did: 'did:nexifuse:agent/a1',
+    did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131',
     userId: 'agent-1',
   });
   dir.put(row);

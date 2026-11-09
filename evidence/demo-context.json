@@ -1,33 +1,33 @@
 {
   "didDocs": [
     {
-      "id": "did:nexifuse:patient/demo",
+      "id": "did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0",
       "verificationMethod": [
         {
-          "id": "did:nexifuse:patient/demo#key-1",
-          "controller": "did:nexifuse:patient/demo",
+          "id": "did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0#key-1",
+          "controller": "did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0",
           "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAb8ufjJwQqAirUNYkvwzckWkp02DVuMSnSygcvkHcPb8=\n-----END PUBLIC KEY-----\n",
           "alg": "EdDSA"
         }
       ]
     },
     {
-      "id": "did:nexifuse:agent/demo",
+      "id": "did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
       "verificationMethod": [
         {
-          "id": "did:nexifuse:agent/demo#key-1",
-          "controller": "did:nexifuse:agent/demo",
+          "id": "did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6#key-1",
+          "controller": "did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
           "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAsM2XN4TX2PY9uLftZUl7XcVRhV4qCiCnXAPd99YVDNA=\n-----END PUBLIC KEY-----\n",
           "alg": "EdDSA"
         }
       ]
     },
     {
-      "id": "did:nexifuse:notary/demo",
+      "id": "did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529",
       "verificationMethod": [
         {
-          "id": "did:nexifuse:notary/demo#key-1",
-          "controller": "did:nexifuse:notary/demo",
+          "id": "did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529#key-1",
+          "controller": "did:nxid:00e8b10f-4bb5-5c10-878e-3e55bc3a9529",
           "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjkhuj7eUmduip4nGsWOdQJSVIzx54Or1Li6h/J27tz8=\n-----END PUBLIC KEY-----\n",
           "alg": "EdDSA"
         }
@@ -36,9 +36,9 @@
   ],
   "grants": [
     {
-      "grantRef": "draw:1423#did:nexifuse:agent/demo",
-      "subject": "did:nexifuse:patient/demo",
-      "grantee": "did:nexifuse:agent/demo",
+      "grantRef": "draw:1423#did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
+      "subject": "did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0",
+      "grantee": "did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
       "resource": {
         "drawId": 1423
       },
@@ -53,7 +53,7 @@
       "method": "patient-key",
       "issuedAt": "1970-01-01T00:00:00.000Z",
       "proof": {
-        "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpwYXRpZW50L2RlbW8ja2V5LTEiLCJ0eXAiOiJuZXhpZnVzZS1hdHRlc3QrandzIn0.eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvZGVtbyIsImdyYW50ZWUiOiJkaWQ6bmV4aWZ1c2U6YWdlbnQvZGVtbyIsImlzc3VlZEF0IjoiMTk3MC0wMS0wMVQwMDowMDowMC4wMDBaIiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJwdXJwb3NlIjpbInRyZWF0bWVudCJdLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE0MjN9LCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl19LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvZGVtbyJ9.hTb5jewX_7Zwz5uvz73mmr9jkPzzVdIfUdFrH4-pUSXkdcoAa0_NOFXNACuADxVHJMGPbATbcbCvS4sLxOPCDA"
+        "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpueGlkOmYxZGE1ZjFhLTE0YTctNWIxOS05NzEwLTA0ZTZjNzlmNmFjMCNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bnhpZDpjYTVjMjRhYy0yM2MzLTVmMWQtOTlhNy0xMTk1YmMzMDZlZDYiLCJncmFudGVlIjoiZGlkOm54aWQ6Y2E1YzI0YWMtMjNjMy01ZjFkLTk5YTctMTE5NWJjMzA2ZWQ2IiwiaXNzdWVkQXQiOiIxOTcwLTAxLTAxVDAwOjAwOjAwLjAwMFoiLCJtZXRob2QiOiJwYXRpZW50LWtleSIsInB1cnBvc2UiOlsidHJlYXRtZW50Il0sInJlc291cmNlIjp7ImRyYXdJZCI6MTQyM30sInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInN1YmplY3QiOiJkaWQ6bnhpZDpmMWRhNWYxYS0xNGE3LTViMTktOTcxMC0wNGU2Yzc5ZjZhYzAifQ.ANBl0ZJv8n_W0nMKCSZJGnxe7wwcFA290MFhFEw4hE4cl44bWe2bEHl4_2mUw7_3Z9TEb0Au84_bmp4tDun1Aw"
       }
     }
   ],
@@ -63,9 +63,9 @@
       "seq": 0,
       "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "attId": "att_01KT1GW9DR0000000000000000",
-      "coreHash": "sha256:f2a88db8e69c16bb4b60e759ed22affe7b0f6cbd26a368ab21575cfd1da740d7",
-      "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9kZW1vI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2RlbW8iLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiY29uc2VudCI6eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvZGVtbyIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSMDAwMDAwMDAwMDAwMDAwMCIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNDIzLCJmaGlyIjpbIk9ic2VydmF0aW9uIl19LCJzY2hlbWEiOiJuZXhpZnVzZS5hdHRlc3QvdjEiLCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl0sIm1pbmltdW1OZWNlc3NhcnkiOnRydWV9LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvZGVtbyIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9._CR4Nix17hdYzSUM3IuQ5vYJesPoUTIXTBP6zJGjWBLa1K4L6OQdXHb2d3-aG43TRhklMhXtRBOr6Vusy3ZoCg",
-      "entryHash": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846"
+      "coreHash": "sha256:f3b452fac75586c2027df3104689d40665c9f3f2ce84a1af5540734da89b4a9b",
+      "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpueGlkOmNhNWMyNGFjLTIzYzMtNWYxZC05OWE3LTExOTViYzMwNmVkNiNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm54aWQ6Y2E1YzI0YWMtMjNjMy01ZjFkLTk5YTctMTE5NWJjMzA2ZWQ2Iiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE0MjMjZGlkOm54aWQ6Y2E1YzI0YWMtMjNjMy01ZjFkLTk5YTctMTE5NWJjMzA2ZWQ2IiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFIwMDAwMDAwMDAwMDAwMDAwIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE0MjMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bnhpZDpmMWRhNWYxYS0xNGE3LTViMTktOTcxMC0wNGU2Yzc5ZjZhYzAiLCJ0aW1lIjp7ImV4cGlyZXNBdCI6IjIwMjYtMDYtMDFUMTM6MDA6MDMuMDAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sInR5cGUiOiJhY2Nlc3MifQ.hO6FRNU9uyxEqVh_VJZqhJp6_AfwwKibAu-IC7I28INqBbYAkox79MrO_eDYxmlkaePfc0hG-aOrFS1_CP6IBw",
+      "entryHash": "sha256:0e4b4c719438c40e136425703b4d4e607b56d226bf64d320cb32a0b7de8b935b"
     }
   ]
 }

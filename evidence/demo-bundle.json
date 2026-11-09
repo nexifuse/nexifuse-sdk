@@ -1,9 +1,9 @@
 {
   "schema": "nexifuse.evidence/v1",
   "source": {
-    "commit": "unknown",
+    "commit": "1751b99697e22ce2c6bc5b2a546c3c72cf6ca0a3",
     "repo": "nexifuse-sdk",
-    "generatedAt": "2026-06-01T12:00:03.000Z"
+    "generatedAt": "2026-11-07T14:49:20.000Z"
   },
   "contract": {
     "network": "signed-notary"
@@ -13,11 +13,11 @@
     "id": "att_01KT1GW9DR0000000000000000",
     "type": "access",
     "actor": {
-      "did": "did:nexifuse:agent/demo",
+      "did": "did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
       "kind": "agent",
       "role": "AGENT"
     },
-    "subject": "did:nexifuse:patient/demo",
+    "subject": "did:nxid:f1da5f1a-14a7-5b19-9710-04e6c79f6ac0",
     "resource": {
       "drawId": 1423,
       "fhir": [
@@ -27,7 +27,7 @@
     "action": "read",
     "purpose": "treatment",
     "consent": {
-      "grantRef": "draw:1423#did:nexifuse:agent/demo",
+      "grantRef": "draw:1423#did:nxid:ca5c24ac-23c3-5f1d-99a7-1195bc306ed6",
       "method": "patient-key",
       "verifiedAt": "2026-06-01T12:00:03.000Z"
     },
@@ -55,34 +55,34 @@
       "expiresAt": "2026-06-01T13:00:03.000Z"
     },
     "proof": {
-      "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTphZ2VudC9kZW1vI2tleS0xIiwidHlwIjoibmV4aWZ1c2UtYXR0ZXN0K2p3cyJ9.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm5leGlmdXNlOmFnZW50L2RlbW8iLCJraW5kIjoiYWdlbnQiLCJyb2xlIjoiQUdFTlQifSwiY29uc2VudCI6eyJncmFudFJlZiI6ImRyYXc6MTQyMyNkaWQ6bmV4aWZ1c2U6YWdlbnQvZGVtbyIsIm1ldGhvZCI6InBhdGllbnQta2V5IiwidmVyaWZpZWRBdCI6IjIwMjYtMDYtMDFUMTI6MDA6MDMuMDAwWiJ9LCJpZCI6ImF0dF8wMUtUMUdXOURSMDAwMDAwMDAwMDAwMDAwMCIsInBvbGljeSI6eyJkZWNpc2lvbiI6InBlcm1pdCIsImlkIjoicG9sLmRlZmF1bHQiLCJvYmxpZ2F0aW9ucyI6W3siZnVsZmlsbGVkIjp0cnVlLCJpZCI6Im9ibC5taW4tbmVjZXNzYXJ5Iiwibm90ZSI6ImFjY2VzcyBsaW1pdGVkIHRvIG1pbmltdW0tbmVjZXNzYXJ5IHNjb3BlIn1dLCJ2ZXJzaW9uIjoiMyJ9LCJwdXJwb3NlIjoidHJlYXRtZW50IiwicmVzb3VyY2UiOnsiZHJhd0lkIjoxNDIzLCJmaGlyIjpbIk9ic2VydmF0aW9uIl19LCJzY2hlbWEiOiJuZXhpZnVzZS5hdHRlc3QvdjEiLCJzY29wZSI6eyJmaGlyIjpbIk9ic2VydmF0aW9uIl0sIm1pbmltdW1OZWNlc3NhcnkiOnRydWV9LCJzdWJqZWN0IjoiZGlkOm5leGlmdXNlOnBhdGllbnQvZGVtbyIsInRpbWUiOnsiZXhwaXJlc0F0IjoiMjAyNi0wNi0wMVQxMzowMDowMy4wMDBaIiwiaXNzdWVkQXQiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoiLCJub3RCZWZvcmUiOiIyMDI2LTA2LTAxVDEyOjAwOjAzLjAwMFoifSwidHlwZSI6ImFjY2VzcyJ9._CR4Nix17hdYzSUM3IuQ5vYJesPoUTIXTBP6zJGjWBLa1K4L6OQdXHb2d3-aG43TRhklMhXtRBOr6Vusy3ZoCg",
+      "actorSig": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpueGlkOmNhNWMyNGFjLTIzYzMtNWYxZC05OWE3LTExOTViYzMwNmVkNiNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.eyJhY3Rpb24iOiJyZWFkIiwiYWN0b3IiOnsiZGlkIjoiZGlkOm54aWQ6Y2E1YzI0YWMtMjNjMy01ZjFkLTk5YTctMTE5NWJjMzA2ZWQ2Iiwia2luZCI6ImFnZW50Iiwicm9sZSI6IkFHRU5UIn0sImNvbnNlbnQiOnsiZ3JhbnRSZWYiOiJkcmF3OjE0MjMjZGlkOm54aWQ6Y2E1YzI0YWMtMjNjMy01ZjFkLTk5YTctMTE5NWJjMzA2ZWQ2IiwibWV0aG9kIjoicGF0aWVudC1rZXkiLCJ2ZXJpZmllZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sImlkIjoiYXR0XzAxS1QxR1c5RFIwMDAwMDAwMDAwMDAwMDAwIiwicG9saWN5Ijp7ImRlY2lzaW9uIjoicGVybWl0IiwiaWQiOiJwb2wuZGVmYXVsdCIsIm9ibGlnYXRpb25zIjpbeyJmdWxmaWxsZWQiOnRydWUsImlkIjoib2JsLm1pbi1uZWNlc3NhcnkiLCJub3RlIjoiYWNjZXNzIGxpbWl0ZWQgdG8gbWluaW11bS1uZWNlc3Nhcnkgc2NvcGUifV0sInZlcnNpb24iOiIzIn0sInB1cnBvc2UiOiJ0cmVhdG1lbnQiLCJyZXNvdXJjZSI6eyJkcmF3SWQiOjE0MjMsImZoaXIiOlsiT2JzZXJ2YXRpb24iXX0sInNjaGVtYSI6Im5leGlmdXNlLmF0dGVzdC92MSIsInNjb3BlIjp7ImZoaXIiOlsiT2JzZXJ2YXRpb24iXSwibWluaW11bU5lY2Vzc2FyeSI6dHJ1ZX0sInN1YmplY3QiOiJkaWQ6bnhpZDpmMWRhNWYxYS0xNGE3LTViMTktOTcxMC0wNGU2Yzc5ZjZhYzAiLCJ0aW1lIjp7ImV4cGlyZXNBdCI6IjIwMjYtMDYtMDFUMTM6MDA6MDMuMDAwWiIsImlzc3VlZEF0IjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIiwibm90QmVmb3JlIjoiMjAyNi0wNi0wMVQxMjowMDowMy4wMDBaIn0sInR5cGUiOiJhY2Nlc3MifQ.hO6FRNU9uyxEqVh_VJZqhJp6_AfwwKibAu-IC7I28INqBbYAkox79MrO_eDYxmlkaePfc0hG-aOrFS1_CP6IBw",
       "log": {
         "logId": "hub-local",
         "seq": 0,
         "prevHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-        "entryHash": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846"
+        "entryHash": "sha256:0e4b4c719438c40e136425703b4d4e607b56d226bf64d320cb32a0b7de8b935b"
       },
       "anchor": {
         "network": "signed-notary",
-        "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
-        "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1WlhocFpuVnpaVHB1YjNSaGNua3ZaR1Z0YnlOclpYa3RNU0lzSW5SNWNDSTZJbTVsZUdsbWRYTmxMV0YwZEdWemRDdHFkM01pZlEuYzJoaE1qVTJPbUkxT1dSaFptWmxObVl3TURabU5EazBOR1EzTm1Sa1lXVTNaVGs0WXpSaFlUTTNaVFJqTWpBMU5UYzFOV1ZtTURoaE9EY3hZbVZpT1Roak5qRmtPR1kuYTA3ZUlzSkpvU0tjNXNUdmZKUkFQZmRfTDlRTDB6QkEzRDdZcEJJbGFlcTNFVUVaVEpGZUxSOTJPdHJ3SDF6bFB4eVpvenh2M0djMkVkRnRRN1dwQ3ciLCJwcm9vZiI6eyJpbmRleCI6MCwibGVhZiI6InNoYTI1NjpkNDA3OTNiMzc2NDI2OGVhZTk2MzVlY2RiMjgwZjFiOGVjNDFkZmJlNGI3ZGQwZDJhOTc2MDI2MmZjMzZkODQ2Iiwic3RlcHMiOltdfX0"
+        "root": "sha256:4c8182b6ac94da90c4184df627adc0acb9eba18fa3603412c2660da8a3a70a57",
+        "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1ZUdsa09qQXdaVGhpTVRCbUxUUmlZalV0TldNeE1DMDROemhsTFRObE5UVmlZek5oT1RVeU9TTnJaWGt0TVNJc0luUjVjQ0k2SW01bGVHbG1kWE5sTFdGMGRHVnpkQ3RxZDNNaWZRLmMyaGhNalUyT2pSak9ERTRNbUkyWVdNNU5HUmhPVEJqTkRFNE5HUm1OakkzWVdSak1HRmpZamxsWW1FeE9HWmhNell3TXpReE1tTXlOall3WkdFNFlUTmhOekJoTlRjLmoyZzNScU5EUTZPcjl0Q1VoaWR4cnZkMHg4Umhra09NSDlrZmZ3anc4MGNwa1cxdEhhVGV0dWJlLXF5QUhpU3JQMTNzeHVQcjJ5QzlUQ3FTdXlXQkRnIiwicHJvb2YiOnsiaW5kZXgiOjAsImxlYWYiOiJzaGEyNTY6MGU0YjRjNzE5NDM4YzQwZTEzNjQyNTcwM2I0ZDRlNjA3YjU2ZDIyNmJmNjRkMzIwY2IzMmEwYjdkZThiOTM1YiIsInN0ZXBzIjpbXX19"
       }
     }
   },
   "merkle": {
     "algorithm": "sha256",
-    "leaf": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846",
-    "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
+    "leaf": "sha256:0e4b4c719438c40e136425703b4d4e607b56d226bf64d320cb32a0b7de8b935b",
+    "root": "sha256:4c8182b6ac94da90c4184df627adc0acb9eba18fa3603412c2660da8a3a70a57",
     "proof": {
       "index": 0,
-      "leaf": "sha256:d40793b3764268eae9635ecdb280f1b8ec41dfbe4b7dd0d2a9760262fc36d846",
+      "leaf": "sha256:0e4b4c719438c40e136425703b4d4e607b56d226bf64d320cb32a0b7de8b935b",
       "steps": []
     }
   },
   "anchor": {
     "network": "signed-notary",
-    "root": "sha256:b59daffe6f006f4944d76ddae7e98c4aa37e4c2055755ef08a871beb98c61d8f",
-    "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1WlhocFpuVnpaVHB1YjNSaGNua3ZaR1Z0YnlOclpYa3RNU0lzSW5SNWNDSTZJbTVsZUdsbWRYTmxMV0YwZEdWemRDdHFkM01pZlEuYzJoaE1qVTJPbUkxT1dSaFptWmxObVl3TURabU5EazBOR1EzTm1Sa1lXVTNaVGs0WXpSaFlUTTNaVFJqTWpBMU5UYzFOV1ZtTURoaE9EY3hZbVZpT1Roak5qRmtPR1kuYTA3ZUlzSkpvU0tjNXNUdmZKUkFQZmRfTDlRTDB6QkEzRDdZcEJJbGFlcTNFVUVaVEpGZUxSOTJPdHJ3SDF6bFB4eVpvenh2M0djMkVkRnRRN1dwQ3ciLCJwcm9vZiI6eyJpbmRleCI6MCwibGVhZiI6InNoYTI1NjpkNDA3OTNiMzc2NDI2OGVhZTk2MzVlY2RiMjgwZjFiOGVjNDFkZmJlNGI3ZGQwZDJhOTc2MDI2MmZjMzZkODQ2Iiwic3RlcHMiOltdfX0",
-    "txId": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpuZXhpZnVzZTpub3RhcnkvZGVtbyNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.c2hhMjU2OmI1OWRhZmZlNmYwMDZmNDk0NGQ3NmRkYWU3ZTk4YzRhYTM3ZTRjMjA1NTc1NWVmMDhhODcxYmViOThjNjFkOGY.a07eIsJJoSKc5sTvfJRAPfd_L9QL0zBA3D7YpBIlaeq3EUEZTJFeLR92OtrwH1zlPxyZozxv3Gc2EdFtQ7WpCw"
+    "root": "sha256:4c8182b6ac94da90c4184df627adc0acb9eba18fa3603412c2660da8a3a70a57",
+    "inclusion": "eyJuZXR3b3JrIjoic2lnbmVkLW5vdGFyeSIsInR4UmVmIjoiZXlKaGJHY2lPaUpGWkVSVFFTSXNJbXRwWkNJNkltUnBaRHB1ZUdsa09qQXdaVGhpTVRCbUxUUmlZalV0TldNeE1DMDROemhsTFRObE5UVmlZek5oT1RVeU9TTnJaWGt0TVNJc0luUjVjQ0k2SW01bGVHbG1kWE5sTFdGMGRHVnpkQ3RxZDNNaWZRLmMyaGhNalUyT2pSak9ERTRNbUkyWVdNNU5HUmhPVEJqTkRFNE5HUm1OakkzWVdSak1HRmpZamxsWW1FeE9HWmhNell3TXpReE1tTXlOall3WkdFNFlUTmhOekJoTlRjLmoyZzNScU5EUTZPcjl0Q1VoaWR4cnZkMHg4Umhra09NSDlrZmZ3anc4MGNwa1cxdEhhVGV0dWJlLXF5QUhpU3JQMTNzeHVQcjJ5QzlUQ3FTdXlXQkRnIiwicHJvb2YiOnsiaW5kZXgiOjAsImxlYWYiOiJzaGEyNTY6MGU0YjRjNzE5NDM4YzQwZTEzNjQyNTcwM2I0ZDRlNjA3YjU2ZDIyNmJmNjRkMzIwY2IzMmEwYjdkZThiOTM1YiIsInN0ZXBzIjpbXX19",
+    "txId": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDpueGlkOjAwZThiMTBmLTRiYjUtNWMxMC04NzhlLTNlNTViYzNhOTUyOSNrZXktMSIsInR5cCI6Im5leGlmdXNlLWF0dGVzdCtqd3MifQ.c2hhMjU2OjRjODE4MmI2YWM5NGRhOTBjNDE4NGRmNjI3YWRjMGFjYjllYmExOGZhMzYwMzQxMmMyNjYwZGE4YTNhNzBhNTc.j2g3RqNDQ6Or9tCUhidxrvd0x8RhkkOMH9kffwjw80cpkW1tHaTetube-qyAHiSrP13sxuPr2yC9TCqSuyWBDg"
   }
 }
