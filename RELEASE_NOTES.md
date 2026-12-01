@@ -23,7 +23,8 @@ Apache License 2.0.
   alone does not make a system compliant with HIPAA or the EU AI Act.
 - The CLI and MCP server do not connect to a production Hub.
 - On-chain anchoring is an interface: the submitter, the anchoring contract and its
-  proving configuration are not included.
+  proving configuration are not included. The default Midnight endpoints are served by
+  Blockfrost and need your own project id (`blockfrostProjectId`).
 - Bundled stores are in-memory or single-writer files. Database adapters and an
   authenticated HTTP router are planned.
 - Demo keys are public. A passing demo check does not establish that a real issuer is

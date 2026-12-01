@@ -859,8 +859,8 @@
     {
       "type": "library",
       "name": "@eslint/config-array",
-      "version": "0.23.5",
-      "purl": "pkg:npm/%40eslint/config-array@0.23.5",
+      "version": "0.23.7",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "scope": "optional",
       "licenses": [
         {
@@ -1189,6 +1189,18 @@
       "licenses": [
         {
           "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "BlueOak-1.0.0"
         }
       ]
     },
@@ -1627,8 +1639,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/eslint-plugin",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/eslint-plugin@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/eslint-plugin@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1639,8 +1651,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/parser",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/parser@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/parser@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1651,8 +1663,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/project-service",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/project-service@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/project-service@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1663,8 +1675,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/scope-manager",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/scope-manager@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/scope-manager@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1675,8 +1687,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/tsconfig-utils",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/tsconfig-utils@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/tsconfig-utils@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1687,8 +1699,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/type-utils",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/type-utils@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/type-utils@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1699,8 +1711,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/types",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/types@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/types@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1711,8 +1723,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/typescript-estree",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/typescript-estree@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/typescript-estree@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1723,8 +1735,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/utils",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/utils@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/utils@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -1735,8 +1747,8 @@
     {
       "type": "library",
       "name": "@typescript-eslint/visitor-keys",
-      "version": "8.72.1",
-      "purl": "pkg:npm/%40typescript-eslint/visitor-keys@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/%40typescript-eslint/visitor-keys@8.74.0",
       "scope": "optional",
       "licenses": [
         {
@@ -2059,8 +2071,8 @@
     {
       "type": "library",
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "version": "7.1.2",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "scope": "optional",
       "licenses": [
         {
@@ -2299,8 +2311,8 @@
     {
       "type": "library",
       "name": "eslint",
-      "version": "10.14.0",
-      "purl": "pkg:npm/eslint@10.14.0",
+      "version": "10.16.0",
+      "purl": "pkg:npm/eslint@10.16.0",
       "scope": "optional",
       "licenses": [
         {
@@ -2743,8 +2755,8 @@
     {
       "type": "library",
       "name": "glob",
-      "version": "13.0.6",
-      "purl": "pkg:npm/glob@13.0.6",
+      "version": "14.0.7",
+      "purl": "pkg:npm/glob@14.0.7",
       "scope": "optional",
       "licenses": [
         {
@@ -2875,8 +2887,8 @@
     {
       "type": "library",
       "name": "ignore",
-      "version": "7.0.14",
-      "purl": "pkg:npm/ignore@7.0.14",
+      "version": "7.0.17",
+      "purl": "pkg:npm/ignore@7.0.17",
       "scope": "optional",
       "licenses": [
         {
@@ -3199,8 +3211,8 @@
     {
       "type": "library",
       "name": "lru-cache",
-      "version": "11.5.3",
-      "purl": "pkg:npm/lru-cache@11.5.3",
+      "version": "11.5.4",
+      "purl": "pkg:npm/lru-cache@11.5.4",
       "scope": "optional",
       "licenses": [
         {
@@ -3313,6 +3325,18 @@
       "licenses": [
         {
           "expression": "ISC"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "minimatch",
+      "version": "11.0.10",
+      "purl": "pkg:npm/minimatch@11.0.10",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "BlueOak-1.0.0"
         }
       ]
     },
@@ -3607,8 +3631,8 @@
     {
       "type": "library",
       "name": "path-scurry",
-      "version": "2.0.2",
-      "purl": "pkg:npm/path-scurry@2.0.2",
+      "version": "3.0.3",
+      "purl": "pkg:npm/path-scurry@3.0.3",
       "scope": "optional",
       "licenses": [
         {
@@ -4327,8 +4351,8 @@
     {
       "type": "library",
       "name": "typescript-eslint",
-      "version": "8.72.1",
-      "purl": "pkg:npm/typescript-eslint@8.72.1",
+      "version": "8.74.0",
+      "purl": "pkg:npm/typescript-eslint@8.74.0",
       "scope": "optional",
       "licenses": [
         {

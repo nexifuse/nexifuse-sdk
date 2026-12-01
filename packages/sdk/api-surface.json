@@ -1111,6 +1111,7 @@
     "arkhiaApiKey?: string | undefined",
     "arkhiaBaseUrl?: string | undefined",
     "arkhiaNetwork?: ArkhiaZkPaasNetwork | undefined",
+    "blockfrostProjectId?: string | undefined",
     "indexer?: string | undefined",
     "indexerWS?: string",
     "network: MidnightNetwork",

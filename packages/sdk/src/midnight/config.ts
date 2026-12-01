@@ -49,17 +49,19 @@ export const DEFAULT_ARKHIA_BASE = 'https://starter.arkhia.io';
 /** Local proof-server bind used only when a project *explicitly* opts into local proving. */
 export const LOCAL_PROOF_SERVER = 'http://127.0.0.1:6300';
 
-const MAINNET = {
-  indexer: 'https://indexer.mainnet.midnight.network/api/v4/graphql',
-  indexerWS: 'wss://indexer.mainnet.midnight.network/api/v4/graphql/ws',
-  node: (rpcApiKey: string) => `https://rpc.mainnet.midnight.foundation/v1/${rpcApiKey}`,
-} as const;
+function blockfrostEndpoints(network: 'mainnet' | 'preprod', projectId: string) {
+  const query = `?project_id=${encodeURIComponent(projectId)}`;
+  return {
+    indexer: `https://midnight-${network}.blockfrost.io/api/v0${query}`,
+    indexerWS: `wss://midnight-${network}.blockfrost.io/api/v0/ws${query}`,
+    node: `https://rpc.midnight-${network}.blockfrost.io${query}`,
+  };
+}
 
-const PREPROD = {
-  indexer: 'https://indexer.preprod.midnight.network/api/v3/graphql',
-  indexerWS: 'wss://indexer.preprod.midnight.network/api/v3/graphql/ws',
-  node: 'https://rpc.preprod.midnight.network',
-} as const;
+function setting(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
 
 /**
  * Map a Midnight network id onto the Arkhia ZkPaaS path segment.
@@ -100,8 +102,8 @@ export type ArkhiaBatchProveItem = {
 
 /**
  * Input to `resolveMidnightEndpoints`. Set `proofServer` or `arkhiaApiKey`, or resolution
- * throws. Unset indexer and node URLs default to the mainnet endpoints for `mainnet` and to
- * the preprod endpoints for every other network.
+ * throws. Unset indexer and node URLs default to Blockfrost, which needs
+ * `blockfrostProjectId`: mainnet for `mainnet`, and preprod for every other network.
  */
 export interface ResolveMidnightEndpointsInput {
   network: MidnightNetwork;
@@ -115,7 +117,16 @@ export interface ResolveMidnightEndpointsInput {
   arkhiaBaseUrl?: string | undefined;
   /** Override Arkhia path segment; defaults via {@link arkhiaNetworkFor}. */
   arkhiaNetwork?: ArkhiaZkPaasNetwork | undefined;
-  /** Required for mainnet RPC when `node` is not overridden. */
+  /**
+   * Blockfrost project id for the chosen network. Required unless `indexer`, `indexerWS`
+   * and `node` (or, on mainnet, `rpcApiKey`) are all set. It becomes part of the default
+   * URLs: keep them out of logs and browser code.
+   */
+  blockfrostProjectId?: string | undefined;
+  /**
+   * Legacy: key for the `rpc.mainnet.midnight.foundation` node, used on mainnet when `node`
+   * is unset. Leave it unset to use Blockfrost, or pass a full URL as `node`.
+   */
   rpcApiKey?: string | undefined;
   indexer?: string | undefined;
   indexerWS?: string;
@@ -131,28 +142,22 @@ export interface ResolveMidnightEndpointsInput {
  */
 export function resolveMidnightEndpoints(input: ResolveMidnightEndpointsInput): MidnightEndpoints {
   const network = input.network;
-  if (network === 'mainnet' && !input.node && !input.rpcApiKey) {
-    // The mainnet RPC URL carries the key; without one it would only fail later, at the node.
-    throw new Error('mainnet needs rpcApiKey, or an explicit node URL');
+  const projectId = setting(input.blockfrostProjectId) ?? '';
+  const indexer = setting(input.indexer);
+  const indexerWS = setting(input.indexerWS);
+  const rpcApiKey = network === 'mainnet' ? setting(input.rpcApiKey) : undefined;
+  const node = setting(input.node) ?? (rpcApiKey ? `https://rpc.mainnet.midnight.foundation/v1/${rpcApiKey}` : undefined);
+  if (!projectId && !(indexer && indexerWS && node)) {
+    // Blockfrost rejects requests without a project id; fail here rather than at first use.
+    throw new Error(`${network} needs blockfrostProjectId, or explicit indexer, indexerWS and node URLs`);
   }
-  const defaults =
-    network === 'mainnet'
-      ? {
-          indexer: MAINNET.indexer,
-          indexerWS: MAINNET.indexerWS,
-          node: MAINNET.node(input.rpcApiKey ?? ''),
-        }
-      : {
-          indexer: PREPROD.indexer,
-          indexerWS: PREPROD.indexerWS,
-          node: PREPROD.node,
-        };
+  const defaults = blockfrostEndpoints(network === 'mainnet' ? 'mainnet' : 'preprod', projectId);
 
   return {
     network,
-    indexer: input.indexer ?? defaults.indexer,
-    indexerWS: input.indexerWS ?? defaults.indexerWS,
-    node: input.node ?? defaults.node,
+    indexer: indexer ?? defaults.indexer,
+    indexerWS: indexerWS ?? defaults.indexerWS,
+    node: node ?? defaults.node,
     proofServer: resolveProofServer(input),
   };
 }

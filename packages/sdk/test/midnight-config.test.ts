@@ -64,28 +64,50 @@ test('resolveMidnightEndpoints wires preprod indexer + Arkhia proof server', () 
   const ep = resolveMidnightEndpoints({
     network: 'preprod',
     arkhiaApiKey: 'pk_test',
+    blockfrostProjectId: 'preprod_id',
   });
   assert.equal(ep.network, 'preprod');
-  assert.match(ep.indexer, /indexer\.preprod\.midnight/);
+  assert.equal(ep.indexer, 'https://midnight-preprod.blockfrost.io/api/v0?project_id=preprod_id');
+  assert.equal(ep.indexerWS, 'wss://midnight-preprod.blockfrost.io/api/v0/ws?project_id=preprod_id');
+  assert.equal(ep.node, 'https://rpc.midnight-preprod.blockfrost.io?project_id=preprod_id');
   assert.equal(ep.proofServer, `${DEFAULT_ARKHIA_BASE}/midnight/zkpaas/testnet/pk_test`);
 });
 
-test('resolveMidnightEndpoints wires mainnet RPC with rpcApiKey', () => {
+test('resolveMidnightEndpoints wires mainnet indexer + RPC with blockfrostProjectId', () => {
   const ep = resolveMidnightEndpoints({
     network: 'mainnet',
-    rpcApiKey: 'mk_live',
+    blockfrostProjectId: ' main&id ',
     proofServer: 'https://starter.arkhia.io/midnight/zkpaas/mainnet/pk_main',
   });
-  assert.equal(ep.node, 'https://rpc.mainnet.midnight.foundation/v1/mk_live');
-  assert.match(ep.indexer, /indexer\.mainnet\.midnight/);
+  // trimmed, and escaped so it cannot add query parameters
+  assert.equal(ep.indexer, 'https://midnight-mainnet.blockfrost.io/api/v0?project_id=main%26id');
+  assert.equal(ep.indexerWS, 'wss://midnight-mainnet.blockfrost.io/api/v0/ws?project_id=main%26id');
+  assert.equal(ep.node, 'https://rpc.midnight-mainnet.blockfrost.io?project_id=main%26id');
   assert.match(ep.proofServer, /\/mainnet\/pk_main$/);
 });
 
-test('mainnet without an RPC key or node URL fails at resolution, not at the node', () => {
-  const proofServer = 'https://starter.arkhia.io/midnight/zkpaas/mainnet/pk_main';
-  assert.throws(() => resolveMidnightEndpoints({ network: 'mainnet', proofServer }), /mainnet needs rpcApiKey/);
-  const own = resolveMidnightEndpoints({ network: 'mainnet', proofServer, node: 'https://rpc.example/v1' });
-  assert.equal(own.node, 'https://rpc.example/v1');
+test('the legacy rpcApiKey still selects its mainnet node, but does not cover the indexer', () => {
+  const input = { network: 'mainnet', proofServer: 'https://proof.example', rpcApiKey: 'mk_live' } as const;
+  assert.throws(() => resolveMidnightEndpoints(input), /mainnet needs blockfrostProjectId/);
+  const ep = resolveMidnightEndpoints({ ...input, blockfrostProjectId: 'main_id' });
+  assert.equal(ep.node, 'https://rpc.mainnet.midnight.foundation/v1/mk_live');
+  assert.equal(ep.indexer, 'https://midnight-mainnet.blockfrost.io/api/v0?project_id=main_id');
+  const own = resolveMidnightEndpoints({ ...input, indexer: 'https://indexer.example', indexerWS: 'wss://indexer.example/ws' });
+  assert.equal(own.node, 'https://rpc.mainnet.midnight.foundation/v1/mk_live');
+});
+
+test('a missing Blockfrost project id fails at resolution unless every URL is set', () => {
+  const proofServer = 'https://proof.example';
+  const own = { indexer: 'https://indexer.example', indexerWS: 'wss://indexer.example/ws', node: 'https://rpc.example/v1' };
+  for (const network of ['mainnet', 'preprod'] as const) {
+    const needsId = new RegExp(`${network} needs blockfrostProjectId`);
+    assert.throws(() => resolveMidnightEndpoints({ network, proofServer }), needsId);
+    assert.throws(() => resolveMidnightEndpoints({ network, proofServer, blockfrostProjectId: ' ' }), needsId);
+    for (const missing of ['indexer', 'indexerWS', 'node'] as const) {
+      assert.throws(() => resolveMidnightEndpoints({ network, proofServer, ...own, [missing]: '' }), needsId);
+    }
+    assert.deepEqual(resolveMidnightEndpoints({ network, proofServer, ...own }), { network, proofServer, ...own });
+  }
 });
 
 test('proofServerFromEnv reads ARKHIA_API_KEY and MIDNIGHT_PROOF_SERVER', () => {
