@@ -129,6 +129,8 @@ def main() -> int:
             "allow_unsigned_grants": cctx.get("allowUnsignedGrants", False),
             "require_anchor": cctx.get("requireAnchor", False),
             "clock_skew_seconds": cctx.get("clockSkewSeconds", 60),
+            "authorized_reviewers": set(cctx["authorizedReviewers"]) if "authorizedReviewers" in cctx else None,
+            "approval_max_age_seconds": cctx.get("approvalMaxAgeSeconds"),
         }
         verdict = verify(c["attestation"], ctx)
 

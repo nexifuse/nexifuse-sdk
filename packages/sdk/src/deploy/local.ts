@@ -10,6 +10,7 @@ import {
 import { InMemoryPolicyRegistry, DEFAULT_POLICY, type Policy } from '../policy/policy.js';
 import { LocalRecordSource, TransportRecorder, type RecordHandle } from '../client/adapters.js';
 import { NexiFuse } from '../client/nexifuse.js';
+import { InMemoryApprovalNonceStore, type ApprovalNonceStore } from '../consent/approval.js';
 import {
   type Signer,
   LocalKeySigner,
@@ -82,6 +83,8 @@ export function createLocalDeployment(opts?: {
   logFile?: string;
   policyDoc?: Policy;
   logId?: string;
+  /** where used approvals are remembered; defaults to memory, shared by every client. */
+  approvalNonces?: ApprovalNonceStore;
 }): LocalDeployment {
   const policyDoc = opts?.policyDoc ?? DEFAULT_POLICY;
   const resolver = new InMemoryDidResolver();
@@ -94,6 +97,9 @@ export function createLocalDeployment(opts?: {
   const transport = new TransportRecorder();
 
   const signers = new Map<string, Signer>();
+  // One store for every client, so an approval used through one client is refused by the
+  // others. Clients here may run on fixed or past clocks, so it never forgets a key.
+  const approvalNonces = opts?.approvalNonces ?? new InMemoryApprovalNonceStore(() => new Date(0));
 
   const dep: LocalDeployment = {
     resolver,
@@ -146,6 +152,7 @@ export function createLocalDeployment(opts?: {
         policies,
         policyDoc,
         transport,
+        approvalNonces,
         ...(o?.clock ? { clock: o.clock } : {}),
         ...(o?.ulidRng ? { ulidRng: o.ulidRng } : {}),
       });

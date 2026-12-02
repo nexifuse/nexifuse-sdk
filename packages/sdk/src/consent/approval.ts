@@ -3,18 +3,20 @@ import type { Signer } from '../crypto/signer.js';
 import { canonicalBytes } from '../crypto/canonical.js';
 import { verifyCompact, decodeCompact } from '../crypto/jws.js';
 import type { DidResolver } from '../identity/did.js';
+import type { ActionVerb } from '../schema/attestation.js';
 
 /**
  * Signed approval evidence. A policy obligation that requires human review -
- * high-risk write approval, or a break-glass post-hoc review - is discharged ONLY
- * by a reviewer's SIGNATURE, never by a caller-supplied `fulfilled: true` flag.
+ * high-risk write approval, or a break-glass review - is discharged ONLY by a
+ * reviewer's SIGNATURE, never by a caller-supplied `fulfilled: true` flag.
  *
- * The approval names the obligation, the subject it concerns, an evidence reference
- * (a ticket / case id - NO PHI), a timestamp, and a nonce. It is signed by the reviewer's
- * key and BOUND INTO the attestation core, so the actor's own signature also covers it
- * and it cannot be swapped after issuance. It does not name the action or record, and no
- * nonce is checked for reuse yet, so one approval can discharge later actions on the
- * same subject (threat model T-26).
+ * An approval is narrow on purpose. It names the obligation, the subject, the ACTION and
+ * the RECORD (draw) it allows, the window it is valid in, an evidence reference (a ticket
+ * or case id - NO PHI) and a nonce. Services accept each approval once (by reviewer and
+ * nonce), so it cannot be replayed for another action, another record, later, or twice
+ * (threat model T-26).
+ * It is signed by the reviewer and BOUND INTO the attestation core, so the actor's own
+ * signature also covers it and it cannot be swapped after issuance.
  */
 export interface SignedApproval {
   /** the obligation id this approval discharges (e.g. "obl.breakglass-review"). */
@@ -23,11 +25,17 @@ export interface SignedApproval {
   reviewer: string;
   /** patient/subject DID this approval is about - must match the attestation subject. */
   subject: string;
+  /** the one action this approval allows - must match the attestation action. */
+  action: ActionVerb;
+  /** the one record (Midnight draw id) this approval allows - must match the attestation resource. */
+  drawId: number;
   /** pointer to the review record (ticket id, case ref). MUST NOT contain PHI. */
   evidenceRef: string;
-  /** RFC3339 time the reviewer approved. */
+  /** RFC3339 time the reviewer approved. The approval is not valid before it. */
   approvedAt: string;
-  /** unique per-approval value, covered by `sig`; not yet checked for reuse (T-26). */
+  /** RFC3339 time the approval stops being valid. Must be after `approvedAt`. */
+  expiresAt: string;
+  /** unique value per approval, covered by `sig`; services refuse a reviewer+nonce seen before. */
   nonce: string;
   /** compact JWS by the reviewer over the canonical approval body (minus sig). */
   sig: string;
@@ -52,8 +60,8 @@ export async function signApproval(body: ApprovalBody, reviewer: Signer): Promis
 }
 
 /**
- * What `verifyApproval` and `isObligationApproved` check an approval against. `now` defaults to
- * the current time and is used only when `maxAgeSeconds` is set.
+ * What `verifyApproval` and `isObligationApproved` check an approval against: the use it is
+ * being put to (obligation, subject, actor, action, record, time).
  */
 export interface ApprovalCheck {
   /** the obligation this approval must discharge. */
@@ -62,17 +70,31 @@ export interface ApprovalCheck {
   subject: string;
   /** the actor requesting access - a reviewer may not approve their own access. */
   actorDid: string;
+  /** the action being performed; the approval must name the same one. */
+  action: ActionVerb;
+  /** the record (draw id) acted on; the approval must name the same one. */
+  drawId: number;
+  /** when the approval is used: the attestation's issuedAt, or now at issuance. */
+  at: Date;
   /** if provided, only these reviewer DIDs are accepted as authorities. */
   authorizedReviewers?: Set<string>;
-  /** if provided, reject approvals older than this many seconds (freshness). */
+  /** tolerated clock difference at the edges of the validity window. Default 60. */
+  clockSkewSeconds?: number;
+  /** if provided, reject approvals older than this many seconds at `at`. */
   maxAgeSeconds?: number;
-  now?: Date;
+  /** if provided, reject approvals whose window (expiresAt - approvedAt) is longer. */
+  maxLifetimeSeconds?: number;
 }
 
+const ACTIONS: ReadonlySet<string> = new Set<ActionVerb>(['read', 'write', 'grant', 'revoke', 'derive']);
+const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const time = (s: unknown): number => (typeof s === 'string' && RFC3339.test(s) ? Date.parse(s) : Number.NaN);
+
 /**
- * Verify a single signed approval against what it is supposed to discharge.
+ * Verify a single signed approval against the use it is being put to.
  * Fails closed on any mismatch. Deterministic and offline: needs only the
- * reviewer's public key from the resolver.
+ * reviewer's public key from the resolver. It does not track reuse; services do
+ * that with an `ApprovalNonceStore`.
  */
 export async function verifyApproval(
   a: SignedApproval,
@@ -82,9 +104,31 @@ export async function verifyApproval(
   if (!a || typeof a.sig !== 'string' || a.sig.length === 0) return { ok: false, reason: 'approval is unsigned' };
   if (a.obligationId !== check.obligationId) return { ok: false, reason: `approval is for obligation ${a.obligationId}, not ${check.obligationId}` };
   if (a.subject !== check.subject) return { ok: false, reason: `approval subject ${a.subject} != attestation subject ${check.subject}` };
+  if (typeof a.action !== 'string' || !ACTIONS.has(a.action)) return { ok: false, reason: 'approval does not name a valid action' };
+  if (a.action !== check.action) return { ok: false, reason: `approval is for action ${a.action}, not ${check.action}` };
+  if (!Number.isSafeInteger(a.drawId)) return { ok: false, reason: 'approval does not name a record (drawId)' };
+  if (a.drawId !== check.drawId) return { ok: false, reason: `approval is for draw ${a.drawId}, not ${check.drawId}` };
+  if (typeof a.nonce !== 'string' || a.nonce.length === 0) return { ok: false, reason: 'approval has no nonce' };
   if (a.reviewer === check.actorDid) return { ok: false, reason: 'reviewer cannot approve their own access (self-approval)' };
   if (check.authorizedReviewers && !check.authorizedReviewers.has(a.reviewer)) {
     return { ok: false, reason: `reviewer ${a.reviewer} is not an authorized approver` };
+  }
+
+  const approvedAt = time(a.approvedAt);
+  const expiresAt = time(a.expiresAt);
+  if (Number.isNaN(approvedAt)) return { ok: false, reason: 'approval approvedAt is not a valid time' };
+  if (Number.isNaN(expiresAt)) return { ok: false, reason: 'approval expiresAt is not a valid time' };
+  if (expiresAt <= approvedAt) return { ok: false, reason: 'approval expiresAt must be after approvedAt' };
+  if (check.maxLifetimeSeconds !== undefined && expiresAt - approvedAt > check.maxLifetimeSeconds * 1000) {
+    return { ok: false, reason: `approval is valid for longer than ${check.maxLifetimeSeconds}s` };
+  }
+  const at = check.at.getTime();
+  const skew = (check.clockSkewSeconds ?? 60) * 1000;
+  if (Number.isNaN(at)) return { ok: false, reason: 'approval use time is not a valid time' };
+  if (at + skew < approvedAt) return { ok: false, reason: 'approval was used before it was given' };
+  if (at - skew > expiresAt) return { ok: false, reason: 'approval had expired when it was used' };
+  if (check.maxAgeSeconds !== undefined && at - approvedAt > check.maxAgeSeconds * 1000) {
+    return { ok: false, reason: 'approval is stale (outside freshness window)' };
   }
 
   let kid: string;
@@ -108,13 +152,6 @@ export async function verifyApproval(
   if (!key) return { ok: false, reason: `cannot resolve reviewer key ${kid}` };
   const v = verifyCompact(a.sig, key);
   if (!v.ok) return { ok: false, reason: v.reason ?? 'approval signature invalid' };
-
-  if (check.maxAgeSeconds !== undefined) {
-    const now = (check.now ?? new Date()).getTime();
-    const approvedAt = Date.parse(a.approvedAt);
-    if (Number.isNaN(approvedAt)) return { ok: false, reason: 'approval approvedAt is not a valid time' };
-    if (now - approvedAt > check.maxAgeSeconds * 1000) return { ok: false, reason: 'approval is stale (outside freshness window)' };
-  }
   return { ok: true };
 }
 
@@ -133,15 +170,53 @@ export async function isObligationApproved(
 }
 
 /**
+ * Remembers which approvals were used, so each is accepted once. `consume` must be atomic:
+ * of two concurrent calls with the same key, exactly one returns true. Services run in one
+ * process can use `InMemoryApprovalNonceStore`; several instances, or one that restarts,
+ * need a shared durable store (for example a database table with a unique key).
+ */
+export interface ApprovalNonceStore {
+  /** Marks `key` used until `expiresAt`. Returns false if it was already used. */
+  consume(key: string, expiresAt: string): boolean | Promise<boolean>;
+}
+
+/** Process-local `ApprovalNonceStore`. Forgets keys once their approval has expired. */
+export class InMemoryApprovalNonceStore implements ApprovalNonceStore {
+  readonly #used = new Map<string, number>();
+  readonly #clock: () => Date;
+  constructor(clock: () => Date = () => new Date()) {
+    this.#clock = clock;
+  }
+  consume(key: string, expiresAt: string): boolean {
+    const now = this.#clock().getTime();
+    // An entry is kept for a day past its expiry, more than any clock skew, then dropped.
+    for (const [k, until] of this.#used) if (until + 86_400_000 < now) this.#used.delete(k);
+    if (this.#used.has(key)) return false;
+    const until = Date.parse(expiresAt);
+    this.#used.set(key, Number.isNaN(until) ? Number.MAX_SAFE_INTEGER : until);
+    return true;
+  }
+}
+
+/** The key an approval is remembered by: its reviewer and nonce. */
+export function approvalNonceKey(a: Pick<SignedApproval, 'reviewer' | 'nonce'>): string {
+  return `${a.reviewer}\n${a.nonce}`;
+}
+
+/**
  * Options for `resolveDischargedObligations`. Each approval is checked against its own
  * `obligationId`; the remaining fields apply to every approval as in `ApprovalCheck`.
  */
 export interface ResolveApprovalsOpts {
   subject: string;
   actorDid: string;
+  action: ActionVerb;
+  drawId: number;
+  at: Date;
   authorizedReviewers?: Set<string>;
+  clockSkewSeconds?: number;
   maxAgeSeconds?: number;
-  now?: Date;
+  maxLifetimeSeconds?: number;
   /**
    * When the actor is the data subject performing a self-mutation (seal/grant/revoke
    * on their own record), the service may discharge `obl.human-approval` internally.
@@ -154,7 +229,8 @@ export interface ResolveApprovalsOpts {
  * Resolve which human-review obligations are discharged for issuance.
  * ONLY reviewer-signed evidence counts (plus an optional service-controlled
  * self-action discharge). Caller-supplied obligation id strings are never accepted.
- * Fail-closed: any invalid signed approval rejects the whole set.
+ * Fail-closed: any invalid signed approval rejects the whole set. This does not mark
+ * the approvals used; call `consumeApprovals` once the action is permitted.
  */
 export async function resolveDischargedObligations(
   signed: SignedApproval[] | undefined,
@@ -163,18 +239,26 @@ export async function resolveDischargedObligations(
 ): Promise<{ obligationIds: string[]; approvals: SignedApproval[] }> {
   const approvals: SignedApproval[] = [];
   const obligationIds: string[] = [];
+  const seen = new Set<string>();
   for (const a of signed ?? []) {
     const v = await verifyApproval(a, resolver, {
       obligationId: a.obligationId,
       subject: opts.subject,
       actorDid: opts.actorDid,
+      action: opts.action,
+      drawId: opts.drawId,
+      at: opts.at,
       ...(opts.authorizedReviewers ? { authorizedReviewers: opts.authorizedReviewers } : {}),
+      ...(opts.clockSkewSeconds !== undefined ? { clockSkewSeconds: opts.clockSkewSeconds } : {}),
       ...(opts.maxAgeSeconds !== undefined ? { maxAgeSeconds: opts.maxAgeSeconds } : {}),
-      ...(opts.now ? { now: opts.now } : {}),
+      ...(opts.maxLifetimeSeconds !== undefined ? { maxLifetimeSeconds: opts.maxLifetimeSeconds } : {}),
     });
     if (!v.ok) {
       throw new Error(`invalid signed approval for ${a.obligationId}: ${v.reason}`);
     }
+    const key = approvalNonceKey(a);
+    if (seen.has(key)) throw new Error(`invalid signed approval for ${a.obligationId}: the same approval was passed twice`);
+    seen.add(key);
     approvals.push(a);
     if (!obligationIds.includes(a.obligationId)) obligationIds.push(a.obligationId);
   }
@@ -182,4 +266,17 @@ export async function resolveDischargedObligations(
     obligationIds.push('obl.human-approval');
   }
   return { obligationIds, approvals };
+}
+
+/**
+ * Marks verified approvals used. Call it after the action is permitted and before it takes
+ * effect. Throws if any approval was used before; approvals marked before that one stay used,
+ * which fails closed.
+ */
+export async function consumeApprovals(approvals: SignedApproval[], store: ApprovalNonceStore): Promise<void> {
+  for (const a of approvals) {
+    if (!(await store.consume(approvalNonceKey(a), a.expiresAt))) {
+      throw new Error(`approval ${a.nonce} from ${a.reviewer} was already used`);
+    }
+  }
 }

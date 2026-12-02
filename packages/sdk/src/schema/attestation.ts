@@ -148,11 +148,20 @@ export interface ApprovalRef {
   reviewer: string;
   /** patient DID; must equal the attestation `subject`. */
   subject: string;
+  /** the one action approved; must equal the attestation `action`. */
+  action: ActionVerb;
+  /** the one record approved; must equal the attestation `resource.drawId`. */
+  drawId: number;
   /** pointer to the review record (ticket or case id); must not contain PHI. */
   evidenceRef: string;
-  /** RFC3339 time the reviewer approved. */
+  /** RFC3339 time the reviewer approved; the approval is not valid before it. */
   approvedAt: string;
-  /** per-approval value, covered by `sig`; `verify()` does not check it for reuse. */
+  /** RFC3339 end of the approval's validity; the receipt must be issued before it. */
+  expiresAt: string;
+  /**
+   * per-approval value, covered by `sig`. Issuing services accept each reviewer+nonce once;
+   * `verify()` sees one receipt at a time, so it cannot detect reuse across receipts.
+   */
   nonce: string;
   /** the reviewer's compact JWS over the canonical approval without `sig`. */
   sig: string;
@@ -367,7 +376,7 @@ export function validateShape(obj: unknown): ShapeIssue[] {
   if (a.approvals !== undefined) {
     if (!Array.isArray(a.approvals)) push('approvals', 'must be an array');
     else {
-      const APPROVAL_FIELDS = new Set(['obligationId', 'reviewer', 'subject', 'evidenceRef', 'approvedAt', 'nonce', 'sig']);
+      const APPROVAL_FIELDS = new Set(['obligationId', 'reviewer', 'subject', 'action', 'drawId', 'evidenceRef', 'approvedAt', 'expiresAt', 'nonce', 'sig']);
       Array.from(a.approvals as unknown[]).forEach((ap: any, i: number) => {
         const at = `approvals[${i}]`;
         if (typeof ap !== 'object' || ap === null) { push(at, 'required object'); return; }
@@ -375,6 +384,9 @@ export function validateShape(obj: unknown): ShapeIssue[] {
           if (typeof ap[f] !== 'string' || ap[f].length === 0) push(`${at}.${f}`, 'required non-empty string');
         }
         if (!isRfc3339(ap.approvedAt)) push(`${at}.approvedAt`, 'must be RFC3339');
+        if (!isRfc3339(ap.expiresAt)) push(`${at}.expiresAt`, 'must be RFC3339');
+        if (!VERBS.has(ap.action)) push(`${at}.action`, `must be one of ${[...VERBS].join('|')}`);
+        if (!Number.isSafeInteger(ap.drawId)) push(`${at}.drawId`, 'must be an integer');
         if (typeof ap.reviewer === 'string' && !ap.reviewer.startsWith('did:')) push(`${at}.reviewer`, 'must be a DID');
         // PHI hygiene: no fields beyond the fixed approval shape may appear.
         for (const k of Object.keys(ap)) {

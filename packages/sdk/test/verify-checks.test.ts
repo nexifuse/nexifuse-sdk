@@ -203,10 +203,16 @@ test('break-glass with no review obligation attached is refused, not treated as 
   assert.match(check(await verify(att, w.ctx({ logSegment })), 'scope')!.reason!, /break-glass consent failed/);
 });
 
-async function breakGlass(w: Awaited<ReturnType<typeof world>>, approvedAt = AT) {
+async function breakGlass(
+  w: Awaited<ReturnType<typeof world>>,
+  approvedAt = AT,
+  over: { expiresAt?: string; drawId?: number; action?: 'read' | 'write' } = {},
+) {
   const approval = await signApproval({
     obligationId: 'obl.breakglass-review', reviewer: w.reviewer.did, subject: w.patient.did,
-    evidenceRef: 'case-17', approvedAt, nonce: 'n-1',
+    action: over.action ?? 'read', drawId: over.drawId ?? 1,
+    evidenceRef: 'case-17', approvedAt, expiresAt: over.expiresAt ?? new Date(Date.parse(approvedAt) + 7_200_000).toISOString(),
+    nonce: 'n-1',
   }, w.reviewer.signer);
   return reissue(w.att, w.doctor.signer, (a) => {
     a.actor = { did: w.doctor.did, kind: 'human', role: 'DOCTOR' };
@@ -230,14 +236,26 @@ test('reviewed break-glass verifies, and still enforces scope and minimum-necess
   failsOnly(await verify(noMin.att, w.ctx({ logSegment: noMin.logSegment })), 'scope', /minimumNecessary/);
 });
 
-test('approval freshness, authorized reviewers and the verification clock reach the approval check', async () => {
+test('approval age, authorized reviewers and the validity window are judged at issuedAt', async () => {
   const w = await world();
   const { att, logSegment } = await breakGlass(w, '2026-06-01T11:00:00Z'); // an hour before AT
-  failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 60 })), 'consent', /reviewer-signed approval/);
+  failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 60 })), 'consent', /reviewer-signed approval.*stale/);
   assert.equal((await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200 }))).ok, true);
-  failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: new Set(['did:nxid:7601ac81-43f0-57f9-a6b8-27bfec90299f']) })), 'consent', /reviewer-signed approval/);
-  // judged against ctx.now, not the wall clock: two hours of age allowed at AT
-  failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200, now: new Date('2026-06-02T12:00:00Z') })), 'consent', /reviewer-signed approval/);
+  failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: new Set(['did:nxid:7601ac81-43f0-57f9-a6b8-27bfec90299f']) })), 'consent', /not an authorized approver/);
+  // a receipt stays valid evidence later: the approval is judged at issuedAt, not ctx.now
+  assert.equal((await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200, now: new Date('2027-06-01T12:00:00Z') }))).ok, true);
+});
+
+test('an approval that expired before issuedAt, or names another record or action, does not verify', async () => {
+  const w = await world();
+  const expired = await breakGlass(w, '2026-06-01T11:00:00Z', { expiresAt: '2026-06-01T11:30:00Z' });
+  failsOnly(await verify(expired.att, w.ctx({ logSegment: expired.logSegment })), 'consent', /expired when it was used/);
+  const early = await breakGlass(w, '2026-06-01T13:00:00Z');
+  failsOnly(await verify(early.att, w.ctx({ logSegment: early.logSegment })), 'consent', /before it was given/);
+  const otherDraw = await breakGlass(w, AT, { drawId: 2 });
+  failsOnly(await verify(otherDraw.att, w.ctx({ logSegment: otherDraw.logSegment })), 'consent', /draw 2, not 1/);
+  const otherAction = await breakGlass(w, AT, { action: 'write' });
+  failsOnly(await verify(otherAction.att, w.ctx({ logSegment: otherAction.logSegment })), 'consent', /action write, not read/);
 });
 
 test('self-access still enforces scope and minimum-necessary', async () => {

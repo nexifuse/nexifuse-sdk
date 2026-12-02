@@ -9,8 +9,9 @@
  *
  * Safety properties for agents:
  *  - request_access returns a record HANDLE + an attestation, never plaintext PHI.
- *  - high-risk actions (write/grant/revoke/break-glass) require recorded approvals,
- *    enforced by the engine, not by the model's narration.
+ *  - high-risk actions (write/grant/revoke/break-glass) require a reviewer-signed
+ *    approval for that action on that record, used once - enforced by the engine, not
+ *    by the model's narration.
  *  - a prompt-injected agent cannot fabricate compliance: an attestation only
  *    verifies if the framework actually mediated consent (see check_consent/verify).
  */
@@ -100,13 +101,16 @@ export function buildTools(homeFactory: () => Workspace): ToolDef[] {
             description: 'reviewer-signed approval evidence (required for break-glass / human-review obligations)',
             items: {
               type: 'object',
-              required: ['obligationId', 'reviewer', 'subject', 'evidenceRef', 'approvedAt', 'nonce', 'sig'],
+              required: ['obligationId', 'reviewer', 'subject', 'action', 'drawId', 'evidenceRef', 'approvedAt', 'expiresAt', 'nonce', 'sig'],
               properties: {
                 obligationId: { type: 'string' },
                 reviewer: { type: 'string' },
                 subject: { type: 'string' },
+                action: { type: 'string', enum: ['read', 'write', 'grant', 'revoke', 'derive'] },
+                drawId: { type: 'number' },
                 evidenceRef: { type: 'string' },
                 approvedAt: { type: 'string' },
+                expiresAt: { type: 'string' },
                 nonce: { type: 'string' },
                 sig: { type: 'string' },
               },
@@ -152,13 +156,16 @@ export function buildTools(homeFactory: () => Workspace): ToolDef[] {
             description: 'reviewer-signed approval evidence for high-risk actions',
             items: {
               type: 'object',
-              required: ['obligationId', 'reviewer', 'subject', 'evidenceRef', 'approvedAt', 'nonce', 'sig'],
+              required: ['obligationId', 'reviewer', 'subject', 'action', 'drawId', 'evidenceRef', 'approvedAt', 'expiresAt', 'nonce', 'sig'],
               properties: {
                 obligationId: { type: 'string' },
                 reviewer: { type: 'string' },
                 subject: { type: 'string' },
+                action: { type: 'string', enum: ['read', 'write', 'grant', 'revoke', 'derive'] },
+                drawId: { type: 'number' },
                 evidenceRef: { type: 'string' },
                 approvedAt: { type: 'string' },
+                expiresAt: { type: 'string' },
                 nonce: { type: 'string' },
                 sig: { type: 'string' },
               },

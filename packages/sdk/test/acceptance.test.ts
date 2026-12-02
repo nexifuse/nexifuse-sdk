@@ -140,7 +140,8 @@ test('break-glass with valid reviewer-signed evidence verifies', async () => {
   const er = dep.registerIdentity({ did: 'did:nxid:56797764-af24-5927-b10b-9a1c7b0b3a5b', role: 'DOCTOR', kind: 'human', seed: 'erb' });
   const reviewer = dep.registerIdentity({ did: 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165', role: 'DOCTOR', kind: 'human', seed: 'rev' });
   const approval = await signApproval(
-    { obligationId: 'obl.breakglass-review', reviewer: reviewer.did, subject: patient.did, evidenceRef: 'ticket:1', approvedAt: AT, nonce: 'n1' },
+    { obligationId: 'obl.breakglass-review', reviewer: reviewer.did, subject: patient.did, action: 'read', drawId: 2004,
+      evidenceRef: 'ticket:1', approvedAt: AT, expiresAt: '2026-06-01T12:30:03Z', nonce: 'n1' },
     reviewer.signer,
   );
   const att = await breakGlassReceipt(dep, { patient: patient.did, actor: er, approvals: [approval] });
@@ -154,7 +155,8 @@ test('a reviewer cannot approve their OWN break-glass access (self-approval)', a
   const er = dep.registerIdentity({ did: 'did:nxid:2dc39155-938a-541f-acdb-475d8b4914cb', role: 'DOCTOR', kind: 'human', seed: 'erc' });
   // The actor signs their own approval -> must be rejected.
   const approval = await signApproval(
-    { obligationId: 'obl.breakglass-review', reviewer: er.did, subject: patient.did, evidenceRef: 'ticket:2', approvedAt: AT, nonce: 'n2' },
+    { obligationId: 'obl.breakglass-review', reviewer: er.did, subject: patient.did, action: 'read', drawId: 2004,
+      evidenceRef: 'ticket:2', approvedAt: AT, expiresAt: '2026-06-01T12:30:03Z', nonce: 'n2' },
     er.signer,
   );
   const att = await breakGlassReceipt(dep, { patient: patient.did, actor: er, approvals: [approval] });
@@ -205,7 +207,8 @@ test('human-approval with valid reviewer-signed evidence verifies', async () => 
   const reviewer = dep.registerIdentity({ did: 'did:nxid:7d6576f0-abd1-566d-ac7f-e82865932cac', role: 'DOCTOR', kind: 'human', seed: 'ha2r' });
   await dep.issueGrant({ patient, grantee: doctor.did, drawId: 2010, scope: ['Observation'], purpose: ['treatment'] });
   const approval = await signApproval(
-    { obligationId: 'obl.human-approval', reviewer: reviewer.did, subject: patient.did, evidenceRef: 'ticket:HA-1', approvedAt: AT, nonce: 'ha-n1' },
+    { obligationId: 'obl.human-approval', reviewer: reviewer.did, subject: patient.did, action: 'write', drawId: 2010,
+      evidenceRef: 'ticket:HA-1', approvedAt: AT, expiresAt: '2026-06-01T12:30:03Z', nonce: 'ha-n1' },
     reviewer.signer,
   );
   const att = await humanApprovalWrite(dep, { patient: patient.did, actor: doctor, approvals: [approval] });

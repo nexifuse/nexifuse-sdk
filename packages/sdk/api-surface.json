@@ -90,25 +90,38 @@
   "ApprovalBody": {
    "kind": "type",
    "shape": [
-    "{ subject: string; obligationId: string; reviewer: string; evidenceRef: string; approvedAt: string; nonce: string; }"
+    "{ subject: string; expiresAt: string; obligationId: string; reviewer: string; action: ActionVerb; drawId: number; evidenceRef: string; approvedAt: string; nonce: string; }"
    ]
   },
   "ApprovalCheck": {
    "kind": "interface",
    "shape": [
+    "action: ActionVerb",
     "actorDid: string",
+    "at: Date",
     "authorizedReviewers?: Set<string>",
+    "clockSkewSeconds?: number",
+    "drawId: number",
     "maxAgeSeconds?: number",
-    "now?: Date",
+    "maxLifetimeSeconds?: number",
     "obligationId: string",
     "subject: string"
+   ]
+  },
+  "ApprovalNonceStore": {
+   "kind": "interface",
+   "shape": [
+    "consume: (key: string, expiresAt: string) => Promise<boolean> | boolean"
    ]
   },
   "ApprovalRef": {
    "kind": "interface",
    "shape": [
+    "action: ActionVerb",
     "approvedAt: string",
+    "drawId: number",
     "evidenceRef: string",
+    "expiresAt: string",
     "nonce: string",
     "obligationId: string",
     "reviewer: string",
@@ -488,6 +501,13 @@
     "validAt: (grantRef: string, at: string) => Promise<{ ok: boolean; reason?: string | undefined; grant?: Grant | undefined; }>"
    ]
   },
+  "InMemoryApprovalNonceStore": {
+   "kind": "class",
+   "shape": [
+    "new (clock?: () => Date) => InMemoryApprovalNonceStore",
+    "consume: (key: string, expiresAt: string) => boolean"
+   ]
+  },
   "InMemoryDidKeyDirectory": {
    "kind": "class",
    "shape": [
@@ -783,6 +803,8 @@
    "kind": "interface",
    "shape": [
     "actor: Actor",
+    "approvalMaxLifetimeSeconds?: number",
+    "approvalNonces?: ApprovalNonceStore",
     "clock?: () => Date",
     "defaultTtlSeconds?: number",
     "grants: GrantStore",
@@ -1097,10 +1119,14 @@
   "ResolveApprovalsOpts": {
    "kind": "interface",
    "shape": [
+    "action: ActionVerb",
     "actorDid: string",
+    "at: Date",
     "authorizedReviewers?: Set<string>",
+    "clockSkewSeconds?: number",
+    "drawId: number",
     "maxAgeSeconds?: number",
-    "now?: Date",
+    "maxLifetimeSeconds?: number",
     "selfAction?: boolean",
     "subject: string"
    ]
@@ -1230,6 +1256,8 @@
   "SecureRecordDeps": {
    "kind": "interface",
    "shape": [
+    "approvalMaxLifetimeSeconds?: number",
+    "approvalNonces?: ApprovalNonceStore",
     "breakGlassDid?: string",
     "clock?: () => Date",
     "encKeys: EncryptionKeyResolver",
@@ -1294,8 +1322,11 @@
   "SignedApproval": {
    "kind": "interface",
    "shape": [
+    "action: ActionVerb",
     "approvedAt: string",
+    "drawId: number",
     "evidenceRef: string",
+    "expiresAt: string",
     "nonce: string",
     "obligationId: string",
     "reviewer: string",
@@ -1507,6 +1538,12 @@
     "(entries: LogEntry[], publisher: AnchorPublisher) => Promise<BatchAnchorResult>"
    ]
   },
+  "approvalNonceKey": {
+   "kind": "function",
+   "shape": [
+    "(a: Pick<SignedApproval, \"nonce\" | \"reviewer\">) => string"
+   ]
+  },
   "approvalSigningBody": {
    "kind": "function",
    "shape": [
@@ -1603,10 +1640,16 @@
     "(body: LogEntryBody) => string"
    ]
   },
+  "consumeApprovals": {
+   "kind": "function",
+   "shape": [
+    "(approvals: SignedApproval[], store: ApprovalNonceStore) => Promise<void>"
+   ]
+  },
   "createLocalDeployment": {
    "kind": "function",
    "shape": [
-    "(opts?: { logFile?: string; policyDoc?: Policy; logId?: string; }) => LocalDeployment"
+    "(opts?: { logFile?: string; policyDoc?: Policy; logId?: string; approvalNonces?: ApprovalNonceStore; }) => LocalDeployment"
    ]
   },
   "createVaultKeyAdapters": {

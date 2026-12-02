@@ -12,7 +12,13 @@ import { verify, type Verdict, type VerificationContext } from '../attest/verify
 import type { Signer } from '../crypto/signer.js';
 import type { LogStore } from '../log/store.js';
 import { type GrantStore, grantValidAt } from '../consent/grant.js';
-import { resolveDischargedObligations, type SignedApproval } from '../consent/approval.js';
+import {
+  resolveDischargedObligations,
+  consumeApprovals,
+  InMemoryApprovalNonceStore,
+  type ApprovalNonceStore,
+  type SignedApproval,
+} from '../consent/approval.js';
 import {
   type PolicyRegistry,
   type Policy,
@@ -51,6 +57,13 @@ export interface NexiFuseConfig {
   transport?: TransportRecorder;
   defaultTtlSeconds?: number;
   ulidRng?: Rng;
+  /**
+   * Remembers used approvals so each is accepted once. Defaults to an in-memory store for
+   * this client; share one durable store across clients, processes and restarts.
+   */
+  approvalNonces?: ApprovalNonceStore;
+  /** Longest validity window (expiresAt - approvedAt) accepted for an approval. Default 3600. */
+  approvalMaxLifetimeSeconds?: number;
 }
 
 /**
@@ -101,10 +114,12 @@ export interface ConsentCheck {
 export class NexiFuse {
   readonly #cfg: NexiFuseConfig;
   readonly #policyDoc: Policy;
+  readonly #nonces: ApprovalNonceStore;
 
   constructor(cfg: NexiFuseConfig) {
     this.#cfg = cfg;
     this.#policyDoc = cfg.policyDoc ?? DEFAULT_POLICY;
+    this.#nonces = cfg.approvalNonces ?? new InMemoryApprovalNonceStore(() => this.now());
   }
 
   get actor(): Actor {
@@ -250,7 +265,10 @@ export class NexiFuse {
       const resolved = await resolveDischargedObligations(p.signedApprovals, this.#cfg.resolver, {
         subject: p.subject || this.#cfg.actor.did,
         actorDid: this.#cfg.actor.did,
-        now: this.now(),
+        action,
+        drawId: p.resource.drawId,
+        at: this.now(),
+        maxLifetimeSeconds: this.#cfg.approvalMaxLifetimeSeconds ?? 3600,
       });
       obligationIds = resolved.obligationIds;
       verifiedApprovals = resolved.approvals;
@@ -274,6 +292,12 @@ export class NexiFuse {
           `Pass reviewer-signed approvals (signedApprovals) to proceed.`,
         { obligations: blocking },
       );
+    }
+    // Permitted: mark the approvals used before the receipt exists, so none is accepted twice.
+    try {
+      await consumeApprovals(verifiedApprovals, this.#nonces);
+    } catch (e) {
+      throw new PolicyError((e as Error).message);
     }
 
     const pr = this.policyRef();

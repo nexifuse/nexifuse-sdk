@@ -84,7 +84,7 @@ See [docs/did-nxid.md](docs/did-nxid.md).
 4. **consent** - the patient‑signed grant was valid **at issuedAt** (present, not expired, not revoked‑before)
 5. **scope** - requested scope ⊆ what the grant authorized; minimum‑necessary holds
 6. **freshness** - `notBefore ≤ issuedAt ≤ expiresAt`, with configurable clock skew
-7. **policy** - decision is `permit` and every obligation is discharged (break‑glass / high‑risk need recorded human approval)
+7. **policy** - decision is `permit` and every obligation is discharged (break‑glass / high‑risk need a reviewer‑signed approval naming this action and record, valid at issuedAt)
 
 The verdict is structured (every check with pass/fail + reason), never a bare boolean.
 
@@ -126,7 +126,7 @@ compliance claim for your own deployment.
 - **Fail closed.** Missing/expired/revoked consent, unknown policy, unresolvable DID -> **deny**, with a reason.
 - **Minimum necessary.** `scope` is required; default is deny‑all.
 - **Keys never touch the framework.** Signing is delegated to a `Signer` (Vault/enclave); the SDK holds a reference, not a key. For production, use `VaultTransitClient.fromEnv()` + `createVaultKeyAdapters()` (host sets `VAULT_*`; SDK owns transit + RSA recover).
-- **Agent containment.** Per‑agent DID; high‑risk actions (`write`/`grant`/`revoke`/`break‑glass`) require recorded human approval; verification does not depend on the model.
+- **Agent containment.** Per‑agent DID; high‑risk actions (`write`/`grant`/`revoke`/`break‑glass`) require recorded human approval, signed for that action on that record, before it expires, and each approval is accepted once; verification does not depend on the model.
 
 ## What works where
 

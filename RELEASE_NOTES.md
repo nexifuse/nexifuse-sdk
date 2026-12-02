@@ -9,7 +9,8 @@ Apache License 2.0.
   ([docs/did-nxid.md](docs/did-nxid.md)).
 
 - Receipt (attestation) issue and verification, identity, consent, policy, signed human
-  approvals, envelope encryption to recipient DIDs, hash-chained logs, Vault Transit
+  approvals (each for one action on one record, until it expires, and accepted once),
+  envelope encryption to recipient DIDs, hash-chained logs, Vault Transit
   adapters, FHIR AuditEvent and W3C receipt-credential export.
 - Merkle utilities, signed-notary anchoring, and the Midnight publisher interface.
 - `nxf` CLI, `nexifuse-mcp` server and the `nexifuse-compliance` agent skill, as a local
@@ -29,6 +30,9 @@ Apache License 2.0.
   authenticated HTTP router are planned.
 - Demo keys are public. A passing demo check does not establish that a real issuer is
   trusted.
+- Services remember used approvals in memory by default. Several instances, or one that
+  restarts, need a shared store (`approvalNonces`). `verify()` checks one receipt at a
+  time, so it cannot detect an approval reused across receipts.
 
 ## Verify this release
 

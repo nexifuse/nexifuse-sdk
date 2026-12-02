@@ -14,7 +14,7 @@ import {
   grantValidAt,
   verifyGrantSig,
 } from '../consent/grant.js';
-import { isObligationApproved } from '../consent/approval.js';
+import { verifyApproval } from '../consent/approval.js';
 import { evaluatePolicy, type PolicyRegistry } from '../policy/policy.js';
 import { verifyAnchorStructure, type AnchorVerifier } from '../anchor/anchor.js';
 
@@ -65,7 +65,7 @@ export interface VerificationContext {
   allowUnsignedGrants?: boolean | undefined;
   /** if set, only these reviewer DIDs may discharge human-review obligations. */
   authorizedReviewers?: Set<string> | undefined;
-  /** reject signed approvals older than this many seconds (freshness). */
+  /** reject signed approvals more than this many seconds old when the receipt was issued. */
   approvalMaxAgeSeconds?: number | undefined;
   now?: Date | undefined;
   clockSkewSeconds?: number | undefined;
@@ -209,24 +209,39 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   const humanReviewObligationIds = att.policy.obligations
     .filter((o) => isHumanReviewObl(o.id))
     .map((o) => o.id);
+  // An approval counts only for this receipt's subject, action and record, from a reviewer
+  // other than the actor (and in authorizedReviewers, when given), inside its validity
+  // window at issuedAt.
   const signedReviewApprovals = new Set<string>();
+  const approvalProblems = new Map<string, string>();
   for (const oblId of humanReviewObligationIds) {
-    const approved = await isObligationApproved(att.approvals, ctx.didResolver, {
-      obligationId: oblId,
-      subject: att.subject,
-      actorDid: att.actor.did,
-      ...(ctx.authorizedReviewers ? { authorizedReviewers: ctx.authorizedReviewers } : {}),
-      ...(ctx.approvalMaxAgeSeconds !== undefined ? { maxAgeSeconds: ctx.approvalMaxAgeSeconds } : {}),
-      ...(ctx.now ? { now: ctx.now } : {}),
-    });
-    if (approved) signedReviewApprovals.add(oblId);
+    let why = 'no signed approval';
+    for (const ap of att.approvals ?? []) {
+      if (ap.obligationId !== oblId) continue;
+      const v = await verifyApproval(ap, ctx.didResolver, {
+        obligationId: oblId,
+        subject: att.subject,
+        actorDid: att.actor.did,
+        action: att.action,
+        drawId: att.resource.drawId,
+        at: new Date(att.time.issuedAt),
+        ...(ctx.authorizedReviewers ? { authorizedReviewers: ctx.authorizedReviewers } : {}),
+        clockSkewSeconds: ctx.clockSkewSeconds ?? 60,
+        ...(ctx.approvalMaxAgeSeconds !== undefined ? { maxAgeSeconds: ctx.approvalMaxAgeSeconds } : {}),
+      });
+      if (v.ok) { signedReviewApprovals.add(oblId); break; }
+      why = v.reason ?? 'invalid approval';
+    }
+    if (!signedReviewApprovals.has(oblId)) approvalProblems.set(oblId, why);
   }
+  const approvalWhy = (ids: string[]) =>
+    ids.filter((id) => approvalProblems.has(id)).map((id) => `${id}: ${approvalProblems.get(id)}`).join('; ');
   const selfMutation =
     att.actor.did === att.subject &&
     (att.action === 'write' || att.action === 'grant' || att.action === 'revoke');
   if (selfMutation) {
     for (const id of humanReviewObligationIds) {
-      if (/human-approval/i.test(id)) signedReviewApprovals.add(id);
+      if (/human-approval/i.test(id)) { signedReviewApprovals.add(id); approvalProblems.delete(id); }
     }
   }
   const bgObligationIds = humanReviewObligationIds.filter((id) => /break-?glass/i.test(id));
@@ -242,7 +257,7 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   } else if (isBreakGlass) {
     const why = bgObligationIds.length === 0
       ? 'break-glass access with no review obligation attached by policy'
-      : 'break-glass access without valid reviewer-signed approval evidence';
+      : `break-glass access without valid reviewer-signed approval evidence (${approvalWhy(bgObligationIds)})`;
     add('consent', false, 'required', why);
     add('scope', false, 'required', 'not evaluated: break-glass consent failed');
   } else if (att.actor.did === att.subject) {
@@ -318,7 +333,7 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   for (const o of att.policy.obligations) {
     if (o.fulfilled && isHumanReviewObl(o.id) && !signedReviewApprovals.has(o.id)) {
       policyProblems.push(
-        `obligation ${o.id} marked fulfilled without valid reviewer-signed approval evidence`,
+        `obligation ${o.id} marked fulfilled without valid reviewer-signed approval evidence (${approvalWhy([o.id])})`,
       );
     }
   }

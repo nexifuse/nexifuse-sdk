@@ -14,7 +14,13 @@ import {
   grantValidAt,
   signGrant,
 } from '../consent/grant.js';
-import { resolveDischargedObligations, type SignedApproval } from '../consent/approval.js';
+import {
+  resolveDischargedObligations,
+  consumeApprovals,
+  InMemoryApprovalNonceStore,
+  type ApprovalNonceStore,
+  type SignedApproval,
+} from '../consent/approval.js';
 import { evaluatePolicy, DEFAULT_POLICY, type Policy, type PolicyRegistry, InMemoryPolicyRegistry } from '../policy/policy.js';
 import type { DidResolver } from '../identity/did.js';
 import {
@@ -77,6 +83,14 @@ export interface SecureRecordDeps {
    */
   breakGlassDid?: string;
   /**
+   * Remembers used approvals so each is accepted once. Defaults to an in-memory store, which
+   * is enough for one process that does not restart. Several instances need a shared,
+   * durable store.
+   */
+  approvalNonces?: ApprovalNonceStore;
+  /** Longest validity window (expiresAt - approvedAt) accepted for an approval. Default 3600. */
+  approvalMaxLifetimeSeconds?: number;
+  /**
    * Fired on every break-glass (emergency) access, before the plaintext is returned.
    * The review trail is the control for a standing emergency key, so surface this to
    * your SIEM / on-call immediately rather than waiting for a periodic audit. Never
@@ -137,11 +151,13 @@ export class SecureRecordService {
   readonly #d: SecureRecordDeps;
   readonly #policyDoc: Policy;
   readonly #policies: PolicyRegistry;
+  readonly #nonces: ApprovalNonceStore;
 
   constructor(deps: SecureRecordDeps) {
     this.#d = deps;
     this.#policyDoc = deps.policyDoc ?? DEFAULT_POLICY;
     this.#policies = deps.policies ?? new InMemoryPolicyRegistry([this.#policyDoc]);
+    this.#nonces = deps.approvalNonces ?? new InMemoryApprovalNonceStore(() => this.#now());
   }
 
   #now(): Date {
@@ -161,6 +177,8 @@ export class SecureRecordService {
   async #resolveApprovals(opts: {
     actorDid: string;
     subject: string;
+    action: 'read' | 'write' | 'grant' | 'revoke' | 'derive';
+    drawId: number;
     signedApprovals?: SignedApproval[] | undefined;
     selfAction?: boolean;
   }): Promise<{ obligationIds: string[]; approvals: SignedApproval[] }> {
@@ -168,9 +186,21 @@ export class SecureRecordService {
       return await resolveDischargedObligations(opts.signedApprovals, this.#d.resolver, {
         subject: opts.subject,
         actorDid: opts.actorDid,
+        action: opts.action,
+        drawId: opts.drawId,
+        at: this.#now(),
+        maxLifetimeSeconds: this.#d.approvalMaxLifetimeSeconds ?? 3600,
         selfAction: opts.selfAction === true,
-        now: this.#now(),
       });
+    } catch (e) {
+      throw new PolicyError((e as Error).message);
+    }
+  }
+
+  /** Mark approvals used once the action is permitted, before it takes effect. */
+  async #consume(approvals: SignedApproval[]): Promise<void> {
+    try {
+      await consumeApprovals(approvals, this.#nonces);
     } catch (e) {
       throw new PolicyError((e as Error).message);
     }
@@ -290,6 +320,8 @@ export class SecureRecordService {
     const { obligationIds } = await this.#resolveApprovals({
       actorDid: input.owner.did,
       subject,
+      action: 'write',
+      drawId: input.drawId,
       selfAction: true,
     });
     const attestation = await this.#mint({
@@ -339,10 +371,13 @@ export class SecureRecordService {
     const { obligationIds, approvals } = await this.#resolveApprovals({
       actorDid: actor.did,
       subject: input.subject,
+      action: 'grant',
+      drawId: input.drawId,
       signedApprovals: input.signedApprovals,
       selfAction: actor.did === input.subject,
     });
     this.#gatePolicy({ role: actor.role, action: 'grant', purpose: input.purpose, method, obligationIds });
+    await this.#consume(approvals);
 
     // 1. cryptographic share: re-wrap the content key to the grantee's public key.
     const granteeKey = await this.#encKey(input.grantee);
@@ -449,6 +484,8 @@ export class SecureRecordService {
     const { obligationIds, approvals } = await this.#resolveApprovals({
       actorDid: input.actor.did,
       subject: input.subject,
+      action: 'read',
+      drawId: input.drawId,
       signedApprovals: input.signedApprovals,
     });
 
@@ -460,6 +497,7 @@ export class SecureRecordService {
       method: consentMethod,
       obligationIds,
     });
+    await this.#consume(approvals);
 
     // Also yields the content commitment - computed for v1 records, so read receipts never
     // carry a legacy record's plaintext sha256.
@@ -523,10 +561,13 @@ export class SecureRecordService {
     const { obligationIds, approvals } = await this.#resolveApprovals({
       actorDid: actor.did,
       subject: input.subject,
+      action: 'revoke',
+      drawId: input.drawId,
       signedApprovals: input.signedApprovals,
       selfAction: actor.did === input.subject,
     });
     this.#gatePolicy({ role: actor.role, action: 'revoke', purpose, method: 'patient-key', obligationIds });
+    await this.#consume(approvals);
     const sealed = removeRecipient(input.sealed, input.grantee);
     await this.#d.grants.revoke(grantRef, this.#now().toISOString());
     const attestation = await this.#mint({
