@@ -41,9 +41,9 @@ backed by a NexiFuse **Attestation** that independently verifies.
    `break-glass` access require **human-in-the-loop approval**. Do not attempt them
    on your own. Surface the request to a human and proceed only once a reviewer has
    signed an approval; pass it as `signedApprovals`. Never construct or alter an
-   approval yourself - its signature is checked. An approval covers one action on one
-   record, for a limited time, and is accepted once: ask again for each high-risk
-   action.
+   approval yourself - its signature is checked, and only reviewers your operator
+   listed count. An approval covers one action on one record, for a limited time, and
+   is accepted once: ask again for each high-risk action.
 
 6. **Never fabricate compliance.** If you did not actually obtain consent, you
    cannot produce a valid attestation - `nexifuse.verify` will fail on `consent`.

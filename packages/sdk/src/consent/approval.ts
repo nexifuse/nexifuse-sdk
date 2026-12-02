@@ -12,9 +12,9 @@ import type { ActionVerb } from '../schema/attestation.js';
  *
  * An approval is narrow on purpose. It names the obligation, the subject, the ACTION and
  * the RECORD (draw) it allows, the window it is valid in, an evidence reference (a ticket
- * or case id - NO PHI) and a nonce. Services accept each approval once (by reviewer and
- * nonce), so it cannot be replayed for another action, another record, later, or twice
- * (threat model T-26).
+ * or case id - NO PHI) and a nonce. It counts only when its reviewer is one the caller
+ * authorizes, and services accept each approval once (by reviewer and nonce), so it cannot
+ * be replayed for another action, another record, later, or twice (threat model T-26).
  * It is signed by the reviewer and BOUND INTO the attestation core, so the actor's own
  * signature also covers it and it cannot be swapped after issuance.
  */
@@ -44,6 +44,21 @@ export interface SignedApproval {
 /** A `SignedApproval` without its `sig`: the fields the reviewer signs. */
 export type ApprovalBody = Omit<SignedApproval, 'sig'>;
 
+/**
+ * Who may approve. A set of reviewer DIDs, or a function for a live directory (for example
+ * your staff table). Approvals from anyone else never discharge an obligation. Human-review
+ * obligations need humans: never list, or return true for, an agent or service identity.
+ * A DID does not say what kind of party holds it, so this list is where that is decided.
+ */
+export type ReviewerAuthority =
+  | ReadonlySet<string>
+  | ((reviewerDid: string, obligationId: string) => boolean | Promise<boolean>);
+
+async function isAuthorizedReviewer(who: ReviewerAuthority, reviewer: string, obligationId: string): Promise<boolean> {
+  if (typeof who === 'function') return (await who(reviewer, obligationId)) === true;
+  return who.has(reviewer);
+}
+
 /** Returns `a` without its `sig` field: the body whose canonical bytes the reviewer signs. */
 export function approvalSigningBody(a: SignedApproval | ApprovalBody): ApprovalBody {
   const { sig: _sig, ...body } = a as SignedApproval;
@@ -61,7 +76,7 @@ export async function signApproval(body: ApprovalBody, reviewer: Signer): Promis
 
 /**
  * What `verifyApproval` and `isObligationApproved` check an approval against: the use it is
- * being put to (obligation, subject, actor, action, record, time).
+ * being put to (obligation, subject, actor, action, record, time) and who may approve.
  */
 export interface ApprovalCheck {
   /** the obligation this approval must discharge. */
@@ -76,8 +91,8 @@ export interface ApprovalCheck {
   drawId: number;
   /** when the approval is used: the attestation's issuedAt, or now at issuance. */
   at: Date;
-  /** if provided, only these reviewer DIDs are accepted as authorities. */
-  authorizedReviewers?: Set<string>;
+  /** only these reviewers count. Required: without it no approval is accepted. */
+  authorizedReviewers: ReviewerAuthority | undefined;
   /** tolerated clock difference at the edges of the validity window. Default 60. */
   clockSkewSeconds?: number;
   /** if provided, reject approvals older than this many seconds at `at`. */
@@ -110,7 +125,10 @@ export async function verifyApproval(
   if (a.drawId !== check.drawId) return { ok: false, reason: `approval is for draw ${a.drawId}, not ${check.drawId}` };
   if (typeof a.nonce !== 'string' || a.nonce.length === 0) return { ok: false, reason: 'approval has no nonce' };
   if (a.reviewer === check.actorDid) return { ok: false, reason: 'reviewer cannot approve their own access (self-approval)' };
-  if (check.authorizedReviewers && !check.authorizedReviewers.has(a.reviewer)) {
+  if (!check.authorizedReviewers) {
+    return { ok: false, reason: 'no authorized reviewers configured, so no approval can be accepted' };
+  }
+  if (!(await isAuthorizedReviewer(check.authorizedReviewers, a.reviewer, a.obligationId))) {
     return { ok: false, reason: `reviewer ${a.reviewer} is not an authorized approver` };
   }
 
@@ -213,7 +231,7 @@ export interface ResolveApprovalsOpts {
   action: ActionVerb;
   drawId: number;
   at: Date;
-  authorizedReviewers?: Set<string>;
+  authorizedReviewers: ReviewerAuthority | undefined;
   clockSkewSeconds?: number;
   maxAgeSeconds?: number;
   maxLifetimeSeconds?: number;
@@ -248,7 +266,7 @@ export async function resolveDischargedObligations(
       action: opts.action,
       drawId: opts.drawId,
       at: opts.at,
-      ...(opts.authorizedReviewers ? { authorizedReviewers: opts.authorizedReviewers } : {}),
+      authorizedReviewers: opts.authorizedReviewers,
       ...(opts.clockSkewSeconds !== undefined ? { clockSkewSeconds: opts.clockSkewSeconds } : {}),
       ...(opts.maxAgeSeconds !== undefined ? { maxAgeSeconds: opts.maxAgeSeconds } : {}),
       ...(opts.maxLifetimeSeconds !== undefined ? { maxLifetimeSeconds: opts.maxLifetimeSeconds } : {}),

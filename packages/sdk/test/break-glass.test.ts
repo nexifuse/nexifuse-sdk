@@ -31,6 +31,8 @@ const AT = '2026-06-01T12:00:03Z';
 const BREAK_GLASS_DID = 'did:nxid:6fecb462-fe7e-5e57-b1cd-ab5f12e81914';
 const REVIEWER_DID = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
 
+const AGENT_DID = 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131';
+
 /** build a reviewer-signed approval discharging the break-glass review obligation. */
 async function bgApproval(
   signers: Map<string, Signer>,
@@ -46,7 +48,7 @@ async function bgApproval(
   );
 }
 
-function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass'], extra: Partial<SecureRecordDeps> = {}) {
+function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass'], extra: Partial<SecureRecordDeps> = {}, withReviewers = true) {
   const resolver = new InMemoryDidResolver();
   const grants = new InMemoryGrantStore();
   const policies = new InMemoryPolicyRegistry([DEFAULT_POLICY]);
@@ -68,6 +70,7 @@ function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass'], extra: Partial<S
   reg('did:nxid:43740f48-2feb-5064-9c8f-2531bc96b668', 'doc');
   reg(BREAK_GLASS_DID, 'emergency');
   reg(REVIEWER_DID, 'reviewer'); // an authorized human reviewer, distinct from the actor
+  reg(AGENT_DID, 'some-agent'); // holds a registered key, but is not a reviewer
 
   let tick = 0;
   const svc = new SecureRecordService({
@@ -75,6 +78,7 @@ function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass'], extra: Partial<S
     signerFor: (d) => signers.get(d)!,
     clock: () => new Date(Date.parse(AT) + tick++ * 60_000),
     breakGlassDid: BREAK_GLASS_DID,
+    ...(withReviewers ? { authorizedReviewers: new Set([REVIEWER_DID]) } : {}),
     ...(onBreakGlass ? { onBreakGlass } : {}),
     ...extra,
   });
@@ -194,7 +198,7 @@ test('normal (non-emergency) access still requires a real consent grant', async 
   );
 });
 
-// ── T-26: an approval is narrow and used once ──
+// ── T-26: an approval is narrow, used once, and only from an authorized reviewer ──
 const emergencyRead = (svc: SecureRecordService, decryptors: Map<string, Decryptor>, sealed: any, drawId: number, approval: any) =>
   svc.read({
     sealed, drawId, subject: patient.did, actor: emergency,
@@ -256,3 +260,16 @@ test('a long-lived approval is refused (default limit: one hour)', async () => {
   await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, long), /longer than 3600s/);
 });
 
+test('an approval signed by an agent that is not a reviewer is refused', async () => {
+  const { svc, decryptors, signers } = setup();
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const fromAgent = await bgApproval(signers, patient.did, { reviewer: AGENT_DID });
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, fromAgent), /not an authorized approver/);
+});
+
+test('with no reviewer list configured, every approval is refused', async () => {
+  const { svc, decryptors, signers } = setup(undefined, {}, false);
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const approval = await bgApproval(signers, patient.did);
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, approval), /no authorized reviewers configured/);
+});

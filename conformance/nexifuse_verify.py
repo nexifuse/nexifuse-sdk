@@ -273,9 +273,8 @@ def is_human_review(obligation_id: str) -> bool:
 
 def verify_approval(ap: dict, att: dict, obligation_id: str, ctx: dict) -> tuple[bool, str]:
     """An approval discharges `obligation_id` on this receipt only if it names the same
-    obligation, subject, action and record; comes from a reviewer who is not the actor (and
-    is in authorized_reviewers, when given); was valid when the receipt was issued; and
-    carries that reviewer's signature."""
+    obligation, subject, action and record; comes from an authorized reviewer who is not the
+    actor; was valid when the receipt was issued; and carries that reviewer's signature."""
     if not isinstance(ap.get("sig"), str) or not ap["sig"]:
         return False, "approval is unsigned"
     if ap.get("obligationId") != obligation_id:
@@ -289,7 +288,9 @@ def verify_approval(ap: dict, att: dict, obligation_id: str, ctx: dict) -> tuple
     if ap.get("reviewer") == att["actor"]["did"]:
         return False, "reviewer cannot approve their own access (self-approval)"
     reviewers = ctx.get("authorized_reviewers")
-    if reviewers is not None and ap["reviewer"] not in reviewers:
+    if reviewers is None:
+        return False, "no authorized reviewers configured, so no approval can be accepted"
+    if ap["reviewer"] not in reviewers:
         return False, f"reviewer {ap['reviewer']} is not an authorized approver"
     approved, expires = _rfc3339(ap.get("approvedAt")), _rfc3339(ap.get("expiresAt"))
     if approved is None or expires is None:

@@ -214,7 +214,7 @@ authenticated HTTP router are planned after the preview; the host implements the
 - **Minimum necessary** - `scope` is required; default is deny-all.
 - **Keys never touch the framework** - signing/decryption delegated to Vault/enclave.
 - **Identity from the session** - the acting DID is the authenticated caller, not a body field.
-- **Agent containment** - per-agent DID; high-risk actions need recorded human approval; verification does not depend on the model.
+- **Agent containment** - per-agent DID; high-risk actions need an approval signed by an authorized reviewer, for that action on that record, used once; verification does not depend on the model.
 
 ## Quickstart
 

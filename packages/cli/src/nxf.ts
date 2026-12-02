@@ -76,6 +76,7 @@ async function ctxFor(ws: Workspace): Promise<{ ctx: VerificationContext; logAll
       grants: dep.grants,
       policies: dep.policies,
       logSegment: await dep.log.all(),
+      authorizedReviewers: dep.reviewerAuthority,
       now: new Date(),
     },
     logAll: () => dep.log.all(),
@@ -328,6 +329,26 @@ async function main() {
       break;
     }
 
+    case 'reviewers': {
+      // Who may approve high-risk actions in this workspace: human identities only.
+      // Approvals signed by anyone else - an agent included - are refused.
+      const list = new Set(ws.config.reviewers ?? []);
+      const add = typeof flags.add === 'string' ? flags.add : undefined;
+      const remove = typeof flags.remove === 'string' ? flags.remove : undefined;
+      if (add) {
+        if (!add.startsWith('did:')) die('--add needs a DID');
+        const known = ws.identities.find((i) => i.did === add);
+        if (known && known.kind !== 'human') die(`${add} is a${known.kind === 'agent' ? 'n' : ''} ${known.kind}, not a human: it cannot be a reviewer`);
+        if (!known) console.log(C.dim(`note: ${add} is not a known identity here; it counts only once registered as a human`));
+        list.add(add);
+      }
+      if (remove) list.delete(remove);
+      if (add || remove) ws.setConfig({ reviewers: [...list] });
+      if (list.size === 0) console.log(C.dim('no reviewers: every signed approval is refused'));
+      for (const d of list) console.log(d);
+      break;
+    }
+
     case 'whoami': {
       console.log('hub     ', ws.config.hub ?? C.dim('(none)'));
       console.log('identity', ws.config.identity ?? C.dim('(none)'));
@@ -350,6 +371,7 @@ async function main() {
   policy   lint <policy.json>
   doctor                                     preflight checks
   selftest                                   in-memory happy-path + fail-closed check (exit 0 = healthy)
+  reviewers [--add <did>] [--remove <did>]  who may sign approvals for high-risk actions
   whoami
 
 Records and PHI never leave the Hub. Attestations carry refs/hashes/codes only.`);

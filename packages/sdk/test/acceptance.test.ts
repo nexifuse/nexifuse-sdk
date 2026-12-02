@@ -35,7 +35,12 @@ const AT = '2026-06-01T12:00:03Z';
 const clock = () => new Date(AT);
 
 function ctx(dep: ReturnType<typeof createLocalDeployment>, extra?: Partial<VerificationContext>): VerificationContext {
-  return { didResolver: dep.resolver, grants: dep.grants, policies: dep.policies, now: new Date(AT), ...extra };
+  return {
+    didResolver: dep.resolver, grants: dep.grants, policies: dep.policies, now: new Date(AT),
+    // the reviewers used below; the self-approval test signs as the actor, which is refused first
+    authorizedReviewers: new Set(['did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165', 'did:nxid:7d6576f0-abd1-566d-ac7f-e82865932cac']),
+    ...extra,
+  };
 }
 
 // ── signed but policy-denied ────────────────────────────────────────────

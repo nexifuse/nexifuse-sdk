@@ -17,6 +17,7 @@ import {
   consumeApprovals,
   InMemoryApprovalNonceStore,
   type ApprovalNonceStore,
+  type ReviewerAuthority,
   type SignedApproval,
 } from '../consent/approval.js';
 import {
@@ -57,6 +58,11 @@ export interface NexiFuseConfig {
   transport?: TransportRecorder;
   defaultTtlSeconds?: number;
   ulidRng?: Rng;
+  /**
+   * The reviewers whose signed approvals discharge human-review obligations: a set of DIDs,
+   * or a lookup function. Without it, every signed approval is refused.
+   */
+  authorizedReviewers?: ReviewerAuthority;
   /**
    * Remembers used approvals so each is accepted once. Defaults to an in-memory store for
    * this client; share one durable store across clients, processes and restarts.
@@ -214,6 +220,7 @@ export class NexiFuse {
       grants: this.#cfg.grants,
       policies: this.#cfg.policies,
       logSegment: await this.#cfg.log.all(),
+      authorizedReviewers: this.#cfg.authorizedReviewers,
       now: this.now(),
       ...extra,
     };
@@ -268,6 +275,7 @@ export class NexiFuse {
         action,
         drawId: p.resource.drawId,
         at: this.now(),
+        authorizedReviewers: this.#cfg.authorizedReviewers,
         maxLifetimeSeconds: this.#cfg.approvalMaxLifetimeSeconds ?? 3600,
       });
       obligationIds = resolved.obligationIds;

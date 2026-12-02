@@ -27,6 +27,8 @@ export interface CliConfig {
   hub?: string;
   identity?: string; // selected actor DID (or a Vault ref in prod)
   policy?: { id: string; version: string };
+  /** reviewer DIDs whose signed approvals this workspace accepts (`nxf reviewers --add`). */
+  reviewers?: string[];
 }
 
 export interface IdentitySeed {
@@ -117,6 +119,7 @@ export class Workspace {
     const dep = createLocalDeployment({
       logFile: this.#logFile,
       logId: this.deriveLogId(),
+      authorizedReviewers: this.#state.config.reviewers ?? [],
       approvalNonces: this.approvalNonceStore(),
     });
     const byDid = new Map<string, RegisteredIdentity>();
