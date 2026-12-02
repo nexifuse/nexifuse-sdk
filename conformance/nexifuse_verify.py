@@ -216,6 +216,109 @@ LOG_FIELDS = {"logId", "seq", "prevHash", "entryHash"}
 ANCHOR_FIELDS = {"network", "root", "inclusion"}
 
 
+# Reviewer-signed approvals (see verify_approval). The fixed shape keeps PHI out.
+APPROVAL_FIELDS = {"obligationId", "reviewer", "subject", "action", "drawId", "evidenceRef",
+                   "approvedAt", "expiresAt", "nonce", "sig"}
+ACTIONS = {"read", "write", "grant", "revoke", "derive"}
+RFC3339 = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})")
+
+
+def _is_int(v: Any) -> bool:
+    """A JSON number that JavaScript's Number.isSafeInteger accepts."""
+    return (isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+            and float(v).is_integer() and abs(v) <= 2**53 - 1)
+
+
+def _rfc3339(v: Any) -> float | None:
+    if not isinstance(v, str) or not RFC3339.fullmatch(v):
+        return None
+    try:
+        return parse_time(v)
+    except ValueError:
+        return None
+
+
+def approvals_issue(att: dict) -> str | None:
+    approvals = att.get("approvals")
+    if approvals is None:
+        return None
+    if not isinstance(approvals, list):
+        return "approvals must be an array"
+    for i, ap in enumerate(approvals):
+        at = f"approvals[{i}]"
+        if not isinstance(ap, dict):
+            return f"{at} required object"
+        for f in ("obligationId", "reviewer", "subject", "evidenceRef", "nonce", "sig"):
+            if not isinstance(ap.get(f), str) or not ap[f]:
+                return f"{at}.{f}: required non-empty string"
+        if _rfc3339(ap.get("approvedAt")) is None:
+            return f"{at}.approvedAt: must be RFC3339"
+        if _rfc3339(ap.get("expiresAt")) is None:
+            return f"{at}.expiresAt: must be RFC3339"
+        if ap.get("action") not in ACTIONS:
+            return f"{at}.action: unknown action verb"
+        if not _is_int(ap.get("drawId")):
+            return f"{at}.drawId: must be an integer"
+        if not ap["reviewer"].startswith("did:"):
+            return f"{at}.reviewer: must be a DID"
+        extra = sorted(set(ap) - APPROVAL_FIELDS)
+        if extra:
+            return f"{at}.{extra[0]}: unexpected field (approvals carry no free-form data)"
+    return None
+
+
+def is_human_review(obligation_id: str) -> bool:
+    return re.search(r"break-?glass|human-approval", obligation_id, re.IGNORECASE) is not None
+
+
+def verify_approval(ap: dict, att: dict, obligation_id: str, ctx: dict) -> tuple[bool, str]:
+    """An approval discharges `obligation_id` on this receipt only if it names the same
+    obligation, subject, action and record; comes from a reviewer who is not the actor (and
+    is in authorized_reviewers, when given); was valid when the receipt was issued; and
+    carries that reviewer's signature."""
+    if not isinstance(ap.get("sig"), str) or not ap["sig"]:
+        return False, "approval is unsigned"
+    if ap.get("obligationId") != obligation_id:
+        return False, f"approval is for obligation {ap.get('obligationId')}, not {obligation_id}"
+    if ap.get("subject") != att["subject"]:
+        return False, "approval subject differs from attestation subject"
+    if ap.get("action") != att["action"]:
+        return False, f"approval is for action {ap.get('action')}, not {att['action']}"
+    if ap.get("drawId") != att["resource"]["drawId"]:
+        return False, f"approval is for draw {ap.get('drawId')}, not {att['resource']['drawId']}"
+    if ap.get("reviewer") == att["actor"]["did"]:
+        return False, "reviewer cannot approve their own access (self-approval)"
+    reviewers = ctx.get("authorized_reviewers")
+    if reviewers is not None and ap["reviewer"] not in reviewers:
+        return False, f"reviewer {ap['reviewer']} is not an authorized approver"
+    approved, expires = _rfc3339(ap.get("approvedAt")), _rfc3339(ap.get("expiresAt"))
+    if approved is None or expires is None:
+        return False, "approval time is not valid"
+    if expires <= approved:
+        return False, "approval expiresAt must be after approvedAt"
+    issued = parse_time(att["time"]["issuedAt"])
+    skew = ctx.get("clock_skew_seconds", 60)
+    if issued + skew < approved:
+        return False, "approval was used before it was given"
+    if issued - skew > expires:
+        return False, "approval had expired when it was used"
+    max_age = ctx.get("approval_max_age_seconds")
+    if max_age is not None and issued - approved > max_age:
+        return False, "approval is stale (outside freshness window)"
+    try:
+        header, payload, _, _ = decode_jws(ap["sig"])
+    except Exception as e:  # noqa: BLE001
+        return False, f"approval sig decode: {e}"
+    if header.get("kid", "").split("#")[0] != ap["reviewer"]:
+        return False, "approval not signed by its reviewer"
+    if payload != canonical_bytes({k: v for k, v in ap.items() if k != "sig"}):
+        return False, "approval signature payload does not match approval body"
+    pem = ctx["resolver"].resolve_key(header["kid"])
+    if pem is None:
+        return False, f"cannot resolve reviewer key {header['kid']}"
+    return verify_jws(ap["sig"], pem)
+
+
 def _extra_fields(obj: Any, allowed: set[str], at: str) -> str | None:
     if not isinstance(obj, dict):
         return f"{at} must be an object"
@@ -240,7 +343,7 @@ def shape_issue(att: dict) -> str | None:
     for i, o in enumerate(obligations):
         if not (isinstance(o, dict) and isinstance(o.get("id"), str) and isinstance(o.get("fulfilled"), bool)):
             return f"policy.obligations[{i}] must be {{ id: string, fulfilled: boolean }}"
-    return binding_issue(att)
+    return approvals_issue(att) or binding_issue(att)
 
 
 def binding_issue(att: dict) -> str | None:
@@ -364,12 +467,32 @@ def verify(att: dict, ctx: dict) -> dict:
     # Break-glass: emergency access with no third-party grant. Accepted ONLY when the
     # human-review obligation was discharged; an unreviewed emergency access never
     # verifies. (Step 7 independently re-checks all obligations.)
+    # A human-review obligation (break-glass, human-approval) is discharged only by a valid
+    # reviewer-signed approval bound into the receipt, never by a `fulfilled: true` flag.
+    # The data subject's own write/grant/revoke discharges human-approval by their signature.
     is_break_glass = att["consent"].get("method") == "break-glass"
-    review_discharged = any(
-        ("breakglass" in o.get("id", "").lower() or "break-glass" in o.get("id", "").lower())
-        and o.get("fulfilled") is True
-        for o in att["policy"]["obligations"]
-    )
+    review_ids = [o["id"] for o in att["policy"]["obligations"] if is_human_review(o["id"])]
+    approved: set[str] = set()
+    approval_why: dict[str, str] = {}
+    for oid in review_ids:
+        why = "no signed approval"
+        for ap in att.get("approvals") or []:
+            if ap.get("obligationId") != oid:
+                continue
+            ok, why = verify_approval(ap, att, oid, ctx)
+            if ok:
+                approved.add(oid)
+                break
+        if oid not in approved:
+            approval_why[oid] = why
+    self_mutation = att["actor"]["did"] == att["subject"] and att["action"] in ("write", "grant", "revoke")
+    if self_mutation:
+        for oid in review_ids:
+            if re.search(r"human-approval", oid, re.IGNORECASE):
+                approved.add(oid)
+                approval_why.pop(oid, None)
+    bg_ids = [oid for oid in review_ids if re.search(r"break-?glass", oid, re.IGNORECASE)]
+    review_discharged = bool(bg_ids) and all(oid in approved for oid in bg_ids)
     if is_break_glass and review_discharged:
         _check(checks, "consent", True, "required", "break-glass (emergency access, human review discharged)")
         sp = []
@@ -380,7 +503,9 @@ def verify(att: dict, ctx: dict) -> dict:
             sp.append("minimumNecessary must be asserted true")
         _check(checks, "scope", len(sp) == 0, "required", "; ".join(sp))
     elif is_break_glass:
-        _check(checks, "consent", False, "required", "break-glass access without a discharged human-review obligation")
+        why = "; ".join(f"{oid}: {approval_why[oid]}" for oid in bg_ids if oid in approval_why)
+        _check(checks, "consent", False, "required",
+               f"break-glass access without valid reviewer-signed approval evidence ({why or 'no review obligation'})")
         _check(checks, "scope", False, "required", "not evaluated: break-glass consent failed")
     # Self-access: owner acting on their own record (actor == subject) is
     # self-consented; no third-party grant required.
@@ -459,6 +584,10 @@ def verify(att: dict, ctx: dict) -> dict:
     unfulfilled = [o["id"] for o in att["policy"]["obligations"] if not o.get("fulfilled")]
     if unfulfilled:
         pp.append("unfulfilled obligations: " + ", ".join(unfulfilled))
+    for o in att["policy"]["obligations"]:
+        if o.get("fulfilled") and is_human_review(o["id"]) and o["id"] not in approved:
+            pp.append(f"obligation {o['id']} marked fulfilled without valid reviewer-signed approval evidence "
+                      f"({approval_why.get(o['id'], 'no signed approval')})")
     _check(checks, "policy", len(pp) == 0, "required", "; ".join(pp))
 
     return _finalize(checks)

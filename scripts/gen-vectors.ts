@@ -42,7 +42,14 @@ interface ConformanceCase {
   attestation: Attestation;
   grant?: Grant | undefined;
   logSegment?: LogEntry[];
-  ctx?: { allowUnsignedGrants?: boolean; requireAnchor?: boolean; clockSkewSeconds?: number; now?: string };
+  ctx?: {
+    allowUnsignedGrants?: boolean;
+    requireAnchor?: boolean;
+    clockSkewSeconds?: number;
+    now?: string;
+    /** reviewer DIDs whose approvals count; absent means none do. */
+    authorizedReviewers?: string[];
+  };
 }
 
 const cases: ConformanceCase[] = [];
@@ -348,7 +355,8 @@ function clone<T>(v: T): T {
   collectDids(dep.resolver.snapshot()); // reviewer key must reach the bundle resolver
   const approval = await signApproval(
     { obligationId: 'obl.breakglass-review', reviewer: reviewer.did, subject: patient.did,
-      evidenceRef: 'ticket:ER-1703', approvedAt: FIXED_NOW, nonce: 'bg-1703' },
+      action: 'read', drawId: 1703, evidenceRef: 'ticket:ER-1703',
+      approvedAt: FIXED_NOW, expiresAt: '2026-06-01T12:30:03Z', nonce: 'bg-1703' },
     reviewer.signer,
   );
   const consent: ConsentRef = { grantRef: `draw:1703#${agent.did}`, method: 'break-glass', verifiedAt: FIXED_NOW };
@@ -362,7 +370,7 @@ function clone<T>(v: T): T {
   });
   cases.push({
     name: 'breakglass-reviewed-valid',
-    description: 'Emergency break-glass access with a REVIEWER-SIGNED review approval - verifies with no patient grant.',
+    description: 'Emergency break-glass access with a REVIEWER-SIGNED review approval for this read of this record, valid at issuedAt - verifies with no patient grant.',
     expect: { ok: true },
     attestation, grant: undefined, logSegment: await dep.log.all(),
   });
@@ -561,6 +569,73 @@ async function mintChain(draw: number, n: number) {
     description: 'An extra member in the unsigned proof would ride along unauthenticated - shape fails.',
     expect: { ok: false, failing: ['shape'] },
     attestation: extraProof, grant: v.grant, logSegment: v.logSegment,
+  });
+}
+
+// ── approvals: what makes a reviewer-signed approval count (threat model T-26) ──
+// Appended with their own seeded rng, so the cases above keep their exact bytes.
+{
+  const arng = seededRng('nexifuse-vectors-approvals-v1');
+  const REVIEWER = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
+  const base = {
+    obligationId: 'obl.breakglass-review', action: 'read' as 'read' | 'write', drawId: 1704, evidenceRef: 'ticket:ER-1704',
+    approvedAt: FIXED_NOW, expiresAt: '2026-06-01T12:30:03Z', nonce: 'bg-1704',
+  };
+  const variant = async (opts: {
+    name: string;
+    description: string;
+    approval?: Partial<typeof base> & { reviewer?: string };
+    signAs?: 'reviewer' | 'actor';
+    noApproval?: boolean;
+  }) => {
+    const { dep, patient, agent } = await scenario({ draw: 1704, withGrant: false });
+    const reviewer = dep.registerIdentity({ did: REVIEWER, role: 'DOCTOR', kind: 'human', seed: 'reviewer-chief' });
+    collectDids(dep.resolver.snapshot());
+    const signer = opts.signAs === 'actor' ? agent : reviewer;
+    const approvals = opts.noApproval ? undefined : [await signApproval(
+      { ...base, reviewer: signer.did, subject: patient.did, ...opts.approval },
+      signer.signer,
+    )];
+    const attestation = await issue({
+      type: 'access', actor: { did: agent.did, kind: 'human', role: 'DOCTOR' }, subject: patient.did,
+      resource: { drawId: 1704 }, action: 'read', purpose: 'treatment',
+      consent: { grantRef: `draw:1704#${agent.did}`, method: 'break-glass', verifiedAt: FIXED_NOW },
+      scope: { fhir: ['Observation'], minimumNecessary: true },
+      policy: { id: 'pol.default', version: '3', decision: 'permit', obligations: [{ id: 'obl.breakglass-review', fulfilled: true }] },
+      ...(approvals ? { approvals } : {}),
+      time: { issuedAt: FIXED_NOW }, signer: agent.signer, log: dep.log, clock, ulidOpts: { rng: arng },
+    });
+    cases.push({
+      name: opts.name,
+      description: opts.description,
+      expect: { ok: false, failing: ['consent', 'policy'] },
+      attestation, grant: undefined, logSegment: await dep.log.all(),
+    });
+  };
+  await variant({
+    name: 'breakglass-fulfilled-flag-without-approval',
+    description: 'The actor marks the review obligation fulfilled but carries no reviewer-signed approval: a flag is not evidence.',
+    noApproval: true,
+  });
+  await variant({
+    name: 'approval-for-another-record',
+    description: 'A valid approval for draw 9999, replayed on draw 1704 of the same patient.',
+    approval: { drawId: 9999 },
+  });
+  await variant({
+    name: 'approval-for-another-action',
+    description: 'A valid approval for a write, used to discharge a read.',
+    approval: { action: 'write' },
+  });
+  await variant({
+    name: 'approval-expired-before-issuance',
+    description: 'The approval expired before the receipt was issued.',
+    approval: { approvedAt: '2026-06-01T10:00:00Z', expiresAt: '2026-06-01T10:30:00Z' },
+  });
+  await variant({
+    name: 'approval-self-signed-by-actor',
+    description: 'The actor signs the approval of their own emergency access.',
+    signAs: 'actor',
   });
 }
 

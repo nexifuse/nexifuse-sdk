@@ -32,15 +32,21 @@ const BREAK_GLASS_DID = 'did:nxid:6fecb462-fe7e-5e57-b1cd-ab5f12e81914';
 const REVIEWER_DID = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
 
 /** build a reviewer-signed approval discharging the break-glass review obligation. */
-async function bgApproval(signers: Map<string, Signer>, subject: string) {
+async function bgApproval(
+  signers: Map<string, Signer>,
+  subject: string,
+  o: { drawId?: number; nonce?: string; reviewer?: string; action?: 'read' | 'write'; expiresAt?: string } = {},
+) {
+  const reviewer = o.reviewer ?? REVIEWER_DID;
   return signApproval(
-    { obligationId: 'obl.breakglass-review', reviewer: REVIEWER_DID, subject,
-      evidenceRef: 'ticket:ER-jane', approvedAt: AT, nonce: 'bg-jane-1' },
-    signers.get(REVIEWER_DID)!,
+    { obligationId: 'obl.breakglass-review', reviewer, subject, action: o.action ?? 'read', drawId: o.drawId ?? DRAW,
+      evidenceRef: 'ticket:ER-jane', approvedAt: AT, expiresAt: o.expiresAt ?? '2026-06-01T12:30:03Z',
+      nonce: o.nonce ?? 'bg-jane-1' },
+    signers.get(reviewer)!,
   );
 }
 
-function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass']) {
+function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass'], extra: Partial<SecureRecordDeps> = {}) {
   const resolver = new InMemoryDidResolver();
   const grants = new InMemoryGrantStore();
   const policies = new InMemoryPolicyRegistry([DEFAULT_POLICY]);
@@ -70,6 +76,7 @@ function setup(onBreakGlass?: SecureRecordDeps['onBreakGlass']) {
     clock: () => new Date(Date.parse(AT) + tick++ * 60_000),
     breakGlassDid: BREAK_GLASS_DID,
     ...(onBreakGlass ? { onBreakGlass } : {}),
+    ...extra,
   });
   return { svc, decryptors, signers };
 }
@@ -186,3 +193,66 @@ test('normal (non-emergency) access still requires a real consent grant', async 
     /no consent grant/,
   );
 });
+
+// ── T-26: an approval is narrow and used once ──
+const emergencyRead = (svc: SecureRecordService, decryptors: Map<string, Decryptor>, sealed: any, drawId: number, approval: any) =>
+  svc.read({
+    sealed, drawId, subject: patient.did, actor: emergency,
+    actorDecryptor: decryptors.get(BREAK_GLASS_DID)!, purpose: 'treatment', scope: ['Observation'],
+    breakGlass: true, signedApprovals: [approval],
+  });
+
+test('one approval opens one record: replaying it on another of the patient’s records is refused', async () => {
+  const { svc, decryptors, signers } = setup();
+  const first = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const second = await svc.seal({ data: PHI, owner: patient, drawId: DRAW + 1, scope: ['Observation'] });
+  const approval = await bgApproval(signers, patient.did);
+  await emergencyRead(svc, decryptors, first.sealed, DRAW, approval);
+  await assert.rejects(() => emergencyRead(svc, decryptors, second.sealed, DRAW + 1, approval), /approval is for draw 77, not 78/);
+});
+
+test('an approval is used once: the same emergency read cannot be repeated with it', async () => {
+  const alerts: string[] = [];
+  const { svc, decryptors, signers } = setup((e) => { alerts.push(e.actorDid); });
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const approval = await bgApproval(signers, patient.did);
+  await emergencyRead(svc, decryptors, sealed, DRAW, approval);
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, approval), /already used/);
+  assert.equal(alerts.length, 1, 'the refused repeat never reached decryption');
+  // a fresh approval works
+  await emergencyRead(svc, decryptors, sealed, DRAW, await bgApproval(signers, patient.did, { nonce: 'bg-jane-2' }));
+});
+
+test('a shared nonce store refuses reuse across service instances', async () => {
+  const { InMemoryApprovalNonceStore } = await import('../src/index.js');
+  const approvalNonces = new InMemoryApprovalNonceStore(() => new Date(AT));
+  const a = setup(undefined, { approvalNonces });
+  const b = setup(undefined, { approvalNonces });
+  const ra = await a.svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const rb = await b.svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const approval = await bgApproval(a.signers, patient.did); // same seeds: valid in both
+  await emergencyRead(a.svc, a.decryptors, ra.sealed, DRAW, approval);
+  await assert.rejects(() => emergencyRead(b.svc, b.decryptors, rb.sealed, DRAW, approval), /already used/);
+});
+
+test('an approval for another action does not discharge a read', async () => {
+  const { svc, decryptors, signers } = setup();
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const forWrite = await bgApproval(signers, patient.did, { action: 'write' });
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, forWrite), /approval is for action write, not read/);
+});
+
+test('an expired approval is refused', async () => {
+  const { svc, decryptors, signers } = setup();
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const old = await bgApproval(signers, patient.did, { expiresAt: '2026-06-01T12:01:03Z' });
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, old), /expired/);
+});
+
+test('a long-lived approval is refused (default limit: one hour)', async () => {
+  const { svc, decryptors, signers } = setup();
+  const { sealed } = await svc.seal({ data: PHI, owner: patient, drawId: DRAW, scope: ['Observation'] });
+  const long = await bgApproval(signers, patient.did, { expiresAt: '2026-06-02T12:00:03Z' });
+  await assert.rejects(() => emergencyRead(svc, decryptors, sealed, DRAW, long), /longer than 3600s/);
+});
+

@@ -7,6 +7,7 @@
  * NOTE: importing the engine from source for zero-build dev. The published CLI
  * depends on the compiled @nexifuse/sdk package.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +20,7 @@ import {
   type Attestation,
   type Role,
   type ActorKind,
+  type ApprovalNonceStore,
 } from '../../sdk/src/index.js';
 
 export interface CliConfig {
@@ -112,7 +114,11 @@ export class Workspace {
 
   /** Rebuild a live deployment from persisted state (identities, records, grants, log). */
   async hydrate(): Promise<{ dep: LocalDeployment; byDid: Map<string, RegisteredIdentity> }> {
-    const dep = createLocalDeployment({ logFile: this.#logFile, logId: this.deriveLogId() });
+    const dep = createLocalDeployment({
+      logFile: this.#logFile,
+      logId: this.deriveLogId(),
+      approvalNonces: this.approvalNonceStore(),
+    });
     const byDid = new Map<string, RegisteredIdentity>();
     for (const id of this.#state.identities) {
       const reg = dep.registerIdentity({ did: id.did, role: id.role, kind: id.kind, seed: id.seed });
@@ -121,6 +127,28 @@ export class Workspace {
     for (const rec of this.#state.records) dep.putRecord(rec);
     for (const g of this.#state.grants) await dep.grants.grant(g); // already patient-signed
     return { dep, byDid };
+  }
+
+  /**
+   * Used approvals, one file each under used-approvals/. Creating the file is atomic
+   * ('wx'), so two nxf or nexifuse-mcp processes on this workspace cannot both use the
+   * same approval. Entries are never removed.
+   */
+  approvalNonceStore(): ApprovalNonceStore {
+    const dir = path.join(this.home, 'used-approvals');
+    fs.mkdirSync(dir, { recursive: true });
+    return {
+      consume(key: string, expiresAt: string): boolean {
+        const file = path.join(dir, crypto.createHash('sha256').update(key).digest('hex'));
+        try {
+          fs.writeFileSync(file, `${expiresAt}\n`, { flag: 'wx' });
+          return true;
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code === 'EEXIST') return false;
+          throw e;
+        }
+      },
+    };
   }
 
   deriveLogId(): string {

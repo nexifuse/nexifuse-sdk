@@ -557,6 +557,15 @@
               "symbol": "def check_jcs"
             }
           ]
+        },
+        {
+          "summary": "Both verifiers check reviewer-signed approvals the same way; a `fulfilled` flag without one fails in both.",
+          "code": [
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "def verify_approval"
+            }
+          ]
         }
       ],
       "tests": [
@@ -571,6 +580,10 @@
         {
           "file": "conformance/run.py",
           "name": "def check_signatures_and_merkle"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "breakglass-fulfilled-flag-without-approval"
         }
       ],
       "residual": ""
@@ -722,7 +735,7 @@
       "status": "mitigated",
       "mitigations": [
         {
-          "summary": "Emergency access verifies only with a reviewer-signed approval, and only for the configured emergency identity; policy gates decryption.",
+          "summary": "Emergency access verifies only with a reviewer-signed approval for that read of that record, used once, and only for the configured emergency identity; policy gates decryption.",
           "code": [
             {
               "file": "packages/sdk/src/client/secure-record.ts",
@@ -1176,23 +1189,73 @@
       ],
       "asset": "A-CONSENT",
       "actor": "insider",
-      "status": "open",
+      "status": "mitigated",
       "mitigations": [
         {
-          "summary": "An approval is signed by its reviewer and bound to one obligation and one subject, the reviewer cannot approve their own action, and it is bound into the receipt core. verify() can bound its age (approvalMaxAgeSeconds).",
+          "summary": "An approval names the obligation, subject, action and record (draw) it allows and the window it is valid in; the reviewer signs all of it. Services check it at issuance and verify() checks it at the receipt's issuedAt, so it cannot be used for another action, another record, before it was given or after it expired. Services refuse windows longer than an hour by default.",
           "code": [
             {
               "file": "packages/sdk/src/consent/approval.ts",
-              "symbol": "no\n * nonce is checked for reuse yet"
+              "symbol": "approval is for draw"
+            },
+            {
+              "file": "packages/sdk/src/consent/approval.ts",
+              "symbol": "approval had expired when it was used"
             },
             {
               "file": "packages/sdk/src/attest/verify.ts",
-              "symbol": "approvalMaxAgeSeconds"
+              "symbol": "at: new Date(att.time.issuedAt)"
+            },
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "maxLifetimeSeconds: this.#d.approvalMaxLifetimeSeconds ?? 3600"
+            }
+          ]
+        },
+        {
+          "summary": "Each approval is accepted once: services mark its reviewer and nonce used in an ApprovalNonceStore after the action is permitted and before it takes effect. The CLI and MCP server keep used approvals in the workspace, one atomically created file each.",
+          "code": [
+            {
+              "file": "packages/sdk/src/consent/approval.ts",
+              "symbol": "export class InMemoryApprovalNonceStore"
+            },
+            {
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "await this.#consume(approvals)"
+            },
+            {
+              "file": "packages/sdk/src/client/nexifuse.ts",
+              "symbol": "await consumeApprovals(verifiedApprovals, this.#nonces)"
+            },
+            {
+              "file": "packages/cli/src/workspace.ts",
+              "symbol": "approvalNonceStore(): ApprovalNonceStore"
+            }
+          ]
+        },
+        {
+          "summary": "The Python reference verifier applies the same approval rules, so a flag without a valid approval fails in both.",
+          "code": [
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "def verify_approval"
             }
           ]
         }
       ],
       "tests": [
+        {
+          "file": "packages/sdk/test/break-glass.test.ts",
+          "name": "one approval opens one record: replaying it on another of the patient’s records is refused"
+        },
+        {
+          "file": "packages/sdk/test/break-glass.test.ts",
+          "name": "an approval is used once: the same emergency read cannot be repeated with it"
+        },
+        {
+          "file": "packages/sdk/test/break-glass.test.ts",
+          "name": "a shared nonce store refuses reuse across service instances"
+        },
         {
           "file": "packages/sdk/test/approval.test.ts",
           "name": "replay to a different obligation is rejected even with a valid signature"
@@ -1202,11 +1265,60 @@
           "name": "denied: a reviewer cannot approve their own access"
         },
         {
-          "file": "packages/sdk/test/approval.test.ts",
-          "name": "denied: stale beyond the freshness window"
+          "file": "packages/sdk/test/verify-checks.test.ts",
+          "name": "an approval that expired before issuedAt, or names another record or action, does not verify"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-for-another-record"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-for-another-action"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-expired-before-issuance"
         }
       ],
-      "residual": "The approval does not name the action or the record, its nonce is not checked for reuse, and the services set no maximum age, so one approval for a subject (for example a break-glass review) can discharge later actions on that subject. Fix: bind the approval to the action and record, keep a store of used nonces checked at issuance, and default a maximum age in SecureRecordService and NexiFuse."
+      "residual": "verify() sees one receipt at a time, so it cannot tell that two receipts used the same approval; only the issuing service's ApprovalNonceStore prevents that, and it must be shared and durable when several instances or restarts are involved (the default is in memory). An approval does not name the purpose or scope. Who may approve is T-27."
+    },
+    {
+      "id": "T-27",
+      "title": "An approval signed by any registered DID, including an AI agent, discharges a human-review obligation",
+      "stride": [
+        "Elevation of privilege",
+        "Spoofing"
+      ],
+      "asset": "A-CONSENT",
+      "actor": "malicious-agent",
+      "status": "open",
+      "mitigations": [
+        {
+          "summary": "A reviewer cannot approve their own action, and verify() and verifyApproval() accept an optional authorizedReviewers allow-list.",
+          "code": [
+            {
+              "file": "packages/sdk/src/consent/approval.ts",
+              "symbol": "reviewer cannot approve their own access (self-approval)"
+            },
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "authorizedReviewers?: Set<string> | undefined"
+            }
+          ]
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/sdk/test/approval.test.ts",
+          "name": "denied: a properly signed approval from an identity that is not a reviewer"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-self-signed-by-actor"
+        }
+      ],
+      "residual": "NexiFuse and SecureRecordService take no reviewer list, and verify() accepts any reviewer when none is given, so any DID other than the actor whose key resolves - another agent included - can approve. Fix: require authorized reviewers in the services and verify(), fail closed without them, and refuse agent identities as reviewers."
     }
   ]
 }

@@ -152,8 +152,11 @@ const APPROVAL = {
   obligationId: 'obl.human-approval',
   reviewer: 'did:nxid:5cd5536d-1737-5d89-b4c4-c119f049240d',
   subject: 'did:nxid:8cc78247-0d63-5a63-a02e-bf171c9b645d',
+  action: 'write',
+  drawId: 1,
   evidenceRef: 'ticket-1',
   approvedAt: AT,
+  expiresAt: AT,
   nonce: 'n1',
   sig: 'jws',
 };
@@ -190,6 +193,28 @@ test('approvals[0].approvedAt must be RFC3339', () => {
   const a = clone();
   a.approvals = [{ ...APPROVAL, approvedAt: 'last tuesday' }];
   assert.ok(paths(a).includes('approvals[0].approvedAt'));
+});
+
+test('approvals[0].expiresAt must be RFC3339', () => {
+  const a = clone();
+  a.approvals = [{ ...APPROVAL, expiresAt: 'tomorrow' }];
+  assert.ok(paths(a).includes('approvals[0].expiresAt'));
+});
+
+test('approvals[0].action must be an action verb', () => {
+  for (const bad of ['delete', undefined, 3]) {
+    const a = clone();
+    a.approvals = [{ ...APPROVAL, action: bad as any }];
+    assert.ok(paths(a).includes('approvals[0].action'), `action=${String(bad)} must be rejected`);
+  }
+});
+
+test('approvals[0].drawId must be an integer', () => {
+  for (const bad of ['1', 1.5, undefined, Number.MAX_SAFE_INTEGER + 1]) {
+    const a = clone();
+    a.approvals = [{ ...APPROVAL, drawId: bad as any }];
+    assert.ok(paths(a).includes('approvals[0].drawId'), `drawId=${String(bad)} must be rejected`);
+  }
 });
 
 test('approvals[0].reviewer must be a DID', () => {

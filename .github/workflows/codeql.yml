@@ -31,4 +31,6 @@ jobs:
         with:
           node-version: 22
       - name: Gate on findings not in the reviewed baseline
-        run: npx --yes tsx scripts/sarif-gate.mts --baseline security/codeql-baseline.json sarif-results
+        # Pull-request analysis covers only the changed files, so baseline entries for
+        # other files cannot match there (--partial); pushes to main check the full list.
+        run: npx --yes tsx scripts/sarif-gate.mts --baseline security/codeql-baseline.json ${{ github.event_name == 'pull_request' && '--partial' || '' }} sarif-results

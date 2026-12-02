@@ -29,6 +29,7 @@ for (const c of bundle.cases as any[]) {
       allowUnsignedGrants: c.ctx?.allowUnsignedGrants ?? false,
       requireAnchor: c.ctx?.requireAnchor ?? false,
       clockSkewSeconds: c.ctx?.clockSkewSeconds ?? 60,
+      ...(c.ctx?.authorizedReviewers ? { authorizedReviewers: new Set<string>(c.ctx.authorizedReviewers) } : {}),
     };
     const verdict = await verify(c.attestation, ctx);
     assert.equal(
