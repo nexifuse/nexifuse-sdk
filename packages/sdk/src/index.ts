@@ -73,6 +73,7 @@ export {
   type ApprovalBody,
   type ApprovalCheck,
   type ResolveApprovalsOpts,
+  type ReviewerAuthority,
   type ApprovalNonceStore,
   InMemoryApprovalNonceStore,
   approvalNonceKey,

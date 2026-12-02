@@ -370,9 +370,10 @@ function clone<T>(v: T): T {
   });
   cases.push({
     name: 'breakglass-reviewed-valid',
-    description: 'Emergency break-glass access with a REVIEWER-SIGNED review approval for this read of this record, valid at issuedAt - verifies with no patient grant.',
+    description: 'Emergency break-glass access with a REVIEWER-SIGNED review approval from an authorized reviewer, for this read of this record, valid at issuedAt - verifies with no patient grant.',
     expect: { ok: true },
     attestation, grant: undefined, logSegment: await dep.log.all(),
+    ctx: { authorizedReviewers: [reviewer.did] },
   });
 }
 
@@ -577,6 +578,7 @@ async function mintChain(draw: number, n: number) {
 {
   const arng = seededRng('nexifuse-vectors-approvals-v1');
   const REVIEWER = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
+  const OTHER_REVIEWER = 'did:nxid:0dde2a6b-1c3e-5d0c-9a35-3b5e0a3f6c21';
   const base = {
     obligationId: 'obl.breakglass-review', action: 'read' as 'read' | 'write', drawId: 1704, evidenceRef: 'ticket:ER-1704',
     approvedAt: FIXED_NOW, expiresAt: '2026-06-01T12:30:03Z', nonce: 'bg-1704',
@@ -587,6 +589,7 @@ async function mintChain(draw: number, n: number) {
     approval?: Partial<typeof base> & { reviewer?: string };
     signAs?: 'reviewer' | 'actor';
     noApproval?: boolean;
+    reviewers?: string[] | null;
   }) => {
     const { dep, patient, agent } = await scenario({ draw: 1704, withGrant: false });
     const reviewer = dep.registerIdentity({ did: REVIEWER, role: 'DOCTOR', kind: 'human', seed: 'reviewer-chief' });
@@ -605,11 +608,13 @@ async function mintChain(draw: number, n: number) {
       ...(approvals ? { approvals } : {}),
       time: { issuedAt: FIXED_NOW }, signer: agent.signer, log: dep.log, clock, ulidOpts: { rng: arng },
     });
+    const reviewers = opts.reviewers === undefined ? [REVIEWER] : opts.reviewers;
     cases.push({
       name: opts.name,
       description: opts.description,
       expect: { ok: false, failing: ['consent', 'policy'] },
       attestation, grant: undefined, logSegment: await dep.log.all(),
+      ...(reviewers ? { ctx: { authorizedReviewers: reviewers } } : {}),
     });
   };
   await variant({
@@ -633,9 +638,20 @@ async function mintChain(draw: number, n: number) {
     approval: { approvedAt: '2026-06-01T10:00:00Z', expiresAt: '2026-06-01T10:30:00Z' },
   });
   await variant({
+    name: 'approval-from-unlisted-reviewer',
+    description: 'Correctly signed, but its reviewer is not among the verifier\'s authorized reviewers.',
+    reviewers: [OTHER_REVIEWER],
+  });
+  await variant({
+    name: 'approval-without-reviewer-list',
+    description: 'Correctly signed, but the verifier names no authorized reviewers, so no approval can count.',
+    reviewers: null,
+  });
+  await variant({
     name: 'approval-self-signed-by-actor',
     description: 'The actor signs the approval of their own emergency access.',
     signAs: 'actor',
+    reviewers: [REVIEWER],
   });
 }
 

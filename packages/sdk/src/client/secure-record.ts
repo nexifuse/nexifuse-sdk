@@ -19,6 +19,7 @@ import {
   consumeApprovals,
   InMemoryApprovalNonceStore,
   type ApprovalNonceStore,
+  type ReviewerAuthority,
   type SignedApproval,
 } from '../consent/approval.js';
 import { evaluatePolicy, DEFAULT_POLICY, type Policy, type PolicyRegistry, InMemoryPolicyRegistry } from '../policy/policy.js';
@@ -82,6 +83,12 @@ export interface SecureRecordDeps {
    * break-glass attestation that only verifies once that review is discharged.
    */
   breakGlassDid?: string;
+  /**
+   * The reviewers whose signed approvals discharge human-review obligations (break-glass,
+   * and grant/revoke/write by someone other than the patient): a set of DIDs, or a lookup
+   * function. Without it, every signed approval is refused.
+   */
+  authorizedReviewers?: ReviewerAuthority;
   /**
    * Remembers used approvals so each is accepted once. Defaults to an in-memory store, which
    * is enough for one process that does not restart. Several instances need a shared,
@@ -189,6 +196,7 @@ export class SecureRecordService {
         action: opts.action,
         drawId: opts.drawId,
         at: this.#now(),
+        authorizedReviewers: this.#d.authorizedReviewers,
         maxLifetimeSeconds: this.#d.approvalMaxLifetimeSeconds ?? 3600,
         selfAction: opts.selfAction === true,
       });
@@ -592,6 +600,7 @@ export class SecureRecordService {
       grants: this.#d.grants,
       policies: this.#policies,
       logSegment: await this.#d.log.all(),
+      authorizedReviewers: this.#d.authorizedReviewers,
       now: this.#now(),
     });
   }

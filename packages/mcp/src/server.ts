@@ -9,9 +9,9 @@
  *
  * Safety properties for agents:
  *  - request_access returns a record HANDLE + an attestation, never plaintext PHI.
- *  - high-risk actions (write/grant/revoke/break-glass) require a reviewer-signed
- *    approval for that action on that record, used once - enforced by the engine, not
- *    by the model's narration.
+ *  - high-risk actions (write/grant/revoke/break-glass) require a signed approval from
+ *    a reviewer listed in the workspace (`nxf reviewers --add`), for that action on that
+ *    record, used once - enforced by the engine, not by the model's narration.
  *  - a prompt-injected agent cannot fabricate compliance: an attestation only
  *    verifies if the framework actually mediated consent (see check_consent/verify).
  */
@@ -206,6 +206,7 @@ export function buildTools(homeFactory: () => Workspace): ToolDef[] {
           grants: dep.grants,
           policies: dep.policies,
           logSegment: await dep.log.all(),
+          authorizedReviewers: dep.reviewerAuthority,
           now: new Date(),
         });
         return textResult(verdict);

@@ -58,7 +58,8 @@ async function world() {
     scope: { fhir: ['Observation'] },
   });
   const ctx = (extra: Partial<VerificationContext> = {}): VerificationContext => ({
-    didResolver: dep.resolver, grants: dep.grants, policies: dep.policies, now: clock(), ...extra,
+    didResolver: dep.resolver, grants: dep.grants, policies: dep.policies, now: clock(),
+    authorizedReviewers: new Set([reviewer.did]), ...extra,
   });
   return { dep, patient, other, agent, agentB, doctor, reviewer, grant, att: attestation, ctx };
 }
@@ -242,6 +243,7 @@ test('approval age, authorized reviewers and the validity window are judged at i
   failsOnly(await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 60 })), 'consent', /reviewer-signed approval.*stale/);
   assert.equal((await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200 }))).ok, true);
   failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: new Set(['did:nxid:7601ac81-43f0-57f9-a6b8-27bfec90299f']) })), 'consent', /not an authorized approver/);
+  failsOnly(await verify(att, w.ctx({ logSegment, authorizedReviewers: undefined })), 'consent', /no authorized reviewers configured/);
   // a receipt stays valid evidence later: the approval is judged at issuedAt, not ctx.now
   assert.equal((await verify(att, w.ctx({ logSegment, approvalMaxAgeSeconds: 7200, now: new Date('2027-06-01T12:00:00Z') }))).ok, true);
 });

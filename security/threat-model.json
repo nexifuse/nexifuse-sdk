@@ -735,7 +735,7 @@
       "status": "mitigated",
       "mitigations": [
         {
-          "summary": "Emergency access verifies only with a reviewer-signed approval for that read of that record, used once, and only for the configured emergency identity; policy gates decryption.",
+          "summary": "Emergency access verifies only with a reviewer-signed approval from an authorized human reviewer, for that read of that record, used once, and only for the configured emergency identity; policy gates decryption.",
           "code": [
             {
               "file": "packages/sdk/src/client/secure-record.ts",
@@ -1292,33 +1292,103 @@
       ],
       "asset": "A-CONSENT",
       "actor": "malicious-agent",
-      "status": "open",
+      "status": "mitigated",
       "mitigations": [
         {
-          "summary": "A reviewer cannot approve their own action, and verify() and verifyApproval() accept an optional authorizedReviewers allow-list.",
+          "summary": "Only reviewers the deployment names count (authorizedReviewers: a set of DIDs or a lookup function). NexiFuse, SecureRecordService and verify() refuse every approval when no list is given, and a reviewer never approves their own action.",
           "code": [
             {
               "file": "packages/sdk/src/consent/approval.ts",
-              "symbol": "reviewer cannot approve their own access (self-approval)"
+              "symbol": "no authorized reviewers configured, so no approval can be accepted"
             },
             {
-              "file": "packages/sdk/src/attest/verify.ts",
-              "symbol": "authorizedReviewers?: Set<string> | undefined"
+              "file": "packages/sdk/src/client/secure-record.ts",
+              "symbol": "authorizedReviewers: this.#d.authorizedReviewers"
+            },
+            {
+              "file": "packages/sdk/src/client/nexifuse.ts",
+              "symbol": "authorizedReviewers: this.#cfg.authorizedReviewers"
+            },
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "no authorized reviewers configured, so no approval can be accepted"
+            }
+          ]
+        },
+        {
+          "summary": "Agents never count as reviewers where the identity's kind is known: the local deployment (and so the CLI and MCP server) accepts a listed reviewer only if it is registered as a human, and `nxf reviewers --add` refuses agent and service identities.",
+          "code": [
+            {
+              "file": "packages/sdk/src/deploy/local.ts",
+              "symbol": "authorizedReviewers.has(did) && kinds.get(did) === 'human'"
+            },
+            {
+              "file": "packages/cli/src/nxf.ts",
+              "symbol": "not a human: it cannot be a reviewer"
+            }
+          ]
+        },
+        {
+          "summary": "The web verifier passes a reviewer list only from the request, and then reports the verdict as not authoritative.",
+          "code": [
+            {
+              "file": "apps/verify-web/server.ts",
+              "symbol": "the request named the reviewers it trusts to approve"
             }
           ]
         }
       ],
       "tests": [
         {
+          "file": "packages/sdk/test/reviewer-authority.test.ts",
+          "name": "two agents cannot cross-approve: agent B approving agent A is refused"
+        },
+        {
+          "file": "packages/sdk/test/reviewer-authority.test.ts",
+          "name": "an agent stays refused even when someone lists it as a reviewer"
+        },
+        {
+          "file": "packages/sdk/test/reviewer-authority.test.ts",
+          "name": "a human who is not listed is refused"
+        },
+        {
+          "file": "packages/sdk/test/reviewer-authority.test.ts",
+          "name": "with no reviewers listed, every approval is refused"
+        },
+        {
+          "file": "packages/sdk/test/reviewer-authority.test.ts",
+          "name": "a listed human reviewer can approve, and the receipt verifies"
+        },
+        {
+          "file": "packages/sdk/test/workspace-approvals.test.ts",
+          "name": "an agent identity never counts as a reviewer, even when listed"
+        },
+        {
+          "file": "packages/sdk/test/break-glass.test.ts",
+          "name": "an approval signed by an agent that is not a reviewer is refused"
+        },
+        {
           "file": "packages/sdk/test/approval.test.ts",
           "name": "denied: a properly signed approval from an identity that is not a reviewer"
+        },
+        {
+          "file": "apps/verify-web/server.test.ts",
+          "name": "reviewers named by the request: both engines use them, and the verdict is not authoritative"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-from-unlisted-reviewer"
+        },
+        {
+          "file": "vectors/conformance.json",
+          "name": "approval-without-reviewer-list"
         },
         {
           "file": "vectors/conformance.json",
           "name": "approval-self-signed-by-actor"
         }
       ],
-      "residual": "NexiFuse and SecureRecordService take no reviewer list, and verify() accepts any reviewer when none is given, so any DID other than the actor whose key resolves - another agent included - can approve. Fix: require authorized reviewers in the services and verify(), fail closed without them, and refuse agent identities as reviewers."
+      "residual": "A DID does not say whether a person or an agent holds it, so outside the local deployment the reviewer list or lookup is where that is decided; listing an agent there would let it approve. Keeping the list current (leavers, role changes) is the deployment's job."
     }
   ]
 }

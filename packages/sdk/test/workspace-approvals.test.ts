@@ -1,7 +1,7 @@
 /**
  * The CLI and MCP server rebuild the deployment from the workspace on every call, so the
- * workspace itself must remember which approvals were already used. Otherwise an approval
- * refused as "already used" in one call would work in the next.
+ * workspace itself must carry who may approve and which approvals were already used.
+ * Otherwise an approval refused as "already used" in one call would work in the next.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,14 @@ import { approvalNonceKey } from '../src/index.js';
 
 const REVIEWER = 'did:nxid:2f1ca638-35c5-5fcb-a6b0-9a6102fe4165';
 const home = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nxf-ws-'));
+
+test('reviewers listed in the workspace reach the deployment; none are listed by default', async () => {
+  const dir = home();
+  assert.equal((await new Workspace(dir).hydrate()).dep.authorizedReviewers.size, 0);
+  new Workspace(dir).setConfig({ reviewers: [REVIEWER] });
+  const { dep } = await new Workspace(dir).hydrate();
+  assert.deepEqual([...dep.authorizedReviewers], [REVIEWER]);
+});
 
 test('a used approval stays used across workspace instances (separate nxf / MCP calls)', async () => {
   const dir = home();
@@ -47,4 +55,17 @@ test('identities, records, grants and receipts persist across workspace instance
   next.saveAttestation(attestation);
   assert.deepEqual(new Workspace(dir).listAttestations().map((a) => a.id), [attestation.id]);
   assert.match(next.deriveLogId(), /^hub-/);
+});
+
+test('an agent identity never counts as a reviewer, even when listed', async () => {
+  const dir = home();
+  const ws = new Workspace(dir);
+  ws.addIdentity({ did: REVIEWER, role: 'DOCTOR', kind: 'human', seed: 'ws-r' });
+  ws.addIdentity({ did: 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', role: 'AGENT', kind: 'agent', seed: 'ws-agent' });
+  ws.setConfig({ reviewers: [REVIEWER, 'did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', 'did:nxid:0dde2a6b-1c3e-5d0c-9a35-3b5e0a3f6c21'] });
+  const { dep } = await new Workspace(dir).hydrate();
+  const allowed = dep.reviewerAuthority as (did: string, obligationId: string) => boolean;
+  assert.equal(allowed(REVIEWER, 'obl.human-approval'), true, 'a listed human');
+  assert.equal(allowed('did:nxid:b46a2bd1-4222-5e55-a5f9-233ce516f131', 'obl.human-approval'), false, 'a listed agent');
+  assert.equal(allowed('did:nxid:0dde2a6b-1c3e-5d0c-9a35-3b5e0a3f6c21', 'obl.human-approval'), false, 'listed but unknown');
 });

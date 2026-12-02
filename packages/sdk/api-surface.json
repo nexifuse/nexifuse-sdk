@@ -99,7 +99,7 @@
     "action: ActionVerb",
     "actorDid: string",
     "at: Date",
-    "authorizedReviewers?: Set<string>",
+    "authorizedReviewers: ReviewerAuthority | undefined",
     "clockSkewSeconds?: number",
     "drawId: number",
     "maxAgeSeconds?: number",
@@ -640,6 +640,7 @@
   "LocalDeployment": {
    "kind": "interface",
    "shape": [
+    "authorizedReviewers: Set<string>",
     "clientFor: (identity: RegisteredIdentity, opts?: { clock?: () => Date; ulidRng?: Rng; actor?: Partial<Actor>; }) => NexiFuse",
     "grants: InMemoryGrantStore",
     "issueGrant: (opts: { patient: RegisteredIdentity; grantee: string; drawId: number; scope: string[]; purpose: PurposeOfUse[]; method?: ConsentMethod; issuedAt?: string; expiresAt?: string; }) => Promise<Grant>",
@@ -650,6 +651,7 @@
     "recordSource: LocalRecordSource",
     "registerIdentity: (opts: { did: string; role: Role; kind: ActorKind; seed?: string; }) => RegisteredIdentity",
     "resolver: InMemoryDidResolver",
+    "reviewerAuthority: ReviewerAuthority",
     "transport: TransportRecorder"
    ]
   },
@@ -805,6 +807,7 @@
     "actor: Actor",
     "approvalMaxLifetimeSeconds?: number",
     "approvalNonces?: ApprovalNonceStore",
+    "authorizedReviewers?: ReviewerAuthority",
     "clock?: () => Date",
     "defaultTtlSeconds?: number",
     "grants: GrantStore",
@@ -1122,7 +1125,7 @@
     "action: ActionVerb",
     "actorDid: string",
     "at: Date",
-    "authorizedReviewers?: Set<string>",
+    "authorizedReviewers: ReviewerAuthority | undefined",
     "clockSkewSeconds?: number",
     "drawId: number",
     "maxAgeSeconds?: number",
@@ -1152,6 +1155,12 @@
     "drawId: number",
     "fhir?: string[]",
     "recordType?: string | undefined"
+   ]
+  },
+  "ReviewerAuthority": {
+   "kind": "type",
+   "shape": [
+    "((reviewerDid: string, obligationId: string) => Promise<boolean> | boolean) | ReadonlySet<string>"
    ]
   },
   "RevokeResult": {
@@ -1258,6 +1267,7 @@
    "shape": [
     "approvalMaxLifetimeSeconds?: number",
     "approvalNonces?: ApprovalNonceStore",
+    "authorizedReviewers?: ReviewerAuthority",
     "breakGlassDid?: string",
     "clock?: () => Date",
     "encKeys: EncryptionKeyResolver",
@@ -1481,7 +1491,7 @@
     "allowUnsignedGrants?: boolean | undefined",
     "anchorVerifier?: AnchorVerifier | undefined",
     "approvalMaxAgeSeconds?: number | undefined",
-    "authorizedReviewers?: Set<string> | undefined",
+    "authorizedReviewers?: ReviewerAuthority | undefined",
     "clockSkewSeconds?: number | undefined",
     "didResolver: DidResolver",
     "grant?: Grant | undefined",
@@ -1649,7 +1659,7 @@
   "createLocalDeployment": {
    "kind": "function",
    "shape": [
-    "(opts?: { logFile?: string; policyDoc?: Policy; logId?: string; approvalNonces?: ApprovalNonceStore; }) => LocalDeployment"
+    "(opts?: { logFile?: string; policyDoc?: Policy; logId?: string; authorizedReviewers?: Iterable<string>; approvalNonces?: ApprovalNonceStore; }) => LocalDeployment"
    ]
   },
   "createVaultKeyAdapters": {

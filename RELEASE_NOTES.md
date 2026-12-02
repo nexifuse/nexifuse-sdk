@@ -9,9 +9,9 @@ Apache License 2.0.
   ([docs/did-nxid.md](docs/did-nxid.md)).
 
 - Receipt (attestation) issue and verification, identity, consent, policy, signed human
-  approvals (each for one action on one record, until it expires, and accepted once),
-  envelope encryption to recipient DIDs, hash-chained logs, Vault Transit
-  adapters, FHIR AuditEvent and W3C receipt-credential export.
+  approvals (each for one action on one record, until it expires, accepted once, and only
+  from human reviewers you list in `authorizedReviewers`), envelope encryption to
+  recipient DIDs, hash-chained logs, Vault Transit adapters, FHIR AuditEvent and W3C receipt-credential export.
 - Merkle utilities, signed-notary anchoring, and the Midnight publisher interface.
 - `nxf` CLI, `nexifuse-mcp` server and the `nexifuse-compliance` agent skill, as a local
   development setup.

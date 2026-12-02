@@ -14,7 +14,7 @@ import {
   grantValidAt,
   verifyGrantSig,
 } from '../consent/grant.js';
-import { verifyApproval } from '../consent/approval.js';
+import { verifyApproval, type ReviewerAuthority } from '../consent/approval.js';
 import { evaluatePolicy, type PolicyRegistry } from '../policy/policy.js';
 import { verifyAnchorStructure, type AnchorVerifier } from '../anchor/anchor.js';
 
@@ -47,6 +47,8 @@ export interface Verdict {
  * What `verify()` checks a receipt against; only `didResolver` is required. Without `logSegment`
  * the log check is self-consistency only, and without `policies` the policy is not re-evaluated.
  * Consent fails with no `grant`/`grants` unless the actor is the subject or it is break-glass.
+ * A human-review obligation (break-glass, high-risk action) is discharged only by an approval
+ * from one of `authorizedReviewers`; without that list such receipts do not verify.
  * `now` defaults to the wall clock and `clockSkewSeconds` to 60.
  */
 export interface VerificationContext {
@@ -63,8 +65,12 @@ export interface VerificationContext {
   requireAnchor?: boolean | undefined;
   /** unsigned (non-patient-signed) grants are rejected unless explicitly allowed. */
   allowUnsignedGrants?: boolean | undefined;
-  /** if set, only these reviewer DIDs may discharge human-review obligations. */
-  authorizedReviewers?: Set<string> | undefined;
+  /**
+   * the reviewers whose signed approvals discharge human-review obligations. Required to
+   * verify any receipt that needs a reviewer's approval: an approval proves only who signed
+   * it, so the verifier must say whom it trusts to approve.
+   */
+  authorizedReviewers?: ReviewerAuthority | undefined;
   /** reject signed approvals more than this many seconds old when the receipt was issued. */
   approvalMaxAgeSeconds?: number | undefined;
   now?: Date | undefined;
@@ -209,9 +215,8 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   const humanReviewObligationIds = att.policy.obligations
     .filter((o) => isHumanReviewObl(o.id))
     .map((o) => o.id);
-  // An approval counts only for this receipt's subject, action and record, from a reviewer
-  // other than the actor (and in authorizedReviewers, when given), inside its validity
-  // window at issuedAt.
+  // An approval counts only for this receipt's subject, action and record, from an
+  // authorized reviewer other than the actor, inside its validity window at issuedAt.
   const signedReviewApprovals = new Set<string>();
   const approvalProblems = new Map<string, string>();
   for (const oblId of humanReviewObligationIds) {
@@ -225,7 +230,7 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
         action: att.action,
         drawId: att.resource.drawId,
         at: new Date(att.time.issuedAt),
-        ...(ctx.authorizedReviewers ? { authorizedReviewers: ctx.authorizedReviewers } : {}),
+        authorizedReviewers: ctx.authorizedReviewers,
         clockSkewSeconds: ctx.clockSkewSeconds ?? 60,
         ...(ctx.approvalMaxAgeSeconds !== undefined ? { maxAgeSeconds: ctx.approvalMaxAgeSeconds } : {}),
       });

@@ -106,7 +106,12 @@ test('denied: a reviewer cannot approve their own access', async () => {
   assert.match(v.reason ?? '', /self-approval/);
 });
 
-// --- an optional reviewer allow-list ---
+// --- who may approve: a valid signature alone is not enough ---
+test('denied: no reviewer list configured, so no approval counts', async () => {
+  const v = await verifyApproval(good, resolver, { ...check, authorizedReviewers: undefined });
+  assert.equal(v.ok, false);
+  assert.match(v.reason ?? '', /no authorized reviewers configured/);
+});
 
 test('denied: reviewer outside the authorized set', async () => {
   const v = await verifyApproval(good, resolver, { ...check, authorizedReviewers: new Set([OTHER]) });
@@ -120,6 +125,15 @@ test('denied: a properly signed approval from an identity that is not a reviewer
   const v = await verifyApproval(fromOther, resolver, check);
   assert.equal(v.ok, false);
   assert.match(v.reason ?? '', /not an authorized approver/);
+});
+
+test('a lookup function can authorize reviewers, per obligation', async () => {
+  const seen: string[] = [];
+  const lookup = async (did: string, obligationId: string) => { seen.push(`${did} ${obligationId}`); return did === REVIEWER; };
+  assert.equal((await verifyApproval(good, resolver, { ...check, authorizedReviewers: lookup })).ok, true);
+  assert.deepEqual(seen, [`${REVIEWER} ${OBL}`]);
+  const no = await verifyApproval(good, resolver, { ...check, authorizedReviewers: () => false });
+  assert.match(no.reason ?? '', /not an authorized approver/);
 });
 
 test('denied: signed by someone other than the named reviewer', async () => {

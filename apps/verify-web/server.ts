@@ -104,6 +104,14 @@ const DID = /^did:[a-z0-9]+:[^#?\s]+$/;
  * Check DID documents before any key in them is used. A document may carry only its own
  * keys: a method filed under another DID would let it replace that DID's key by kid.
  */
+/** ctx.authorizedReviewers from a request: an array of DIDs, at most 100. */
+function parseReviewers(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 100 || !value.every((d) => typeof d === 'string' && DID.test(d))) {
+    throw new BadRequest('ctx.authorizedReviewers must be an array of at most 100 DIDs');
+  }
+  return value as string[];
+}
+
 export function parseDidDocs(value: unknown, from: string): DidDocument[] {
   if (!Array.isArray(value)) throw new BadRequest(`${from}: DID documents must be an array`);
   const seen = new Set<string>();
@@ -211,6 +219,7 @@ export function createHandler(config: VerifyServerConfig = {}) {
     for (const [id, source] of used) if (source === 'request') reasons.push(`${id} came from the request, not the trusted registry`);
     // ctx.now is not here: it only moves the optional currently-active check.
     if (c?.allowUnsignedGrants) reasons.push('the request allowed unsigned consent grants');
+    if (c?.authorizedReviewers != null) reasons.push('the request named the reviewers it trusts to approve');
     if (c?.clockSkewSeconds != null && Number(c.clockSkewSeconds) > DEFAULT_SKEW_SECONDS) {
       reasons.push(`the request widened the clock skew to ${Number(c.clockSkewSeconds)}s`);
     }
@@ -290,6 +299,11 @@ export function createHandler(config: VerifyServerConfig = {}) {
           allowUnsignedGrants: payload.ctx?.allowUnsignedGrants ?? false,
           requireAnchor: payload.ctx?.requireAnchor ?? false,
           clockSkewSeconds: payload.ctx?.clockSkewSeconds ?? DEFAULT_SKEW_SECONDS,
+          // Reviewers whose approvals count. Only the request can name them here, so a
+          // verdict that relies on them is reported as not authoritative (trustOf).
+          ...(payload.ctx?.authorizedReviewers != null
+            ? { authorizedReviewers: new Set(parseReviewers(payload.ctx.authorizedReviewers)) }
+            : {}),
         };
 
         const verdict = await verify(attestation, ctx);
