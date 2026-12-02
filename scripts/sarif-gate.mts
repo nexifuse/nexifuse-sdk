@@ -10,7 +10,11 @@
  * reason it is accepted. Those pass; so that the list cannot go stale, an entry that no
  * longer matches any finding fails the run too.
  *
- * Usage: node scripts/sarif-gate.mts [--baseline <file>] <file-or-dir> [...]
+ * --partial: the reports cover only part of the code. On pull requests CodeQL analyzes
+ * just the changed files, so an entry for an unchanged file finds nothing to match. With
+ * --partial such entries are only reported; runs on the default branch still fail on them.
+ *
+ * Usage: node scripts/sarif-gate.mts [--baseline <file>] [--partial] <file-or-dir> [...]
  * (Node >= 23.6 runs it directly; no install or build step needed in a CI job.)
  */
 import fs from 'node:fs';
@@ -26,9 +30,12 @@ const args = process.argv.slice(2);
 const b = args.indexOf('--baseline');
 const baselineFile = b >= 0 ? args.splice(b, 2)[1] : undefined;
 const baseline: BaselineEntry[] = baselineFile ? JSON.parse(fs.readFileSync(baselineFile, 'utf8')).accepted : [];
+const p = args.indexOf('--partial');
+const partial = p >= 0;
+if (partial) args.splice(p, 1);
 const inputs = args;
 if (inputs.length === 0) {
-  console.error('usage: node scripts/sarif-gate.mts [--baseline <file>] <file-or-dir> [...]');
+  console.error('usage: node scripts/sarif-gate.mts [--baseline <file>] [--partial] <file-or-dir> [...]');
   process.exit(2);
 }
 const used = new Set<number>();
@@ -79,6 +86,10 @@ for (const file of files) {
   }
 }
 const stale = baseline.filter((e, i) => !used.has(i) && families.has(family(e.ruleId)));
-for (const e of stale) console.log(`::error::baseline entry matches no finding (remove it): ${e.ruleId} in ${e.file}`);
+for (const e of stale) {
+  console.log(partial
+    ? `::warning::baseline entry matches no finding in this partial analysis: ${e.ruleId} in ${e.file}`
+    : `::error::baseline entry matches no finding (remove it): ${e.ruleId} in ${e.file}`);
+}
 console.log(`${files.length} SARIF file(s): ${blocking} blocking, ${accepted} accepted by baseline, ${notes} note(s), ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`);
-process.exit(blocking > 0 || stale.length > 0 ? 1 : 0);
+process.exit(blocking > 0 || (stale.length > 0 && !partial) ? 1 : 0);
