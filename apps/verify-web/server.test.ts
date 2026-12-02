@@ -161,6 +161,10 @@ test('reviewers named by the request: both engines use them, and the verdict is 
   assert.equal(none.json.verdict.ok, false, 'without a reviewer list no approval counts');
   if (!none.json.crosscheck.error) assert.equal(none.json.crosscheck.agrees, true);
 
+  const nullList = await post('/api/verify', body({ authorizedReviewers: null }));
+  assert.equal(nullList.json.verdict.ok, false, 'null reviewer list behaves like omitted');
+  if (!nullList.json.crosscheck.error) assert.equal(nullList.json.crosscheck.agrees, true);
+
   const bad = await post('/api/verify', body({ authorizedReviewers: 'everyone' }));
   assert.equal(bad.status, 400);
 });
