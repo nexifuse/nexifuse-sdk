@@ -74,19 +74,30 @@ function keygen() {
 }
 
 function sign() {
-  if (!fs.existsSync(KEY_PATH)) {
-    console.log(bad(`no signing key at ${path.relative(ROOT, KEY_PATH)} - run: npm run release:keygen`));
-    process.exit(1);
+  let keyPem: string;
+  try {
+    keyPem = fs.readFileSync(KEY_PATH, 'utf8');
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') {
+      console.log(bad(`no signing key at ${path.relative(ROOT, KEY_PATH)} - run: npm run release:keygen`));
+      process.exit(1);
+    }
+    throw e;
   }
-  const privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH, 'utf8'));
+  const privateKey = crypto.createPrivateKey(keyPem);
   const publicPem = crypto.createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }).toString();
   // Customers verify against the committed public key, so a signature from any other key
   // would fail for them. Stop instead of replacing the committed key. To change keys,
   // commit the new public key first (keygen writes it).
   const der = (pem: string) => crypto.createPublicKey(pem).export({ type: 'spki', format: 'der' });
-  if (fs.existsSync(PUB) && !der(fs.readFileSync(PUB, 'utf8')).equals(der(publicPem))) {
-    console.log(bad(`the signing key does not match ${path.relative(ROOT, PUB)} - wrong key, or commit the new public key first`));
-    process.exit(1);
+  try {
+    const committedPem = fs.readFileSync(PUB, 'utf8');
+    if (!der(committedPem).equals(der(publicPem))) {
+      console.log(bad(`the signing key does not match ${path.relative(ROOT, PUB)} - wrong key, or commit the new public key first`));
+      process.exit(1);
+    }
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
   }
 
   console.log('building…');
