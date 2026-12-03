@@ -18,7 +18,7 @@ import { aesGcmSeal, aesGcmOpen, AES_GCM_IV_LEN as GCM_IV_LEN, AES_GCM_TAG_LEN a
  * content key is then wrapped separately to each recipient DID's PUBLIC key, so
  * only the holder of that DID's PRIVATE key can recover it. Sharing (grant) =
  * add a recipient envelope; revoke = drop it. This is the envelope-encryption
- * pattern the Hub already uses (RSA-OAEP; encryption.ts), generalized to be
+ * pattern of the NexiFuse Hub (RSA-OAEP), generalized to be
  * DID-native and to support modern X25519 agent keys.
  *
  * Two properties that matter:
@@ -31,7 +31,7 @@ import { aesGcmSeal, aesGcmOpen, AES_GCM_IV_LEN as GCM_IV_LEN, AES_GCM_TAG_LEN a
  * `context` is "ctx1:iv:authTag:ciphertext" and authenticates that context as GCM
  * associated data, so a record moved to another draw or patient no longer decrypts.
  * The marker lives in the ciphertext string itself, so it survives any rebuild of the
- * record header (e.g. legacy-sync), and removing it breaks the tag rather than the binding.
+ * record header (e.g. a format migration), and removing it breaks the tag rather than the binding.
  *
  * Key wrapping: RSA-OAEP-256, or HPKE (RFC 9180, HKDF-SHA256, AES-256-GCM) with either
  * DHKEM(X25519) or X-Wing, the ML-KEM-768 + X25519 post-quantum hybrid (needs Node.js >=
@@ -406,14 +406,14 @@ export async function upgradeSealed(sealed: SealedRecord, opener: Decryptor, opt
 /**
  * Migrate a record from the legacy split layout into a SealedRecord.
  *
- * The Hub's `encryption.ts` stores the AES-256-GCM ciphertext ("iv:authTag:ciphertext")
+ * The legacy layout stores the AES-256-GCM ciphertext ("iv:authTag:ciphertext")
  * and an `envelopes: [{ did, envelope }]` array separately (each envelope is the content
  * key RSA-OAEP-wrapped to that DID). This bundles them into one v1 SealedRecord with no
  * re-encryption and no access to the plaintext. `open()` on the result works exactly as
  * for a natively sealed record; `upgradeSealed()` then converts it to v2.
  */
 export function sealedFromLegacyEnvelopes(input: {
-  /** the encrypted record, "iv:authTag:ciphertext" (base64) - the Hub's encryptData form. */
+  /** the encrypted record, "iv:authTag:ciphertext" (base64), as the Hub stores it. */
   encryptedData: string;
   /** the Hub's envelopes array; each envelope is base64 RSA-OAEP-256 of the content key. */
   envelopes: { did: string; envelope: string; kid?: string }[];
@@ -517,7 +517,7 @@ export function generateXWingRecipient(did: string): { recipient: RecipientKey; 
   };
 }
 
-/** did -> encryption public key(s). In Core this reads the Patient/User key records. */
+/** did -> encryption public key(s). A host backs it with its own key records. */
 export interface EncryptionKeyResolver {
   encKeyFor(did: string): Promise<RecipientKey | null>;
 }

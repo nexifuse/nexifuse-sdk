@@ -42,4 +42,6 @@ vectors/hpke-rfc9180.json, vectors/xwing-draft11.json
 
 vectors/hpke-xwing.json
   hpkewg/hpke-pq, https://github.com/hpkewg/hpke-pq
-  Copyright the document authors.
+  Copyright the IETF Trust and the document authors. The repository's material is a
+  Contribution to the IETF under BCP 78 and the IETF Trust Legal Provisions; Code
+  Components are under the Revised BSD License.

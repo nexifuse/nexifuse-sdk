@@ -78,6 +78,17 @@ function sign() {
     console.log(bad(`no signing key at ${path.relative(ROOT, KEY_PATH)} - run: npm run release:keygen`));
     process.exit(1);
   }
+  const privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH, 'utf8'));
+  const publicPem = crypto.createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }).toString();
+  // Customers verify against the committed public key, so a signature from any other key
+  // would fail for them. Stop instead of replacing the committed key. To change keys,
+  // commit the new public key first (keygen writes it).
+  const der = (pem: string) => crypto.createPublicKey(pem).export({ type: 'spki', format: 'der' });
+  if (fs.existsSync(PUB) && !der(fs.readFileSync(PUB, 'utf8')).equals(der(publicPem))) {
+    console.log(bad(`the signing key does not match ${path.relative(ROOT, PUB)} - wrong key, or commit the new public key first`));
+    process.exit(1);
+  }
+
   console.log('building…');
   execSync('npm run build --silent', { cwd: ROOT, stdio: 'inherit' });
 
@@ -85,11 +96,9 @@ function sign() {
   fs.mkdirSync(RELEASE_DIR, { recursive: true });
   fs.writeFileSync(SUMS, manifest);
 
-  const privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH, 'utf8'));
   const signature = crypto.sign(null, Buffer.from(manifest, 'utf8'), privateKey);
   fs.writeFileSync(SIG, signature.toString('base64') + '\n');
-  // ship the matching public key alongside
-  fs.writeFileSync(PUB, crypto.createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }).toString());
+  fs.writeFileSync(PUB, publicPem);
 
   const n = manifest.trim().split('\n').length;
   console.log(ok(`\nsigned release: ${n} artifacts`));

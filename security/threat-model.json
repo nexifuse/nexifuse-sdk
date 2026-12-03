@@ -351,7 +351,7 @@
           "name": "classical and post-quantum recipients share one record"
         }
       ],
-      "residual": "Protects only recipients that hold X-Wing keys: existing patients have RSA or X25519 keys until Core re-keys them. Needs Node.js >= 24.7. Vault custody is RSA-only, so X-Wing private keys have no production custody path yet. X-Wing and HPKE-PQ are IETF drafts. RS256/Ed25519 receipt signatures are not post-quantum."
+      "residual": "Protects only recipients that hold X-Wing keys: recipients with RSA or X25519 keys stay classical until they are given X-Wing keys. Needs Node.js >= 24.7. Vault custody is RSA-only, so X-Wing private keys have no production custody path yet. X-Wing and HPKE-PQ are IETF drafts. RS256/Ed25519 receipt signatures are not post-quantum."
     },
     {
       "id": "T-08",
@@ -846,6 +846,15 @@
             {
               "file": ".github/workflows/dependency-review.yml",
               "symbol": "fail-on-severity: moderate"
+            }
+          ]
+        },
+        {
+          "summary": "Signing stops when the release key does not match the committed public key, so a wrong key cannot produce a release that customers would fail to verify.",
+          "code": [
+            {
+              "file": "scripts/release.ts",
+              "symbol": "the signing key does not match"
             }
           ]
         }
