@@ -22,6 +22,8 @@
     "mcp": "tsx packages/mcp/src/server.ts",
     "release": "tsx scripts/release.ts sign",
     "release:verify": "tsx scripts/release.ts verify",
+    "release:keygen": "tsx scripts/release.ts keygen",
+    "release:repro": "tsx scripts/release.ts repro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p tsconfig.json --noEmit",

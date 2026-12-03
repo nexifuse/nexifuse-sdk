@@ -40,7 +40,7 @@ export interface VaultTransit {
   getPublicKey?(keyName: string): Promise<string>;
 }
 
-/** One DID's keys as stored by the host (e.g. Hub `patient_keys`). */
+/** One DID's keys as stored by the host (e.g. a key table in its database). */
 export interface DidKeyRecord {
   /** host-local user id used to derive the transit key name. */
   userId: string;
@@ -63,7 +63,7 @@ export interface DidKeyDirectory {
   vaultKeyName(userId: string): string;
 }
 
-/** Hub-compatible aliases (same shape as the Hub's `patient_keys` rows). */
+/** Alias of `DidKeyRecord`, matching the Hub's key records. */
 export type PatientKeyRow = DidKeyRecord;
 /** Hub-compatible alias for `DidKeyDirectory`. */
 export type PatientKeyDirectory = DidKeyDirectory;

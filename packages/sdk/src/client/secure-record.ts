@@ -61,7 +61,7 @@ import { ConsentError, PolicyError, NexiFuseError } from '../errors.js';
  * and produces a provable, PHI-blind receipt.
  */
 export interface SecureRecordDeps {
-  /** did -> encryption public key (RSA/X25519). In Core, backed by Patient/User records. */
+  /** did -> encryption public key (RSA/X25519), backed by the host's key records. */
   encKeys: EncryptionKeyResolver;
   grants: GrantStore;
   log: LogStore;

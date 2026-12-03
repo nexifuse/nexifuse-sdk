@@ -113,7 +113,7 @@ test('without a context the payload keeps the Hub wire format and ignores any co
   const sealed = seal('{"bp":"150/95"}', [recipient]);
   const [iv, tag, data] = sealed.ciphertext.split(':') as [string, string, string];
   assert.equal(sealed.ciphertext.split(':').length, 3);
-  // The Hub's decryptData: plain AES-256-GCM, no associated data.
+  // The Hub's unbound form: plain AES-256-GCM, no associated data.
   const key = await contentKeyOf(sealed, decryptor);
   const d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
   d.setAuthTag(Buffer.from(tag, 'base64'));
