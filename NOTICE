@@ -10,7 +10,8 @@ third-party runtime dependencies; they use only Node.js built-ins.
 Third-party test data in vectors/
 -------------------------------------------------------------------------------
 These files are used only by the test suite and are not part of any npm package.
-Each file's "source" field gives the exact upstream revision.
+Each file's "source" field gives the exact upstream revision. The full text of
+each license other than Apache-2.0 is in vectors/THIRD-PARTY-LICENSES.txt.
 
 vectors/wycheproof-*.json
   Project Wycheproof, https://github.com/C2SP/wycheproof
@@ -24,6 +25,8 @@ vectors/jcs-rfc8785.json
   JSON Canonicalization Scheme reference data,
   https://github.com/cyberphone/json-canonicalization
   Copyright Anders Rundgren. Apache License, Version 2.0.
+  The number table is from RFC 8785 Appendix B. Copyright the IETF Trust and the
+  document authors (see the IETF entry below).
 
 vectors/base58-bitcoin.json
   Bitcoin Core, https://github.com/bitcoin/bitcoin
@@ -34,11 +37,18 @@ vectors/vc-di-eddsa-jcs-2022.json
   Copyright World Wide Web Consortium. W3C Software and Document License.
 
 vectors/ed25519-rfc8032.json, vectors/jws-rfc7515-rfc8037.json,
-vectors/hpke-rfc9180.json, vectors/xwing-draft11.json
-  Test vectors from IETF/IRTF documents (RFC 8032, RFC 7515, RFC 8037, RFC 9180,
+vectors/xwing-draft11.json
+  Test vectors from IETF documents (RFC 8032, RFC 7515, RFC 8037,
   draft-connolly-cfrg-xwing-kem-11). Copyright the IETF Trust and the document
   authors. Code Components are under the Revised BSD License per the IETF Trust
   Legal Provisions.
+
+vectors/hpke-rfc9180.json
+  The RFC 9180 reference test vectors from cfrg/draft-irtf-cfrg-hpke,
+  https://github.com/cfrg/draft-irtf-cfrg-hpke
+  Copyright the IETF Trust and the document authors. The repository's material is a
+  Contribution to the IETF under BCP 78 and the IETF Trust Legal Provisions; Code
+  Components are under the Revised BSD License.
 
 vectors/hpke-xwing.json
   hpkewg/hpke-pq, https://github.com/hpkewg/hpke-pq
