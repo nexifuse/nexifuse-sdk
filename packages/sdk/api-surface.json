@@ -1,7 +1,7 @@
 {
  "schema": "nexifuse.api-surface/v1",
  "package": "@nexifuse/sdk",
- "version": "1.0.0",
+ "version": "1.0.1",
  "typescript": "5.9.3",
  "entries": {
   "ARKHIA_SPONSORED_HEADER": {

@@ -34,7 +34,7 @@ interface JsonRpcRequest {
 }
 
 const PROTOCOL_VERSION = '2024-11-05';
-const SERVER_INFO = { name: 'nexifuse-mcp', version: '1.0.0' };
+const SERVER_INFO = { name: 'nexifuse-mcp', version: '1.0.1' };
 
 interface ToolDef {
   name: string;
