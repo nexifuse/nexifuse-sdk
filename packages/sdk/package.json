@@ -1,6 +1,6 @@
 {
   "name": "@nexifuse/sdk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "NexiFuse engine: mint and verify PHI-blind Attestations. Safe by default, fail-closed, local-first.",
   "type": "module",
   "main": "./dist/index.js",

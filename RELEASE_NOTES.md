@@ -1,10 +1,9 @@
-# NexiFuse SDK 1.0.1
+# NexiFuse SDK 1.0.2
 
-Documentation-only patch release of `@nexifuse/sdk`, `@nexifuse/cli` and `@nexifuse/mcp`.
+Metadata-only patch release of `@nexifuse/sdk`, `@nexifuse/cli` and `@nexifuse/mcp`.
 
-## Fixed
+## Changed
 
-- The packages now include a README, so their pages on npmjs.com show documentation.
-  Links in the READMEs point to GitHub so they work outside the repository.
+- The packages now list npm keywords, so they are easier to find in npm search.
 
-No code or API changes from 1.0.0.
+No code or API changes from 1.0.1.

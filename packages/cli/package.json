@@ -1,6 +1,6 @@
 {
   "name": "@nexifuse/cli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "nxf - NexiFuse command line. A thin adapter over @nexifuse/sdk for ops, CI/CD, and security reviewers.",
   "type": "module",
   "bin": {
@@ -17,7 +17,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@nexifuse/sdk": "1.0.1"
+    "@nexifuse/sdk": "1.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
