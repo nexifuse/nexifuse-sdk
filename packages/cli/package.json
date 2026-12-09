@@ -40,5 +40,15 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "keywords": [
+    "nexifuse",
+    "cli",
+    "hipaa",
+    "compliance",
+    "audit",
+    "attestation",
+    "ci",
+    "healthcare"
+  ]
 }

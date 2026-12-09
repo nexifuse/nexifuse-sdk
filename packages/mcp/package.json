@@ -41,5 +41,16 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "keywords": [
+    "nexifuse",
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "ai-agents",
+    "llm",
+    "hipaa",
+    "compliance",
+    "healthcare"
+  ]
 }

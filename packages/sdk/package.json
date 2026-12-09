@@ -42,5 +42,25 @@
     "access": "public",
     "provenance": true
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "keywords": [
+    "hipaa",
+    "healthcare",
+    "compliance",
+    "audit-log",
+    "attestation",
+    "receipt",
+    "phi",
+    "consent",
+    "did",
+    "encryption",
+    "merkle",
+    "midnight",
+    "zero-knowledge",
+    "fhir",
+    "verifiable-credentials",
+    "ai-agents",
+    "eu-ai-act",
+    "typescript"
+  ]
 }
