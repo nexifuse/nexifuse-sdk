@@ -140,15 +140,13 @@ compliance claim for your own deployment.
 | Vault Transit signing (`VaultTransitClient`) | | your Vault | |
 | `nxf` CLI and `nexifuse-mcp` (local workspace) | ✓ | | |
 | CLI / MCP against a production Hub | | not in this release | |
-| On-chain anchors (`MidnightAnchorPublisher`) | | | ✓, your app supplies `submit` |
+| On-chain anchors (`MidnightAnchorPublisher`) | | | ✓, via a NexiFuse Hub |
 
 ## Limits of this preview
 
-- **Midnight anchoring is an interface.** `MidnightAnchorPublisher` posts only a Merkle
-  root, but the code that submits it, and the anchoring contract and its proving
-  configuration, are not part of this release. You cannot deploy an equivalent contract
-  from this repository alone. To check an on-chain anchor, pass your own
-  `confirmOnChain` to `verifyEvidenceBundle()`.
+- **Midnight anchoring uses the NexiFuse contract.** Anchors are written to the NexiFuse
+  contract on Midnight mainnet through a registered NexiFuse Hub. Only a Merkle root goes
+  on-chain.
 - **Proof servers see private inputs.** Putting only hashes on the chain does not make
   proving private. Use a proof server you control or explicitly trust.
 - **Demo keys are demo keys.** `createLocalDeployment()`, the CLI workspace, the

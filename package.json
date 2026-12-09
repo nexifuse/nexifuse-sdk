@@ -1,6 +1,6 @@
 {
   "name": "nexifuse-sdk-monorepo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "NexiFuse - the receipt layer for provable, PHI-blind compliance. SDK is the engine; CLI, MCP, and Skill are thin adapters over it.",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@nexifuse/mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NexiFuse MCP server - a minimal, safe toolset for LLM agents. Zero-dependency stdio JSON-RPC.",
   "type": "module",
   "bin": {
@@ -17,8 +17,8 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@nexifuse/cli": "1.0.0",
-    "@nexifuse/sdk": "1.0.0"
+    "@nexifuse/cli": "1.0.1",
+    "@nexifuse/sdk": "1.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
