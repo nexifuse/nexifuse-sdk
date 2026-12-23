@@ -204,8 +204,8 @@ test('actor is exposed for telemetry', async () => {
 test('attest mints an action receipt that verifies', async () => {
   const s = await setup();
   const att = await s.nxf.attest({
-    action: 'derive', resource: { drawId: 1 }, purpose: 'operations',
-    inputsHash: `sha256:${'a'.repeat(64)}`,
+    action: 'derive', subject: s.patient.did, resource: { drawId: 1 }, purpose: 'treatment',
+    scope: { fhir: ['Observation'] }, inputsHash: `sha256:${'a'.repeat(64)}`,
   });
   assert.equal(att.action, 'derive');
   assert.equal(att.type, 'action');

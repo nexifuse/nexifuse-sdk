@@ -64,14 +64,21 @@ console.log(`\n✓ ${attestations.length} accesses, all compliant.`);
 console.log(`Batch anchored with ONE root: ${batch.root}`);
 console.log(`  (would be a single on-chain write for the entire batch - not ${entries.length} writes)`);
 
-// Bonus: the derived dataset itself gets an action attestation bound to its inputs.
+// Bonus: the derived dataset itself gets action attestations bound to its inputs - one per
+// source record, because consent is granted per record.
 const derived = { rows: DRAWS.length, summary: 'cohort lab averages' };
 void derived; // the dataset itself never leaves this process
-const derivedAtt = await nxf.attest({
-  action: 'derive',
-  resource: { drawId: 0 },
-  purpose: 'operations',
-  inputsHash: inputsHashOf({ draws: DRAWS, attestations: attestations.map((a) => a.id) }),
-});
-console.log(`\nDerived dataset attestation: ${derivedAtt.id} (binds ${derivedAtt.binding?.inputsHash.slice(0, 23)}…)`);
+const inputsHash = inputsHashOf({ draws: DRAWS, attestations: attestations.map((a) => a.id) });
+console.log(`\nDerived dataset attestations (each binds ${inputsHash.slice(0, 23)}…):`);
+for (const drawId of DRAWS) {
+  const derivedAtt = await nxf.attest({
+    action: 'derive',
+    subject: patient.did,
+    resource: { drawId },
+    purpose: 'operations',
+    scope: { fhir: ['Observation'] },
+    inputsHash,
+  });
+  console.log(`  draw:${drawId}  -> ${derivedAtt.id}`);
+}
 console.log('No PHI in any attestation:', !JSON.stringify(attestations).includes('ENC('));

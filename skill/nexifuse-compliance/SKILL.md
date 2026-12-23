@@ -31,7 +31,8 @@ backed by a NexiFuse **Attestation** that independently verifies.
 
 4. **Attest derived actions.** When you produce something from a record (a summary,
    a risk score, a recommendation), call `nexifuse.attest_action(action="derive",
-   drawId, purpose, inputsHash)` where `inputsHash` commits to the exact inputs
+   subject, drawId, purpose, inputsHash, scope)` where `subject` is the patient DID, the
+   grant must cover the draw, purpose and scope, and `inputsHash` commits to the exact inputs
    you used. This binds your claim to real inputs **without revealing them**.
    Prefer a **keyed commitment** `kc:<64 hex>` (from `inputsCommitmentOf`, with a key
    your operator holds). A plain `sha256:<64 hex>` lets anyone holding the receipt
@@ -57,14 +58,14 @@ backed by a NexiFuse **Attestation** that independently verifies.
 
 - `nexifuse.check_consent(subject, drawId, purpose, scope?)` -> `{ allowed, reasons }`
 - `nexifuse.request_access(subject, drawId, purpose, scope, recordType?, signedApprovals?)` -> `{ recordHandle, attestation }`
-- `nexifuse.attest_action(action, drawId, purpose, inputsHash, subject?, scope?, signedApprovals?)` -> `attestation`
+- `nexifuse.attest_action(action, subject, drawId, purpose, inputsHash, scope?, signedApprovals?)` -> `attestation`
 - `nexifuse.verify(attestation)` -> `{ ok, checks[], reasons[] }`
 
 ## Typical flow
 
 ```
 check_consent -> (allowed) -> request_access -> read content via the handle on the Hub
-  -> do the task -> attest_action(inputsHash) -> (optionally) verify the attestation
+  -> do the task -> attest_action(subject, inputsHash) -> (optionally) verify the attestation
 ```
 
 If any step is denied, halt and explain why. A denied access is a successful

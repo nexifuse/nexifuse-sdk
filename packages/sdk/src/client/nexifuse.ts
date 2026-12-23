@@ -87,13 +87,16 @@ export interface AccessParams {
 
 /**
  * Input to `NexiFuse.attest`. `inputsHash` must be `kc:<64 hex>` (from `inputsCommitmentOf`)
- * or `sha256:<64 hex>`, or `attest` throws; with a `subject`, the actor's consent grant is
- * checked as for `access`. `scope` defaults to `{ fhir: ['*'] }`.
+ * or `sha256:<64 hex>`, or `attest` throws. The actor's consent grant is checked as for
+ * `access`, so `subject` (the patient DID) is needed too: without it `attest` throws
+ * `ConsentError`. `scope` must be within the grant; it defaults to `{ fhir: ['*'] }`, which
+ * only a grant for `'*'` covers.
  */
 export interface AttestParams {
   action: ActionVerb;
   resource: ResourceRef;
   purpose: PurposeOfUse;
+  /** the patient DID. Required at runtime; optional in the type only to keep the 1.x API. */
   subject?: string;
   /** binds the claim to the exact inputs used - NO PHI, just a hash. */
   inputsHash: string;
@@ -201,10 +204,14 @@ export class NexiFuse {
         'attest() requires inputsHash = "kc:<64 hex>" (inputsCommitmentOf) or "sha256:<64 hex>" (binds the claim to real inputs)',
       );
     }
-    const subject = p.subject ?? '';
+    // Without a subject there is no grant to check, and a receipt naming the actor as its own
+    // subject would verify as self-access.
+    if (typeof p.subject !== 'string' || p.subject.length === 0) {
+      throw new ConsentError('attest requires the data subject (the patient DID) to check consent against');
+    }
     const scope = p.scope ?? { fhir: ['*'] };
     return this.#mint('action', p.action, {
-      subject,
+      subject: p.subject,
       resource: p.resource,
       purpose: p.purpose,
       scope,
@@ -246,31 +253,27 @@ export class NexiFuse {
       inputsHash?: string | undefined;
     },
   ): Promise<Attestation> {
-    // 1. Consent - fail closed. (action attestations with a subject also require consent.)
-    let grant = null as Awaited<ReturnType<GrantStore['get']>> | null;
-    if (p.subject) {
-      const grants = await this.#cfg.grants.snapshot();
-      grant =
-        grants.find(
-          (g) => g.resource.drawId === p.resource.drawId && g.grantee === this.#cfg.actor.did && g.subject === p.subject,
-        ) ?? null;
-      if (!grant) throw new ConsentError(`no consent grant for ${this.#cfg.actor.did} on draw:${p.resource.drawId}`);
-      const at = this.now().toISOString();
-      const valid = grantValidAt(grant, at);
-      if (!valid.ok) throw new ConsentError(`consent not valid: ${valid.reason}`, { grantRef: grant.grantRef });
-      if (!grant.purpose.includes(p.purpose)) throw new ConsentError(`purpose ${p.purpose} not authorized by grant`);
-      if (!p.scope.fhir.every((s) => grant!.scope.fhir.includes(s))) {
-        throw new ScopeError(`requested scope [${p.scope.fhir.join(", ")}] exceeds grant [${grant.scope.fhir.join(", ")}]`);
-      }
+    // 1. Consent - fail closed, for every receipt. There is no path without a grant.
+    const grants = await this.#cfg.grants.snapshot();
+    const grant = grants.find(
+      (g) => g.resource.drawId === p.resource.drawId && g.grantee === this.#cfg.actor.did && g.subject === p.subject,
+    );
+    if (!grant) throw new ConsentError(`no consent grant for ${this.#cfg.actor.did} on draw:${p.resource.drawId}`);
+    const at = this.now().toISOString();
+    const valid = grantValidAt(grant, at);
+    if (!valid.ok) throw new ConsentError(`consent not valid: ${valid.reason}`, { grantRef: grant.grantRef });
+    if (!grant.purpose.includes(p.purpose)) throw new ConsentError(`purpose ${p.purpose} not authorized by grant`);
+    if (!p.scope.fhir.every((s) => grant.scope.fhir.includes(s))) {
+      throw new ScopeError(`requested scope [${p.scope.fhir.join(", ")}] exceeds grant [${grant.scope.fhir.join(", ")}]`);
     }
 
     // 2. Policy - evaluate, fail closed, enforce human-in-the-loop via SIGNED approvals only.
-    const method = grant?.method ?? 'patient-key';
+    const method = grant.method;
     let obligationIds: string[];
     let verifiedApprovals: SignedApproval[];
     try {
       const resolved = await resolveDischargedObligations(p.signedApprovals, this.#cfg.resolver, {
-        subject: p.subject || this.#cfg.actor.did,
+        subject: p.subject,
         actorDid: this.#cfg.actor.did,
         action,
         drawId: p.resource.drawId,
@@ -316,7 +319,7 @@ export class NexiFuse {
       obligations: evalRes.obligations,
     };
     const consent: ConsentRef = {
-      grantRef: grant?.grantRef ?? `draw:${p.resource.drawId}#${this.#cfg.actor.did}`,
+      grantRef: grant.grantRef,
       method,
       verifiedAt: this.now().toISOString(),
     };
@@ -324,7 +327,7 @@ export class NexiFuse {
     const params: IssueParams = {
       type,
       actor: this.#cfg.actor,
-      subject: p.subject || this.#cfg.actor.did,
+      subject: p.subject,
       resource: p.resource,
       action,
       purpose: p.purpose,
