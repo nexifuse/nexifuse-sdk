@@ -106,6 +106,19 @@ test('claiming to be the subject grants nothing without the envelope', async () 
   );
 });
 
+test('matching DIDs is not self-access unless the actor is the patient', async () => {
+  const { svc, decryptors } = setup();
+  const { sealed } = await svc.seal({ data: PHI, owner: ana, drawId: DRAW, scope: ['Observation'] });
+  await assert.rejects(
+    () => svc.read({
+      sealed, drawId: DRAW, subject: ana.did,
+      actor: { did: ana.did, kind: 'agent', role: 'AGENT' },
+      actorDecryptor: decryptors.get(ana.did)!, purpose: 'patient-access', scope: ['Observation'],
+    }),
+    /no consent grant/,
+  );
+});
+
 test('self-access does not weaken the gate for anyone else', async () => {
   // A third party reading the same record still needs a real grant.
   const { svc, decryptors } = setup();

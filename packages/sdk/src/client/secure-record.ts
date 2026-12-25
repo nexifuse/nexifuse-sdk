@@ -382,7 +382,7 @@ export class SecureRecordService {
       action: 'grant',
       drawId: input.drawId,
       signedApprovals: input.signedApprovals,
-      selfAction: actor.did === input.subject,
+      selfAction: actor.did === input.subject && actor.role === 'PATIENT' && actor.kind === 'human',
     });
     this.#gatePolicy({ role: actor.role, action: 'grant', purpose: input.purpose, method, obligationIds });
     await this.#consume(approvals);
@@ -461,12 +461,16 @@ export class SecureRecordService {
 
     // The data subject reading their own record. There is no third party to consent to,
     // so requiring the patient to issue themselves a grant is a contradiction: the
-    // verifier already accepts this (verify.ts treats actor == subject as satisfied
-    // consent) and DEFAULT_POLICY already carries r.patient-access for it, so without
-    // this branch the engine refuses to mint receipts its own verifier would accept.
-    // Gate 2 below still applies: they must hold an envelope, which for their own record
-    // they always do.
-    const selfAccess = !emergency && input.actor.did === input.subject;
+    // verifier already accepts this (verify.ts treats a patient actor whose DID equals
+    // the subject as satisfied consent) and DEFAULT_POLICY already carries
+    // r.patient-access for it, so without this branch the engine refuses to mint
+    // receipts its own verifier would accept. Gate 2 below still applies: they must
+    // hold an envelope, which for their own record they always do.
+    const selfAccess =
+      !emergency &&
+      input.actor.did === input.subject &&
+      input.actor.role === 'PATIENT' &&
+      input.actor.kind === 'human';
 
     let consentMethod: Grant['method'] = 'break-glass';
     if (selfAccess) {
@@ -572,7 +576,7 @@ export class SecureRecordService {
       action: 'revoke',
       drawId: input.drawId,
       signedApprovals: input.signedApprovals,
-      selfAction: actor.did === input.subject,
+      selfAction: actor.did === input.subject && actor.role === 'PATIENT' && actor.kind === 'human',
     });
     this.#gatePolicy({ role: actor.role, action: 'revoke', purpose, method: 'patient-key', obligationIds });
     await this.#consume(approvals);
