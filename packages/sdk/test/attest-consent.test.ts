@@ -128,6 +128,12 @@ test('nxf attest action requires --subject', async () => {
     const refused = run();
     assert.notEqual(refused.status, 0);
     assert.match(refused.stderr + refused.stdout, /--subject required/);
+    const help = spawnSync(process.execPath, ['--import', 'tsx', cli, 'help'], {
+      encoding: 'utf8',
+      env: { ...process.env, NEXIFUSE_HOME: dir, NODE_V8_COVERAGE: undefined },
+    });
+    assert.match(help.stdout, /attest\s+action --subject <did>/);
+    assert.doesNotMatch(help.stdout, /\[--subject <did>\]/);
     assert.equal(new Workspace(dir).listAttestations().length, 0);
 
     const ok = run('--subject', PATIENT.did);

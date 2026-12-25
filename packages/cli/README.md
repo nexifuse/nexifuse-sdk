@@ -20,7 +20,7 @@ nxf selftest     # exit 0 = healthy
 login     --hub <url> [--identity <ref>]
 demo                                       seed a local patient/agent/record/grant
 access    --subject <did> --draw <n> --type <t> --purpose <p> --scope <csv> [--as <did>] [--out <f>] [--approval <signed.json,>]
-attest    action --draw <n> --action <a> --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope <csv>] [--subject <did>]
+attest    action --subject <did> --draw <n> --action <a> --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope <csv>]
 attest    verify <attestation.json>         exit 0 = compliant (CI gate)
 audit     tail [--record <n>] [--json]
 policy    lint <policy.json>
