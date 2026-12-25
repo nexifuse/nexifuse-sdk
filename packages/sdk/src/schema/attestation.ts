@@ -79,7 +79,7 @@ export interface ResourceRef {
 
 /**
  * The consent the access relied on. `verify()` checks that the grant named by `grantRef` was
- * valid at `time.issuedAt`, except for self-access (actor is the subject) and break-glass.
+ * valid at `time.issuedAt`, except for self-access (the patient acting as the subject) and break-glass.
  */
 export interface ConsentRef {
   /** points at an explicit grant: "draw:1423#did:…". */
@@ -234,7 +234,7 @@ export interface Attestation {
   id: string; // ULID, prefixed "att_"
   type: AttestationType;
   actor: Actor;
-  /** DID of the patient the record belongs to; equals `actor.did` for self-access. */
+  /** DID of the patient the record belongs to; equals `actor.did` for patient self-access. */
   subject: string; // did:nxid:…
   resource: ResourceRef;
   action: ActionVerb;

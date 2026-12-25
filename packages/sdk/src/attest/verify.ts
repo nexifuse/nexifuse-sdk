@@ -46,7 +46,8 @@ export interface Verdict {
 /**
  * What `verify()` checks a receipt against; only `didResolver` is required. Without `logSegment`
  * the log check is self-consistency only, and without `policies` the policy is not re-evaluated.
- * Consent fails with no `grant`/`grants` unless the actor is the subject or it is break-glass.
+ * Consent fails with no `grant`/`grants` unless the actor is the patient acting on their own
+ * record, or it is break-glass.
  * A human-review obligation (break-glass, high-risk action) is discharged only by an approval
  * from one of `authorizedReviewers`; without that list such receipts do not verify.
  * `now` defaults to the wall clock and `clockSkewSeconds` to 60.
@@ -78,6 +79,14 @@ export interface VerificationContext {
 }
 
 const isSubset = (a: string[], b: string[]): boolean => a.every((x) => b.includes(x));
+
+/**
+ * Self-access is the data owner acting on their own record. Matching DIDs alone is not
+ * enough: an agent or service that names itself as the subject is not the patient.
+ */
+function isPatientSelfAccess(att: Attestation): boolean {
+  return att.actor.did === att.subject && att.actor.role === 'PATIENT' && att.actor.kind === 'human';
+}
 
 /**
  * verify(attestation, ctx) -> structured verdict. Deterministic and offline-capable:
@@ -197,10 +206,11 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   }
 
   // ---- 4. Consent (valid at issuedAt) ----
-  // Self-access: the data owner acting on their OWN record (actor == subject) is
-  // self-consented - no third-party grant is required (HIPAA patient-access). Their
-  // signature already proves it is really them. This covers write/grant/revoke by
-  // the owner and a patient reading their own data.
+  // Self-access: the data owner acting on their OWN record is self-consented - no
+  // third-party grant is required (HIPAA patient-access). Their signature already
+  // proves it is really them. This covers write/grant/revoke by the owner and a
+  // patient reading their own data. The actor must be the patient: matching DIDs
+  // alone would let an agent receipt that names itself as subject skip consent.
   // Break-glass: emergency access where the patient could not consent, so there is no
   // third-party grant to check. It is accepted ONLY when the policy's human-review
   // obligation was actually discharged; an unreviewed emergency access never verifies.
@@ -208,9 +218,10 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   const isBreakGlass = att.consent.method === 'break-glass';
   // Human-review obligations (break-glass AND obl.human-approval) are discharged ONLY by
   // a reviewer's SIGNATURE bound into the attestation - never by a caller-set
-  // `fulfilled: true`. Self-mutations (actor == subject on write/grant/revoke) are the
-  // one exception for human-approval: the subject's own signature on the receipt is the
-  // approval of their own action (issuance mirrors this; break-glass is never self).
+  // `fulfilled: true`. Self-mutations (the patient acting on write/grant/revoke for
+  // their own record) are the one exception for human-approval: the subject's own
+  // signature on the receipt is the approval of their own action (issuance mirrors
+  // this; break-glass is never self).
   const isHumanReviewObl = (id: string) => /break-?glass/i.test(id) || /human-approval/i.test(id);
   const humanReviewObligationIds = att.policy.obligations
     .filter((o) => isHumanReviewObl(o.id))
@@ -242,7 +253,7 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
   const approvalWhy = (ids: string[]) =>
     ids.filter((id) => approvalProblems.has(id)).map((id) => `${id}: ${approvalProblems.get(id)}`).join('; ');
   const selfMutation =
-    att.actor.did === att.subject &&
+    isPatientSelfAccess(att) &&
     (att.action === 'write' || att.action === 'grant' || att.action === 'revoke');
   if (selfMutation) {
     for (const id of humanReviewObligationIds) {
@@ -266,13 +277,18 @@ export async function verify(att: Attestation, ctx: VerificationContext): Promis
     add('consent', false, 'required', why);
     add('scope', false, 'required', 'not evaluated: break-glass consent failed');
   } else if (att.actor.did === att.subject) {
-    add('consent', true, 'required', 'self-access (actor is the data subject)');
-    const scopeProblems: string[] = [];
-    if (att.resource.fhir && !isSubset(att.resource.fhir, att.scope.fhir)) {
-      scopeProblems.push('resource fhir types exceed declared scope');
+    if (!isPatientSelfAccess(att)) {
+      add('consent', false, 'required', 'self-access requires the patient actor');
+      add('scope', false, 'required', 'not evaluated: consent failed');
+    } else {
+      add('consent', true, 'required', 'self-access (actor is the data subject)');
+      const scopeProblems: string[] = [];
+      if (att.resource.fhir && !isSubset(att.resource.fhir, att.scope.fhir)) {
+        scopeProblems.push('resource fhir types exceed declared scope');
+      }
+      if (att.scope.minimumNecessary !== true) scopeProblems.push('minimumNecessary must be asserted true');
+      add('scope', scopeProblems.length === 0, 'required', scopeProblems.length ? scopeProblems.join('; ') : undefined);
     }
-    if (att.scope.minimumNecessary !== true) scopeProblems.push('minimumNecessary must be asserted true');
-    add('scope', scopeProblems.length === 0, 'required', scopeProblems.length ? scopeProblems.join('; ') : undefined);
   } else {
   const grant = await resolveGrant(att, ctx);
   if (!grant) {

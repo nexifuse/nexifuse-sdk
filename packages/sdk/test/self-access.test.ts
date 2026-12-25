@@ -1,11 +1,11 @@
 /**
  * Self-access: the data subject reading their own record.
  *
- * This closed an inconsistency inside the engine. `verify()` has always treated
- * `actor == subject` as satisfied consent, and DEFAULT_POLICY has always carried
- * `r.patient-access` ("patients may always read their own data"), but `read()` still
- * demanded a consent grant. So a patient could not read their own chart, and the engine
- * would refuse to mint a receipt that its own verifier would have accepted.
+ * This closed an inconsistency inside the engine. `verify()` treats a patient actor
+ * whose DID equals the subject as satisfied consent, and DEFAULT_POLICY has always
+ * carried `r.patient-access` ("patients may always read their own data"), but `read()`
+ * still demanded a consent grant. So a patient could not read their own chart, and the
+ * engine would refuse to mint a receipt that its own verifier would have accepted.
  *
  * What must NOT change: self-access is an exemption from gate 1 (consent) only. Gate 2,
  * holding a DID envelope, still applies, so it grants nothing to someone who merely
