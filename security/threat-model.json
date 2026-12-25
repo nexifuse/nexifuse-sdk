@@ -690,6 +690,23 @@
               "symbol": "access requires the data subject"
             }
           ]
+        },
+        {
+          "summary": "attest() refuses a missing subject, and verify() accepts self-access only when the actor is the patient. An agent receipt that names itself as subject does not skip consent.",
+          "code": [
+            {
+              "file": "packages/sdk/src/client/nexifuse.ts",
+              "symbol": "attest requires the data subject"
+            },
+            {
+              "file": "packages/sdk/src/attest/verify.ts",
+              "symbol": "self-access requires the patient actor"
+            },
+            {
+              "file": "conformance/nexifuse_verify.py",
+              "symbol": "self-access requires the patient actor"
+            }
+          ]
         }
       ],
       "tests": [
@@ -720,6 +737,14 @@
         {
           "file": "packages/sdk/test/adversarial.test.ts",
           "name": "prompt injection: an empty subject does not skip consent"
+        },
+        {
+          "file": "packages/sdk/test/attest-consent.test.ts",
+          "name": "without a subject is refused and logs nothing"
+        },
+        {
+          "file": "packages/sdk/test/verify-checks.test.ts",
+          "name": "an agent receipt that names itself as subject is not self-access"
         }
       ],
       "residual": ""

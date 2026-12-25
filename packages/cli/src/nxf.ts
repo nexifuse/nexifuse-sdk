@@ -6,7 +6,7 @@
  *   nxf login   --hub <url> --identity <ref>
  *   nxf demo                                  # seed a local patient/agent/record/grant
  *   nxf access  --subject <did> --draw <n> --type <t> --purpose <p> --scope <csv> [--as <did>] [--out <file>] [--approval <signed.json,>]
- *   nxf attest  action --draw <n> --action derive --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope csv] [--subject did]
+ *   nxf attest  action --subject <did> --draw <n> --action derive --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope csv]
  *   nxf attest  verify <attestation.json>     # exit 0 = compliant
  *   nxf audit   tail [--record <n>] [--json]
  *   nxf policy  lint <policy.json>
@@ -183,7 +183,7 @@ async function main() {
         const action = String(flags.action ?? 'derive') as any;
         const purpose = String(flags.purpose ?? 'treatment') as PurposeOfUse;
         const scope = String(flags.scope ?? 'Observation').split(',').filter(Boolean);
-        const subject = typeof flags.subject === 'string' ? flags.subject : undefined;
+        const subject = typeof flags.subject === 'string' && flags.subject ? flags.subject : die('--subject required (the patient DID whose consent is checked)');
         const inputsFile = String(flags['inputs-file'] ?? die('--inputs-file required (its hash binds the claim)'));
         // --commit-key-env names an env var holding the operator's commitment key (kept off
         // argv and shell history). With it the receipt carries a keyed "kc:" commitment that
@@ -202,7 +202,7 @@ async function main() {
         const reg = byDid.get(asDid) ?? die(`identity ${asDid} unknown`);
         const nxf = dep.clientFor(reg);
         try {
-          const att = await nxf.attest({ action, resource: { drawId: draw }, purpose, scope: { fhir: scope }, ...(subject ? { subject } : {}), inputsHash });
+          const att = await nxf.attest({ action, resource: { drawId: draw }, purpose, scope: { fhir: scope }, subject, inputsHash });
           const f = ws.saveAttestation(att);
           console.log(C.ok('attested'), att.id, C.dim(`(binds ${inputsHash.slice(0, 23)}…)`));
           if (!commitKey) console.log(C.dim('plain sha256 binding - use --commit-key-env <VAR> if the inputs could be guessed'));
@@ -365,7 +365,7 @@ async function main() {
   login    --hub <url> [--identity <ref>]
   demo                                       seed a local patient/agent/record/grant
   access   --subject <did> --draw <n> --type <t> --purpose <p> --scope <csv> [--as <did>] [--out <f>] [--approval <signed.json,>]
-  attest   action --draw <n> --action <a> --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope <csv>] [--subject <did>]
+  attest   action --subject <did> --draw <n> --action <a> --purpose <p> --inputs-file <f> [--commit-key-env <VAR>] [--as <did>] [--scope <csv>]
   attest   verify <attestation.json>         exit 0 = compliant (CI gate)
   audit    tail [--record <n>] [--json]
   policy   lint <policy.json>

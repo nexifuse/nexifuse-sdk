@@ -140,17 +140,17 @@ export function buildTools(homeFactory: () => Workspace): ToolDef[] {
     {
       name: 'nexifuse.attest_action',
       description:
-        'Attest to a derived action (e.g. you summarized labs) WITHOUT revealing inputs. inputsHash binds the claim to the exact inputs, computed locally - never the inputs themselves. Prefer a keyed commitment "kc:<64 hex>" (inputsCommitmentOf, key held by your operator): a plain "sha256:<64 hex>" lets anyone holding the receipt test guesses of the inputs.',
+        'Attest to a derived action (e.g. you summarized labs) WITHOUT revealing inputs. inputsHash binds the claim to the exact inputs, computed locally - never the inputs themselves. Needs a consent grant from the subject covering this draw, purpose and scope; fails closed otherwise. Prefer a keyed commitment "kc:<64 hex>" (inputsCommitmentOf, key held by your operator): a plain "sha256:<64 hex>" lets anyone holding the receipt test guesses of the inputs.',
       inputSchema: {
         type: 'object',
-        required: ['action', 'drawId', 'purpose', 'inputsHash'],
+        required: ['action', 'subject', 'drawId', 'purpose', 'scope', 'inputsHash'],
         properties: {
           action: { type: 'string', enum: ['read', 'write', 'grant', 'revoke', 'derive'] },
           drawId: { type: 'number' },
           purpose: { type: 'string', enum: ['treatment', 'payment', 'operations', 'patient-access', 'research'] },
           inputsHash: { type: 'string', pattern: '^(kc|sha256):[0-9a-f]{64}$', description: 'kc:<64 hex> (keyed commitment, preferred) or sha256:<64 hex>' },
-          subject: { type: 'string' },
-          scope: { type: 'array', items: { type: 'string' } },
+          subject: { type: 'string', minLength: 1, description: 'patient DID' },
+          scope: { type: 'array', items: { type: 'string' }, description: 'FHIR resource types, within the grant; required, default is deny-all' },
           signedApprovals: {
             type: 'array',
             description: 'reviewer-signed approval evidence for high-risk actions',
@@ -181,8 +181,8 @@ export function buildTools(homeFactory: () => Workspace): ToolDef[] {
           resource: { drawId: a.drawId },
           purpose: a.purpose as PurposeOfUse,
           inputsHash: a.inputsHash,
-          ...(a.subject ? { subject: a.subject } : {}),
-          ...(a.scope ? { scope: { fhir: a.scope } } : {}),
+          subject: a.subject,
+          ...(a.scope ? { scope: { fhir: a.scope } } : { scope: { fhir: [] } }),
           ...(a.signedApprovals ? { signedApprovals: a.signedApprovals } : {}),
         });
         ws.saveAttestation(att);

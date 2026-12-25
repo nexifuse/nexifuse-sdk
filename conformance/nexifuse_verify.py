@@ -486,7 +486,13 @@ def verify(att: dict, ctx: dict) -> dict:
                 break
         if oid not in approved:
             approval_why[oid] = why
-    self_mutation = att["actor"]["did"] == att["subject"] and att["action"] in ("write", "grant", "revoke")
+    actor = att["actor"]
+    owner_self_access = (
+        actor.get("did") == att.get("subject")
+        and actor.get("role") == "PATIENT"
+        and actor.get("kind") == "human"
+    )
+    self_mutation = owner_self_access and att["action"] in ("write", "grant", "revoke")
     if self_mutation:
         for oid in review_ids:
             if re.search(r"human-approval", oid, re.IGNORECASE):
@@ -508,17 +514,22 @@ def verify(att: dict, ctx: dict) -> dict:
         _check(checks, "consent", False, "required",
                f"break-glass access without valid reviewer-signed approval evidence ({why or 'no review obligation'})")
         _check(checks, "scope", False, "required", "not evaluated: break-glass consent failed")
-    # Self-access: owner acting on their own record (actor == subject) is
-    # self-consented; no third-party grant required.
+    # Self-access: the patient acting on their own record is self-consented.
+    # Matching DIDs alone is not enough: an agent that names itself as subject
+    # is not the data owner.
     elif att["actor"]["did"] == att["subject"]:
-        _check(checks, "consent", True, "required", "self-access (actor is the data subject)")
-        sp = []
-        rfhir = att["resource"].get("fhir")
-        if rfhir and not all(s in att["scope"]["fhir"] for s in rfhir):
-            sp.append("resource fhir types exceed declared scope")
-        if att["scope"].get("minimumNecessary") is not True:
-            sp.append("minimumNecessary must be asserted true")
-        _check(checks, "scope", len(sp) == 0, "required", "; ".join(sp))
+        if not owner_self_access:
+            _check(checks, "consent", False, "required", "self-access requires the patient actor")
+            _check(checks, "scope", False, "required", "not evaluated: consent failed")
+        else:
+            _check(checks, "consent", True, "required", "self-access (actor is the data subject)")
+            sp = []
+            rfhir = att["resource"].get("fhir")
+            if rfhir and not all(s in att["scope"]["fhir"] for s in rfhir):
+                sp.append("resource fhir types exceed declared scope")
+            if att["scope"].get("minimumNecessary") is not True:
+                sp.append("minimumNecessary must be asserted true")
+            _check(checks, "scope", len(sp) == 0, "required", "; ".join(sp))
     else:
         grant = ctx.get("grant")
         if grant and grant.get("grantRef") != att["consent"]["grantRef"]:

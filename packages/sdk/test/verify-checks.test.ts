@@ -260,6 +260,19 @@ test('an approval that expired before issuedAt, or names another record or actio
   failsOnly(await verify(otherAction.att, w.ctx({ logSegment: otherAction.logSegment })), 'consent', /action write, not read/);
 });
 
+test('an agent receipt that names itself as subject is not self-access', async () => {
+  const w = await world();
+  const forged = await reissue(w.att, w.agent.signer, (a) => {
+    a.subject = w.agent.did;
+    a.consent = { grantRef: `draw:1#${w.agent.did}`, method: 'patient-key', verifiedAt: AT };
+    a.type = 'action';
+    a.action = 'derive';
+    a.binding = { inputsHash: `sha256:${'a'.repeat(64)}` };
+    a.scope = { fhir: ['AttendeeList'], minimumNecessary: true };
+  });
+  failsOnly(await verify(forged.att, w.ctx({ logSegment: forged.logSegment })), 'consent', /self-access requires the patient actor/);
+});
+
 test('self-access still enforces scope and minimum-necessary', async () => {
   const w = await world();
   const own = await reissue(w.att, w.patient.signer, (a) => {
@@ -378,4 +391,20 @@ test('an owner\'s own write discharges human approval; their own read, or a brea
   failsOnly(await verify(read.att, noRegistry(read.logSegment)), 'policy', /marked fulfilled without valid reviewer-signed approval/);
   const bg = await own('write', 'obl.breakglass-review');
   failsOnly(await verify(bg.att, noRegistry(bg.logSegment)), 'policy', /obl\.breakglass-review marked fulfilled/);
+});
+
+test('an agent naming itself as subject does not discharge human approval', async () => {
+  const w = await world();
+  const { att, logSegment } = await reissue(w.att, w.agent.signer, (a) => {
+    a.subject = w.agent.did;
+    a.type = 'action';
+    a.action = 'write';
+    a.policy.obligations = [{ id: 'obl.human-approval', fulfilled: true }];
+  });
+  const v = await verify(att, { didResolver: w.dep.resolver, now: clock(), logSegment });
+  assert.equal(v.ok, false);
+  assert.equal(check(v, 'consent')!.ok, false);
+  assert.match(check(v, 'consent')!.reason ?? '', /self-access requires the patient actor/);
+  assert.equal(check(v, 'policy')!.ok, false);
+  assert.match(check(v, 'policy')!.reason ?? '', /obl\.human-approval marked fulfilled without valid reviewer-signed approval/);
 });

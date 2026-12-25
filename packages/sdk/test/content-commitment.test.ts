@@ -192,12 +192,12 @@ test('attest() accepts a keyed commitment and the receipt verifies', async () =>
   await dep.issueGrant({ patient, grantee: agent.did, drawId: 3, scope: ['Observation'], purpose: ['treatment'] });
   const nxf = dep.clientFor(agent);
   const inputsHash = inputsCommitmentOf({ summary: 'labs normal' }, KEY);
-  const att = await nxf.attest({ action: 'derive', resource: { drawId: 3 }, purpose: 'operations', inputsHash });
+  const att = await nxf.attest({ action: 'derive', subject: patient.did, resource: { drawId: 3 }, purpose: 'treatment', scope: { fhir: ['Observation'] }, inputsHash });
   assert.equal(att.binding?.inputsHash, inputsHash);
   const v = await nxf.selfVerify(att);
   assert.equal(v.ok, true, v.reasons.join('; '));
   await assert.rejects(
-    () => nxf.attest({ action: 'derive', resource: { drawId: 3 }, purpose: 'operations', inputsHash: 'kc:zz' }),
+    () => nxf.attest({ action: 'derive', subject: patient.did, resource: { drawId: 3 }, purpose: 'treatment', scope: { fhir: ['Observation'] }, inputsHash: 'kc:zz' }),
     (e: unknown) => e instanceof NexiFuseError && e.code === 'bad_binding',
   );
 });
