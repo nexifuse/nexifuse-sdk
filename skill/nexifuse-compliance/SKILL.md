@@ -58,14 +58,14 @@ backed by a NexiFuse **Attestation** that independently verifies.
 
 - `nexifuse.check_consent(subject, drawId, purpose, scope?)` -> `{ allowed, reasons }`
 - `nexifuse.request_access(subject, drawId, purpose, scope, recordType?, signedApprovals?)` -> `{ recordHandle, attestation }`
-- `nexifuse.attest_action(action, subject, drawId, purpose, inputsHash, scope?, signedApprovals?)` -> `attestation`
+- `nexifuse.attest_action(action, subject, drawId, purpose, inputsHash, scope, signedApprovals?)` -> `attestation`
 - `nexifuse.verify(attestation)` -> `{ ok, checks[], reasons[] }`
 
 ## Typical flow
 
 ```
 check_consent -> (allowed) -> request_access -> read content via the handle on the Hub
-  -> do the task -> attest_action(subject, inputsHash) -> (optionally) verify the attestation
+  -> do the task -> attest_action(subject, scope, inputsHash) -> (optionally) verify the attestation
 ```
 
 If any step is denied, halt and explain why. A denied access is a successful

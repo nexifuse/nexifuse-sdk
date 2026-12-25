@@ -68,7 +68,10 @@ test('with a subject, the grant bounds the record, purpose and scope', async () 
   await assert.rejects(() => nxf.attest({ ...ok, resource: { drawId: MISSING_DRAW } }), ConsentError);
   await assert.rejects(() => nxf.attest({ ...ok, purpose: 'operations' }), ConsentError);
   await assert.rejects(() => nxf.attest({ ...ok, scope: { fhir: ['AttendeeList'] } }), ScopeError);
-  await assert.rejects(() => nxf.attest({ ...ok, scope: undefined as never }), ScopeError);
+  await assert.rejects(
+    () => nxf.attest({ ...ok, scope: undefined as never }),
+    (e: unknown) => e instanceof ScopeError && e.message.includes('explicit scope'),
+  );
 
   const att = await nxf.attest(ok);
   assert.equal(att.subject, PATIENT.did);
@@ -93,6 +96,7 @@ test('MCP attest_action requires the subject and saves no receipt without it', a
     const tools = buildTools(() => new Workspace(dir));
     const schema = tools.find((t) => t.name === 'nexifuse.attest_action')!.inputSchema;
     assert.ok(schema.required.includes('subject'));
+    assert.ok(schema.required.includes('scope'));
 
     // The server does not validate arguments against the schema, so the call itself must refuse.
     const call = async (args: object) =>
@@ -104,6 +108,10 @@ test('MCP attest_action requires the subject and saves no receipt without it', a
       assert.match(r.content[0].text, /^DENIED: attest requires the data subject/);
     }
     assert.equal(new Workspace(dir).listAttestations().length, 0);
+
+    const noScope = await call({ action: 'derive', subject: PATIENT.did, drawId: DRAW, purpose: 'treatment', inputsHash });
+    assert.equal(noScope.isError, true);
+    assert.match(noScope.content[0].text, /^DENIED: attest requires an explicit scope/);
 
     const good = await call({ ...args, subject: PATIENT.did });
     assert.equal(good.isError, undefined, good.content[0].text);

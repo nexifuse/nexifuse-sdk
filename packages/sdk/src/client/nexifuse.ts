@@ -89,8 +89,8 @@ export interface AccessParams {
  * Input to `NexiFuse.attest`. `inputsHash` must be `kc:<64 hex>` (from `inputsCommitmentOf`)
  * or `sha256:<64 hex>`, or `attest` throws. The actor's consent grant is checked as for
  * `access`, so `subject` (the patient DID) is needed too: without it `attest` throws
- * `ConsentError`. `scope` must be within the grant; it defaults to `{ fhir: ['*'] }`, which
- * only a grant for `'*'` covers.
+ * `ConsentError`. `scope.fhir` must name at least one entry: there is no default scope,
+ * and an empty one throws `ScopeError`.
  */
 export interface AttestParams {
   action: ActionVerb;
@@ -100,6 +100,7 @@ export interface AttestParams {
   subject?: string;
   /** binds the claim to the exact inputs used - NO PHI, just a hash. */
   inputsHash: string;
+  /** required at runtime; optional in the type only to keep the 1.x API. */
   scope?: { fhir: string[]; minimumNecessary?: boolean };
   /** reviewer-signed approval evidence for high-risk actions. */
   signedApprovals?: SignedApproval[] | undefined;
@@ -209,12 +210,14 @@ export class NexiFuse {
     if (typeof p.subject !== 'string' || p.subject.length === 0) {
       throw new ConsentError('attest requires the data subject (the patient DID) to check consent against');
     }
-    const scope = p.scope ?? { fhir: ['*'] };
+    if (!p.scope?.fhir || p.scope.fhir.length === 0) {
+      throw new ScopeError('attest requires an explicit scope (default is deny-all)');
+    }
     return this.#mint('action', p.action, {
       subject: p.subject,
       resource: p.resource,
       purpose: p.purpose,
-      scope,
+      scope: p.scope,
       signedApprovals: p.signedApprovals,
       inputsHash: p.inputsHash,
     });

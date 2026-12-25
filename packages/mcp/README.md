@@ -32,7 +32,7 @@ Add it to your MCP client config:
 |---|---|
 | `nexifuse.check_consent` | Read-only consent check. Call it before reasoning over any record. Returns `{allowed, reasons}` and never mints anything. |
 | `nexifuse.request_access` | Gated access. Returns a record handle (never plaintext PHI) plus an attestation proving the access was authenticated, consented, minimized and logged. Fails closed. |
-| `nexifuse.attest_action` | Attests to a derived action (for example, "summarized labs") without revealing its inputs, by binding the claim to a hash or keyed commitment of the inputs. Needs the patient's DID (`subject`) and a grant covering the action. Fails closed. |
+| `nexifuse.attest_action` | Attests to a derived action (for example, "summarized labs") without revealing its inputs, by binding the claim to a hash or keyed commitment of the inputs. Needs the patient's DID (`subject`), an explicit `scope`, and a grant covering the action. Fails closed. |
 | `nexifuse.verify` | Verifies an attestation and returns `{ok, checks[], reasons[]}`. Deterministic and offline. |
 
 ## Links
